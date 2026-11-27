@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="ar" dir="ltr" data-theme="dark">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="جدول ME1 الدفعة 30 — هندسة القاهرة ميكانيكا: الجدول اليومي والأسبوعي، الكويزات، المهام، ودليل المذاكرة.">
+  <meta name="description"
+    content="جدول ME1 الدفعة 30 — هندسة القاهرة ميكانيكا: الجدول اليومي والأسبوعي، الكويزات، المهام، ودليل المذاكرة.">
   <title>CUFE Mechanical 1 Schedule — CUFE ME1 — Batch 30 Timetable</title>
-  
+
   <meta name="theme-color" content="#070b12" id="themeColorMeta">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -13,8 +15,10 @@
   <!-- Fonts & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-  
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
   <!-- Canvas Confetti -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
@@ -25,11 +29,38 @@
 
   <!-- Midterm Sticker Button (Neo-Brutalist) -->
   <style>
-    .mid-sticker-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;background:#FFD60A !important;color:#111 !important;border:3px solid #111 !important;border-radius:12px;box-shadow:4px 4px 0 #111;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-weight:800;font-size:13.5px;text-decoration:none;white-space:nowrap;transform:rotate(-2deg);transition:transform .15s,box-shadow .15s}
-    .mid-sticker-btn:hover{transform:rotate(-2deg) translate(-2px,-2px);box-shadow:6px 6px 0 #111}
-    .mid-sticker-btn:active{transform:rotate(-2deg) translate(2px,2px);box-shadow:1px 1px 0 #111}
+    .mid-sticker-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      background: #FFD60A !important;
+      color: #111 !important;
+      border: 3px solid #111 !important;
+      border-radius: 12px;
+      box-shadow: 4px 4px 0 #111;
+      font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+      font-weight: 800;
+      font-size: 13.5px;
+      text-decoration: none;
+      white-space: nowrap;
+      transform: rotate(-2deg);
+      transition: transform .15s, box-shadow .15s
+    }
+
+    .mid-sticker-btn:hover {
+      transform: rotate(-2deg) translate(-2px, -2px);
+      box-shadow: 6px 6px 0 #111
+    }
+
+    .mid-sticker-btn:active {
+      transform: rotate(-2deg) translate(2px, 2px);
+      box-shadow: 1px 1px 0 #111
+    }
   </style>
 </head>
+
 <body>
 
   <div class="container" id="mainContainer">
@@ -51,7 +82,9 @@
       </div>
 
       <div class="top-actions">
-        <a href="promo.html" class="action-btn promo-link-btn" id="promoTourBtn" title="شاهد العرض السينمائي والجولة التعريفية للمنصة" style="text-decoration: none; background: linear-gradient(135deg, rgba(234, 88, 12, 0.22), rgba(139, 92, 246, 0.22)); border: 1px solid rgba(234, 88, 12, 0.5); color: #fed7aa; display: inline-flex; align-items: center; gap: 6px; font-weight: 800;">
+        <a href="promo.html" class="action-btn promo-link-btn" id="promoTourBtn"
+          title="شاهد العرض السينمائي والجولة التعريفية للمنصة"
+          style="text-decoration: none; background: linear-gradient(135deg, rgba(234, 88, 12, 0.22), rgba(139, 92, 246, 0.22)); border: 1px solid rgba(234, 88, 12, 0.5); color: #fed7aa; display: inline-flex; align-items: center; gap: 6px; font-weight: 800;">
           <span aria-hidden="true">🎬</span>
           <span>جولة سريعة</span>
         </a>
@@ -61,7 +94,8 @@
           <span id="deviceModeText">PC View</span>
         </button>
 
-        <button class="action-btn icon-only" id="calendarBtn" title="تصدير للتقويم (Google / Apple Calendar)" aria-label="تصدير للتقويم">
+        <button class="action-btn icon-only" id="calendarBtn" title="تصدير للتقويم (Google / Apple Calendar)"
+          aria-label="تصدير للتقويم">
           <span aria-hidden="true">📅</span>
         </button>
 
@@ -69,7 +103,8 @@
           <span aria-hidden="true">🖨️</span>
         </button>
 
-        <button class="action-btn icon-only" id="themeBtn" title="تبديل الوضع الليلي / الفاتح" aria-label="تبديل المظهر">
+        <button class="action-btn icon-only" id="themeBtn" title="تبديل الوضع الليلي / الفاتح"
+          aria-label="تبديل المظهر">
           <span aria-hidden="true">🌙</span>
         </button>
 
@@ -119,7 +154,8 @@
         </div>
 
         <!-- زرار إظهار وإخفاء الأيام السابقة -->
-        <button class="past-days-toggle-btn" id="togglePastDaysBtn" onclick="togglePastDaysVisibility()" title="تبديل إظهار أو إخفاء أيام الأسبوع الماضية">
+        <button class="past-days-toggle-btn" id="togglePastDaysBtn" onclick="togglePastDaysVisibility()"
+          title="تبديل إظهار أو إخفاء أيام الأسبوع الماضية">
           <span>👁️ الأيام السابقة</span>
         </button>
       </div>
@@ -157,35 +193,54 @@
   <!-- Floating Navigation Bar -->
   <nav class="bottom-nav" aria-label="التنقل الرئيسي">
     <button class="nav-item active" id="navDayBtn" onclick="setView('day')">
-      <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/></svg>
+      <svg viewBox="0 0 24 24">
+        <path
+          d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z" />
+      </svg>
       <span>Daily</span>
     </button>
 
     <button class="nav-item" id="navWeekBtn" onclick="setView('week')">
-      <svg viewBox="0 0 24 24"><path d="M3 3v18h18V3H3zm8 16H5v-6h6v6zm0-8H5V5h6v6zm8 8h-6v-6h6v6zm0-8h-6V5h6v6z"/></svg>
+      <svg viewBox="0 0 24 24">
+        <path d="M3 3v18h18V3H3zm8 16H5v-6h6v6zm0-8H5V5h6v6zm8 8h-6v-6h6v6zm0-8h-6V5h6v6z" />
+      </svg>
       <span>Schedule</span>
     </button>
 
     <button class="nav-item" id="navGuideBtn" onclick="setView('guide')">
-      <svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>
+      <svg viewBox="0 0 24 24">
+        <path
+          d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z" />
+      </svg>
       <span>Guide</span>
     </button>
 
     <button class="nav-item" id="navDriveBtn" onclick="setView('drive')">
-      <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4 0-2.05 1.53-3.76 3.56-3.97l1.07-.11.5-.95C8.08 7.14 9.94 6 12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5 1.53.11c1.56.1 2.78 1.41 2.78 2.96 0 1.65-1.35 3-3 3z"/></svg>
+      <svg viewBox="0 0 24 24">
+        <path
+          d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4 0-2.05 1.53-3.76 3.56-3.97l1.07-.11.5-.95C8.08 7.14 9.94 6 12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5 1.53.11c1.56.1 2.78 1.41 2.78 2.96 0 1.65-1.35 3-3 3z" />
+      </svg>
       <span>Drive</span>
     </button>
 
     <button class="nav-item" id="navTaskBtn" onclick="setView('tasks')" style="position:relative;">
-      <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+      <svg viewBox="0 0 24 24">
+        <path
+          d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z" />
+      </svg>
       <span>Tasks</span>
       <span class="nav-task-badge" id="navTaskBadge" style="display:none;">0</span>
     </button>
 
     <button class="nav-item" id="navAlertBtn" onclick="openNotifModal()" style="position:relative;">
-      <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/></svg>
+      <svg viewBox="0 0 24 24">
+        <path
+          d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z" />
+      </svg>
       <span>Alerts</span>
-      <span style="position:absolute;top:4px;right:10px;width:7px;height:7px;border-radius:50%;background:#ef4444;display:none;" id="navNotifDot"></span>
+      <span
+        style="position:absolute;top:4px;right:10px;width:7px;height:7px;border-radius:50%;background:#ef4444;display:none;"
+        id="navNotifDot"></span>
     </button>
   </nav>
 
@@ -229,11 +284,15 @@
       <div class="modal-body">
         <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;">
           <button class="action-btn" onclick="changeCalendarMonth(-1)">◀ السابق</button>
-          <span id="calCurrentMonthName" style="font-family:'JetBrains Mono';font-size:13.5px;font-weight:800;color:var(--text-main);">October 2026</span>
+          <span id="calCurrentMonthName"
+            style="font-family:'JetBrains Mono';font-size:13.5px;font-weight:800;color:var(--text-main);">October
+            2026</span>
           <button class="action-btn" onclick="changeCalendarMonth(1)">التالي ▶</button>
         </div>
         <div class="calendar-grid" id="fullCalendarGrid"></div>
-        <div id="calDayEventDetails" style="margin-top:10px;background:var(--surface-alt);padding:10px 14px;border-radius:12px;border:1px solid var(--border);display:none;"></div>
+        <div id="calDayEventDetails"
+          style="margin-top:10px;background:var(--surface-alt);padding:10px 14px;border-radius:12px;border:1px solid var(--border);display:none;">
+        </div>
       </div>
     </div>
   </div>
@@ -298,7 +357,8 @@
   </div>
 
   <!-- Glassmorphic Session Notice & Submission Modal (Mobile Centered Viewport Portal) -->
-  <div class="modal-overlay bell-note-modal-overlay" id="bell-note-modal" onclick="if(event.target===this) closeSessionNoticeModal()">
+  <div class="modal-overlay bell-note-modal-overlay" id="bell-note-modal"
+    onclick="if(event.target===this) closeSessionNoticeModal()">
     <div class="modal-card glass-notice-modal-card bell-note-card" id="sessionNoticeModalCard">
       <div class="glass-notice-head" id="sessionNoticeModalHead">
         <div style="display:flex;align-items:center;gap:12px;">
@@ -351,7 +411,8 @@
       </span>
       <span class="toast-floor-pill" id="toastFloorPill">FLOOR</span>
     </div>
-    <div id="toastRoomBody" style="font-size:11.5px;color:var(--text-muted);font-weight:700;">Faculty of Engineering Building</div>
+    <div id="toastRoomBody" style="font-size:11.5px;color:var(--text-muted);font-weight:700;">Faculty of Engineering
+      Building</div>
     <div style="display:flex;justify-content:flex-end;margin-top:2px;">
       <a href="#" target="_blank" rel="noopener noreferrer" class="toast-maps-btn" id="toastMapsLink">
         فتح الموقع على Google Maps ↗
@@ -360,8 +421,8 @@
   </div>
 
   <!-- Application Logic Scripts -->
-  <script src="./data.js?v=137"></script>
-  <script src="./app.js?v=137"></script>
+  <script src="./data.js?v=138"></script>
+  <script src="./app.js?v=138"></script>
   <!-- Deep links من صفحة الميد (#tasks / #schedule) — app.js بيتعامل بس مع #guide و #cad -->
   <script>
     (function () {
@@ -372,6 +433,5 @@
     })();
   </script>
 </body>
+
 </html>
-
-

@@ -527,19 +527,34 @@ const DEFAULT_WEEKLY_GUIDES = [
   },
   {
     week: "Week 1",
+    week_label: "Week 01 • Lec 1",
     code: "EPE G113",
-    lectures: "Lec 1: Basic Electrical Concepts, Charge, Current, Voltage & Power",
+    lectures: "Study Guide for Lecture 1: Basic Electrical Concepts, Charge, Current, Voltage & Power",
     slides_url: "https://drive.google.com/file/d/1eYqdE-2HMOQRyHotKQBGmBegnZMcyoZW/view?usp=drivesdk",
+    lecture_extra_pills: [
+      { ico: "📕", text: "ملخص المحاضرة الأولى (Summary of Lec 1)", url: "https://drive.google.com/file/d/15OSsv6GFMQtj6et4yHNZ_EUM__P4fA_R/view?usp=drivesdk" }
+    ],
     sheet: "Sheet 1: DC Circuits & Basic Electrical Quantities",
     sheet_url: "https://drive.google.com/file/d/1z48ZfG-2CW86dlEJATipW1t-4ZNmwDru/view?usp=drivesdk",
     solution_url: "https://drive.google.com/file/d/1MwqPfN9_M0FV-izQkb1BIa3Bxezcb6hM/view?usp=drivesdk",
-    practice: "حل مسائل شيت 1 ومتابعة فيديوهات الشرح المعتمدة",
+    solution_label: "حل شيت 1 (Solutions of Sheet 1)",
+    practice: "بلاي ليستات الشرح للمحاضرة الأولى (م. عمار ياسر & م. محمد ماهر) + بلاي ليست حل الشيتات بالكامل",
     playlists: [
-      { title: "م. عمار ياسر (فيديو 1)", url: "https://youtube.com/playlist?list=PLsx3PTmWiODC0g-tdKoz5DE4dOZhTvuzj&si=nlm30sMM1-z7Ynam" },
-      { title: "م. محمد ماهر (حتى د 18:38)", url: "https://www.youtube.com/playlist?list=PLm877Wx3hfJ37R7tf8KaLhYXBrKtCLjzy" },
-      { title: "م. طارق البغدادي", url: "https://www.youtube.com/playlist?list=PLJHkuo98VFGZPKHD2m1HccJgekI505sSE" }
+      { title: "بلاي ليست م. عمار ياسر (الفيديو الأول)", url: "https://youtube.com/playlist?list=PLsx3PTmWiODC0g-tdKoz5DE4dOZhTvuzj&si=nlm30sMM1-z7Ynam" },
+      { title: "بلاي ليست م. محمد ماهر (الفيديو التاني لحد الدقيقة 18:38)", url: "https://www.youtube.com/playlist?list=PLm877Wx3hfJ37R7tf8KaLhYXBrKtCLjzy", note: "⏱️ اسمع الفيديو التاني لحد الدقيقة 18:38 بس" },
+      { title: "بلاي ليست م. طارق البغدادي", url: "https://www.youtube.com/playlist?list=PLJHkuo98VFGZPKHD2m1HccJgekI505sSE", note: "⚠️ خد بالك: م. طارق البغدادي مش شارح المحاضرة الأولى في البلاي ليست دي" },
+      { title: "بلاي ليست لحل الشيتات بالكامل", url: "https://youtube.com/playlist?list=PL9K58DWEvoKDDyHOI5lttSoMP_WcHLreU&si=ODA31SyRyfoOOLW5" },
+      { title: "بلاي ليست م. عبدالرحمن فرغلي (مصدر إضافي للكورس)", url: "https://youtube.com/playlist?list=PLUSE6w0Kh7fKLEM_b7rEaUUXOS0RzDsyn&si=zJbenabiLirEZpx9" }
     ],
-    summary_title: "ملخص المحاضرة الأولى (Electrical Summary)",
+    summaries: [
+      { title: "Summary of Lecture 1 (ملخص المحاضرة الأولى)", url: "https://drive.google.com/file/d/15OSsv6GFMQtj6et4yHNZ_EUM__P4fA_R/view?usp=drivesdk" },
+      { title: "Sheet 1 (ملف الشيت الأول)", url: "https://drive.google.com/file/d/1z48ZfG-2CW86dlEJATipW1t-4ZNmwDru/view?usp=drivesdk" },
+      { title: "Solutions of Sheet 1 (الحل النموذجي لشيت 1)", url: "https://drive.google.com/file/d/1MwqPfN9_M0FV-izQkb1BIa3Bxezcb6hM/view?usp=drivesdk" }
+    ],
+    important_notes: [
+      "💡 إزاي تلم المحاضرة الأولى في السريع: عدي على السلايدز أو الملخص، واسمع الفيديو الأول عند م. عمار ياسر أو الفيديو التاني لحد الدقيقة 18:38 عند م. محمد ماهر (وخد بالك إن م. طارق البغدادي مش شارح المحاضرة الأولى)، وبعدها حل شيت 1 وراجع حله وبالتوفيق ♥️"
+    ],
+    summary_title: "ملخص المحاضرة الأولى (Summary of Lecture 1)",
     summary_url: "https://drive.google.com/file/d/15OSsv6GFMQtj6et4yHNZ_EUM__P4fA_R/view?usp=drivesdk"
   },
 
@@ -598,17 +613,42 @@ const DEFAULT_WEEKLY_GUIDES = [
   },
   {
     week: "Week 2",
+    week_label: "Week 02 • Lec 2",
     code: "EPE G113",
-    lectures: "Lecture 2: Circuit Elements, Ohm's & Kirchhoff's Laws",
+    lectures: "Study Guide for Lecture 2: Circuit Elements, Ohm's & Kirchhoff's Laws (KCL & KVL)",
     slides_url: "https://drive.google.com/file/d/1MASUBb7z-9mqOAarKOa4Iu-fomUtfbk_/view?usp=drivesdk",
-    sheet: "Reference Questions (1-5) & General Questions",
+    lecture_extra_pills: [
+      { ico: "📕", text: "ملخص المحاضرة الثانية (Summary of Lec 2)", url: "https://drive.google.com/file/d/1ah1zMzvhlGSiAHZ5BS5nUcBSoCTRBybG/view?usp=drivesdk" }
+    ],
+    sheet: "Reference Questions (من 1 لـ 5) + General Questions + Assignment 1",
     sheet_url: "https://drive.google.com/file/d/1H8pCThnlGV_FK-B5qzBeJfQlAOiwCAjq/view?usp=drivesdk",
+    sheet_label: "أسئلة عامة (General Questions)",
+    reference_url: "https://drive.google.com/file/d/1jLDeeyKMwlKTqR9qK-z9fSm9zbTymtGh/view?usp=drivesdk",
     solution_url: "https://drive.google.com/drive/folders/1Bv95fwz7Uw0DpBGCGslyl5UCjZvpXxq_",
-    practice: "حل أسئلة الريفرنس (1 لـ 5) المحلولة بالتفصيل مع م. عمار ومسائل م. محمد ماهر",
+    solution_label: "أسئلة المرجع (من 1 لـ 5)",
+    sheet_note: "أسئلة الـ Reference المطلوبة هي (من 1 لـ 5) وم. عمار ياسر حاللهم بالتفصيل في فيديوهاته + الأسايمنت الأول وحله تحت",
+    sheet_extra_pills: [
+      { ico: "📄", text: "الأسايمنت الأول (Assignment 1)", url: "https://drive.google.com/file/d/1wdMXfEZxaxknFyneFmon_wg_nKdFrMYq/view?usp=drivesdk" },
+      { ico: "✅", text: "حل الأسايمنت الأول", url: "https://drive.google.com/file/d/13851Hr66Ww4z-MJB-s6ypH-Ew1l0z4YF/view?usp=drivesdk", isSolution: true }
+    ],
+    practice: "متابعة فيديوهات الشرح وحل أسئلة الريفرنس (1 لـ 5) والـ 80 سؤال في فيديو م. محمد ماهر رقم 5",
     playlists: [
-      { title: "م. عمار ياسر (فيديوهات 2 إلى 6)", url: "https://youtube.com/playlist?list=PLsx3PTmWiODC0g-tdKoz5DE4dOZhTvuzj&si=nlm30sMM1-z7Ynam" },
-      { title: "م. محمد ماهر (من 2 لـ 5 - فيديو 5 حل 80 سؤال)", url: "https://www.youtube.com/playlist?list=PLm877Wx3hfJ37R7tf8KaLhYXBrKtCLjzy" },
-      { title: "م. طارق البغدادي (من 1 إلى 4)", url: "https://youtube.com/playlist?list=PLJHkuo98VFGbtc9feafUsl1zEtxOh9YE7&si=S0U210d0GHyLVxjF" }
+      { title: "بلاي ليست م. عمار ياسر (من فيديو 2 لـ 6)", url: "https://youtube.com/playlist?list=PLsx3PTmWiODC0g-tdKoz5DE4dOZhTvuzj&si=nlm30sMM1-z7Ynam", note: "💡 حالل أسئلة المرجع من 1 لـ 5 بالتفصيل جوه الفيديوهات" },
+      { title: "بلاي ليست م. محمد ماهر (من فيديو 2 لحد 5)", url: "https://www.youtube.com/playlist?list=PLm877Wx3hfJ37R7tf8KaLhYXBrKtCLjzy", note: "🔥 الفيديو رقم 5 حل فيه 80 سؤال لحد ما وقفنا — كنز للتدريب!" },
+      { title: "بلاي ليست م. طارق البغدادي (من فيديو 1 لحد 4)", url: "https://youtube.com/playlist?list=PLJHkuo98VFGbtc9feafUsl1zEtxOh9YE7&si=S0U210d0GHyLVxjF" },
+      { title: "بلاي ليست لحل الشيتات بالكامل", url: "https://youtube.com/playlist?list=PL9K58DWEvoKDDyHOI5lttSoMP_WcHLreU&si=ODA31SyRyfoOOLW5" }
+    ],
+    summaries: [
+      { title: "Summary of Lecture 2 (ملخص المحاضرة الثانية)", url: "https://drive.google.com/file/d/1ah1zMzvhlGSiAHZ5BS5nUcBSoCTRBybG/view?usp=drivesdk" },
+      { title: "Reference (المرجع المعتمد)", url: "https://drive.google.com/file/d/1jLDeeyKMwlKTqR9qK-z9fSm9zbTymtGh/view?usp=drivesdk" },
+      { title: "Reference Questions (من 1 لـ 5)", url: "https://drive.google.com/drive/folders/1Bv95fwz7Uw0DpBGCGslyl5UCjZvpXxq_" },
+      { title: "General Questions (أسئلة عامة)", url: "https://drive.google.com/file/d/1H8pCThnlGV_FK-B5qzBeJfQlAOiwCAjq/view?usp=drivesdk" },
+      { title: "الأسايمنت الأول (Assignment 1)", url: "https://drive.google.com/file/d/1wdMXfEZxaxknFyneFmon_wg_nKdFrMYq/view?usp=drivesdk" },
+      { title: "حل الأسايمنت الأول (Solution)", url: "https://drive.google.com/file/d/13851Hr66Ww4z-MJB-s6ypH-Ew1l0z4YF/view?usp=drivesdk" }
+    ],
+    important_notes: [
+      "📚 أسئلة الـ Reference على المحاضرة دي من سؤال 1 لحد 5، وبشمهندس عمار ياسر حاللهم بالتفصيل في فيديوهاته (من فيديو 2 لـ 6).",
+      "🔥 لو عايز تظبط إيدك في الحل بدري: الفيديو رقم 5 في بلاي ليست م. محمد ماهر حالل فيه 80 سؤال لحد الجزئية اللي وقفنا عندها، ومعاك كمان ملف الـ General Questions والأسايمنت الأول بحله ♥️"
     ],
     summary_title: "ملخص المحاضرة الثانية + مرجع المادة (Reference PDF)",
     summary_url: "https://drive.google.com/file/d/1ah1zMzvhlGSiAHZ5BS5nUcBSoCTRBybG/view?usp=drivesdk"
@@ -823,33 +863,46 @@ const DEFAULT_WEEKLY_GUIDES = [
   },
   {
     week: "Week 3",
+    week_label: "Week 03 • Lec 3",
     code: "EPE G113",
-    lectures: "Lecture 3: Circuit Analysis Techniques & Methods",
+    lectures: "Study Guide for Lecture 3: Circuit Analysis Techniques (Nodal, Mesh, Superposition & Thevenin)",
     slides_url: "https://drive.google.com/file/d/1HJUZR3zjcdc59Re0-F4Ksg6it7MZ2JNS/view?usp=drivesdk",
-    sheet: "Sheet: Electric Circuits & Reference Problems (6 to 9)",
+    lecture_extra_pills: [
+      { ico: "📕", text: "ملخص ونوتس المحاضرة (Summary & Notes)", url: "https://drive.google.com/file/d/1oEErfHjJWfuSoyuD5QOLWpcn1p4m5jmt/view?usp=drivesdk" }
+    ],
+    sheet: "Sheet 3 (طرق تحليل الدوائر) + Reference Questions (من 6 لـ 9) + Assignment 2",
     sheet_url: "https://drive.google.com/file/d/1Kf1F3m-ndFnupprhlhmgabnnSw-rLXHx/view?usp=drivesdk",
+    sheet_label: "ملف شيت 3 (Sheet 3)",
     reference_url: "https://drive.google.com/file/d/1jLDeeyKMwlKTqR9qK-z9fSm9zbTymtGh/view?usp=drivesdk",
-    solution_url: "https://drive.google.com/drive/folders/1Bv95fwz7Uw0DpBGCGslyl5UCjZvpXxq_",
-    sheet_note: "حل أسئلة الريفرنس المحلولة (من 6 لـ 9) وشيت المادة",
-    practice: "حل أسئلة الريفرنس ومتابعة شروحات م. عمار ياسر، م. محمد ماهر، وم. طارق البغدادي",
+    solution_url: "https://drive.google.com/file/d/1cDFS39oP-hmMJ6qhpK071HOWgCjvdJeS/view?usp=drivesdk",
+    solution_label: "الحل النموذجي لشيت 3 (Sheet 3 Solution)",
+    sheet_note: "أسئلة المرجع المطلوبة من 6 لـ 9 (وبشمهندس عمار ياسر حاللهم بالتفصيل في فيديوهاته) • جزء Norton ملغي ومش هييجي Dependent Source في Thevenin",
+    sheet_extra_pills: [
+      { ico: "📚", text: "Reference Questions (من 6 لـ 9)", url: "https://drive.google.com/drive/folders/1Bv95fwz7Uw0DpBGCGslyl5UCjZvpXxq_" },
+      { ico: "📄", text: "ملف Assignment 2", url: "https://drive.google.com/file/d/1sk39paE42hm7TO-I1t6XfnKKt4Bw50gl/view?usp=drivesdk" },
+      { ico: "✅", text: "حل Assignment 2", url: "https://drive.google.com/file/d/1Fb-jlC3OuiCCUsUGG6oqd5cxZMuT_m1_/view?usp=drivesdk", isSolution: true }
+    ],
+    practice: "شروحات طرق الحل (Nodal, Mesh, Superposition, Thevenin) + بلاي ليست حل الشيتات بالكامل",
     playlists: [
-      { title: "م. عمار ياسر (فيديوهات من 7 لـ 10 - حل أسئلة الريفرنس بالتفصيل)", url: "https://youtube.com/playlist?list=PLsx3PTmWiODC0g-tdKoz5DE4dOZhTvuzj&si=nlm30sMM1-z7Ynam" },
-      { title: "م. محمد ماهر (فيديوهات من 7 لـ 9)", url: "https://www.youtube.com/playlist?list=PLm877Wx3hfJ37R7tf8KaLhYXBrKtCLjzy" },
-      { title: "م. طارق البغدادي (فيديوهات من 5 لـ 10)", url: "https://youtube.com/playlist?list=PLJHkuo98VFGbtc9feafUsl1zEtxOh9YE7&si=S0U210d0GHyLVxjF" }
+      { title: "بلاي ليست م. عمار ياسر (من فيديو 7 لـ 10)", url: "https://youtube.com/playlist?list=PLsx3PTmWiODC0g-tdKoz5DE4dOZhTvuzj&si=nlm30sMM1-z7Ynam", note: "💡 حالل أسئلة الـ Reference من 6 لـ 9 بالتفصيل في الفيديوهات دي" },
+      { title: "بلاي ليست م. محمد ماهر (من فيديو 7 لـ 9)", url: "https://www.youtube.com/playlist?list=PLm877Wx3hfJ37R7tf8KaLhYXBrKtCLjzy" },
+      { title: "بلاي ليست م. طارق البغدادي (من فيديو 5 لـ 10)", url: "https://youtube.com/playlist?list=PLJHkuo98VFGbtc9feafUsl1zEtxOh9YE7&si=S0U210d0GHyLVxjF" },
+      { title: "بلاي ليست لحل الشيتات بالكامل", url: "https://youtube.com/playlist?list=PL9K58DWEvoKDDyHOI5lttSoMP_WcHLreU&si=ODA31SyRyfoOOLW5" }
     ],
     summaries: [
-      { title: "المرجع المعتمد (Reference Book)", url: "https://drive.google.com/file/d/1jLDeeyKMwlKTqR9qK-z9fSm9zbTymtGh/view?usp=drivesdk" },
-      { title: "أسئلة المرجع المحلولة (Reference Questions 6-9)", url: "https://drive.google.com/drive/folders/1Bv95fwz7Uw0DpBGCGslyl5UCjZvpXxq_" }
+      { title: "Summary and Notes (ملخص ونوتس المحاضرة 3)", url: "https://drive.google.com/file/d/1oEErfHjJWfuSoyuD5QOLWpcn1p4m5jmt/view?usp=drivesdk" },
+      { title: "Sheet 3 (شيت 3 كامل)", url: "https://drive.google.com/file/d/1Kf1F3m-ndFnupprhlhmgabnnSw-rLXHx/view?usp=drivesdk" },
+      { title: "Sheet 3 Solution (حل شيت 3)", url: "https://drive.google.com/file/d/1cDFS39oP-hmMJ6qhpK071HOWgCjvdJeS/view?usp=drivesdk" },
+      { title: "Reference (المرجع المعتمد)", url: "https://drive.google.com/file/d/1jLDeeyKMwlKTqR9qK-z9fSm9zbTymtGh/view?usp=drivesdk" },
+      { title: "Reference Questions (من 6 لـ 9)", url: "https://drive.google.com/drive/folders/1Bv95fwz7Uw0DpBGCGslyl5UCjZvpXxq_" },
+      { title: "ملخص أهم التركات والأفكار", url: "https://drive.google.com/file/d/1k7DsSMELdv1FK6vDfaKlP3ijnM5Zly7k/view?usp=drivesdk" }
     ],
     important_notes: [
-      "📍 مكان التسليم: الخميس في السكشن (قاعة 14301 - Faculty Hall).",
-      "⏰ الفترات المتاحة للاختيار/الحضور: الفترة الأولى (12:30 ظهراً - 2:00 ظهراً) أو الفترة الثانية (2:00 ظهراً - 3:30 عصراً).",
-      "📝 ملاحظة: تم انتهاء تسليم Assignment 1، والتسليم القادم هو Assignment 2 يوم الخميس 22 أكتوبر.",
-      "👥 مسموح للطالب تسليم الأسينمنت بتاعه وأسينمنت لزميل واحد فقط كحد أقصى.",
-      "🎥 السكشن هيتصور فيديو وهينزل على يوتيوب."
+      "🚫 تنبيهات مهمة جداً للمنهج:\n• جزء Norton ملغي من علينا.\n• مش هييجي Dependent Source في أسئلة Thevenin أو Superposition.",
+      "📚 في المحاضرة التالتة حلّينا شيت 3 بالكامل (مرفوع الشيت وحله النموذجي وبلاي ليست حل الشيتات بالكامل)، وفي المرجع علينا الأسئلة من 6 لـ 9 وبشمهندس عمار ياسر حاللهم بالتفصيل في فيديوهاته (من 7 لـ 10) ♥️"
     ],
-    summary_title: "المرجع المعتمد + أسئلة المرجع المحلولة (من 6 لـ 9)",
-    summary_url: "https://drive.google.com/drive/folders/1Bv95fwz7Uw0DpBGCGslyl5UCjZvpXxq_"
+    summary_title: "Summary & Notes + حل شيت 3 + أسئلة المرجع (6 لـ 9)",
+    summary_url: "https://drive.google.com/file/d/1oEErfHjJWfuSoyuD5QOLWpcn1p4m5jmt/view?usp=drivesdk"
   },
 
   // ===================== WEEK 4 =====================
@@ -950,32 +1003,54 @@ const DEFAULT_WEEKLY_GUIDES = [
   },
   {
     week: "Week 4",
+    week_label: "Week 04 • Lec 4",
     code: "EPE G113",
-    lectures: "Lecture 4: Circuit Analysis & Nodal / Mesh Methods (Chapter 2)",
-    slides_url: "https://drive.google.com/file/d/1HJUZR3zjcdc59Re0-F4Ksg6it7MZ2JNS/view?usp=drivesdk",
-    sheet: "Assignment 2 (Chapter 2) — 21 مسألة",
-    sheet_url: "https://drive.google.com/file/d/1sk39paE42hm7TO-I1t6XfnKKt4Bw50gl/view?usp=drivesdk",
-    solution_url: "https://drive.google.com/file/d/1Fb-jlC3OuiCCUsUGG6oqd5cxZMuT_m1_/view?usp=drivesdk",
+    lectures: "Study Guide for Lecture 4: Source Transformation, Dependent Sources & Intro to AC",
+    slides_url: "https://drive.google.com/file/d/14CZ82e7o6QMrj7bMYQXm2jbZQhcfY0EC/view?usp=drivesdk",
+    slides_note: "في المحاضرة دي الدكتور عدّى على الـ Source Transformation وحل مسألتين، اتكلم نظري في الـ Dependent Sources، وبدأ في الـ AC لحد سلايد 7 بس قبل الـ Phase Shift (مقدمة)",
+    minutes: {
+      covered: "عدّى على الـ Source Transformation وحل عليها مسألتين • اتكلم على شوية نظري في الـ Dependent Sources • بدأ في الـ AC لحد سلايد 7 قبل الـ Phase Shift (يعتبر مقدمة)."
+    },
+    sheet: "Sheet 4 (Dependent Sources) + سكشن شيت 4 من المعيد + Reference (سؤال 10) + الكويز بحله",
+    sheet_url: "https://drive.google.com/file/d/1Y_FQ1RzwN51ssHnaPCU7yViGOV2P2FF7/view?usp=drivesdk",
+    sheet_label: "ملف شيت 4 (Sheet 4)",
+    solution_url: "https://drive.google.com/file/d/1gorcd4EwqLGO1FCe7-e0un0ehVvKFHI5/view?usp=drivesdk",
+    solution_label: "الحل النموذجي لشيت 4 (Sheet 4 Solution)",
     reference_url: "https://drive.google.com/file/d/1jLDeeyKMwlKTqR9qK-z9fSm9zbTymtGh/view?usp=drivesdk",
-    solution_label: "الحل النموذجي (Solution)",
-    sheet_note: "المسائل المطلوبة من Chapter 2: المجموعة الأولى (18 مسألة) والمجموعة الثانية (3 مسائل)",
-    practice: "حل مسائل Assignment 2 ومتابعة شروحات م. عمار ياسر، م. محمد ماهر، وم. طارق البغدادي",
+    sheet_note: "الشيت أسئلة عادية زي شيت 3 بس مدخل فيها الـ Dependent Source • تحديث المعيد: أول سؤالين (1, 2) مش ملغيين ومحلولين في فولدر سكشن شيت 4 • أسئلة 8, 9 ملغية تماماً • أي مسألة فيها Dependent ومطلوب حلها بـ Thevenin أو Superposition ملغية",
+    sheet_extra_pills: [
+      { ico: "👨‍🏫", text: "سكشن شيت 4 من المعيد (أول سؤالين مش ملغيين)", url: "https://drive.google.com/drive/folders/1O2-pVsZVVebD9Tc0KZaFKMvOWQTStTHQ", isSolution: true },
+      { ico: "📚", text: "Reference Question (سؤال 10)", url: "https://drive.google.com/drive/folders/1Bv95fwz7Uw0DpBGCGslyl5UCjZvpXxq_" },
+      { ico: "⚡", text: "الكويز بحله (مهم تصحح غلطاتك!)", url: "https://drive.google.com/file/d/1t3PT5owfz7FMHLtX9bvnSNw1hEmqabBd/view?usp=drivesdk", isSolution: true },
+      { ico: "📂", text: "فولدر الأسايمنتات المجمع بحلهم (1 لـ 4)", url: "https://drive.google.com/drive/folders/1-S_s5eo24Qc4HSlwVQl2VOPWWiDVu6S6" }
+    ],
+    practice: "تصوير سكشن الخميس (الشرح + الحل) + فيديوهات م. عمار وم. محمد ماهر وم. طارق البغدادي + بلاي ليست حل الشيتات بالكامل",
     playlists: [
-      { title: "م. عمار ياسر (فيديوهات 7 لـ 10 - حل أسئلة الريفرنس بالتفصيل)", url: "https://youtube.com/playlist?list=PLsx3PTmWiODC0g-tdKoz5DE4dOZhTvuzj&si=nlm30sMM1-z7Ynam" },
-      { title: "م. محمد ماهر (شرح وسكاشن الكهربية)", url: "https://www.youtube.com/playlist?list=PLm877Wx3hfJ37R7tf8KaLhYXBrKtCLjzy" },
-      { title: "م. طارق البغدادي (شرح كورس الدوائر والكهربية)", url: "https://www.youtube.com/playlist?list=PLJHkuo98VFGZPKHD2m1HccJgekI505sSE" }
+      { title: "تصوير سكشن يوم الخميس — فيديو الشرح", url: "https://youtu.be/RdmmDwaq6Rs?si=GRPdzrAFajZybpck" },
+      { title: "تصوير سكشن يوم الخميس — فيديو الحل", url: "https://youtu.be/dfmMVzQv7CU?si=AOfOkD4OiLI9Olqw" },
+      { title: "بلاي ليست م. عمار ياسر (فيديو 11 + فيديو 12 لحد الدقيقة 9)", url: "https://youtube.com/playlist?list=PLsx3PTmWiODC0g-tdKoz5DE4dOZhTvuzj&si=nlm30sMM1-z7Ynam", note: "💡 م. عمار حالل سؤال 10 بتاع الريفرنس في فيديو 11، وفيديو 12 معانا لحد الدقيقة 9 بس" },
+      { title: "بلاي ليست م. محمد ماهر", url: "https://www.youtube.com/playlist?list=PLm877Wx3hfJ37R7tf8KaLhYXBrKtCLjzy" },
+      { title: "بلاي ليست م. طارق البغدادي (فيديو 12)", url: "https://youtube.com/playlist?list=PLJHkuo98VFGbtc9feafUsl1zEtxOh9YE7&si=S0U210d0GHyLVxjF" },
+      { title: "بلاي ليست لحل الشيتات بالكامل (All Sheets Solution)", url: "https://youtube.com/playlist?list=PL9K58DWEvoKDDyHOI5lttSoMP_WcHLreU&si=ODA31SyRyfoOOLW5" }
     ],
     summaries: [
-      { title: "ملف Assignment 2 الرسمي (Google Drive)", url: "https://drive.google.com/file/d/1sk39paE42hm7TO-I1t6XfnKKt4Bw50gl/view?usp=drivesdk" },
-      { title: "الحل النموذجي المعتمد لـ Assignment 2", url: "https://drive.google.com/file/d/1Fb-jlC3OuiCCUsUGG6oqd5cxZMuT_m1_/view?usp=drivesdk" },
-      { title: "المرجع المعتمد (Reference Book)", url: "https://drive.google.com/file/d/1jLDeeyKMwlKTqR9qK-z9fSm9zbTymtGh/view?usp=drivesdk" }
+      { title: "Sheet 4 (شيت 4 — Dependent Sources)", url: "https://drive.google.com/file/d/1Y_FQ1RzwN51ssHnaPCU7yViGOV2P2FF7/view?usp=drivesdk" },
+      { title: "Sheet 4 Solution (حل شيت 4)", url: "https://drive.google.com/file/d/1gorcd4EwqLGO1FCe7-e0un0ehVvKFHI5/view?usp=drivesdk" },
+      { title: "سكشن شيت 4 من المعيد (أول سؤالين مش ملغيين)", url: "https://drive.google.com/drive/folders/1O2-pVsZVVebD9Tc0KZaFKMvOWQTStTHQ" },
+      { title: "الكويز بحله (مهم جداً تعرف غلطاتك وتصححها ♥)", url: "https://drive.google.com/file/d/1t3PT5owfz7FMHLtX9bvnSNw1hEmqabBd/view?usp=drivesdk" },
+      { title: "Reference Question 10 (حله م. عمار في فيديو 11)", url: "https://drive.google.com/drive/folders/1Bv95fwz7Uw0DpBGCGslyl5UCjZvpXxq_" },
+      { title: "فولدر الأسايمنتات المجمع بحلهم (1 لـ 4)", url: "https://drive.google.com/drive/folders/1-S_s5eo24Qc4HSlwVQl2VOPWWiDVu6S6" },
+      { title: "أسايمنت 3 بحله (النسخة المعدلة بعد حذف الملغي)", url: "https://drive.google.com/drive/folders/1DW7vf_mHZHH1FLofi46iyu0LY8d5vnzz" },
+      { title: "أسايمنت 4 بحله (النسخة المعدلة بعد حذف الملغي)", url: "https://drive.google.com/drive/folders/1Vtpr8LKxHFmHNz57FKYoZpbQS3njdwbF" },
+      { title: "كويزات وميدات سابقة من قسم كهرباء", url: "https://drive.google.com/drive/folders/1fouTNz6FgVSRZiIz61iDARn_pIRdVxW_" }
     ],
     important_notes: [
-      "🚨 تسليم Assignment 2 (EPE G113): انتهى التسليم الرسمي يوم الخميس 22 أكتوبر.",
-      "📝 أرقام المسائل المطلوبة من Chapter 2 كانت 21 مسألة وحلولها مرفوعة بالكامل."
+      "📌 ركز أوي في تفاصيل شيت 4 والملغي:\n• الشيت أسئلة عادية زي اللي في شيت 3 بالظبط بس مدخل فيها الـ Dependent Source (وكان آخر شيت داخل في الميد).\n• ✅ تعديل مهم بخصوص السؤالين 1 و 2: في الأول كنا معتبرينهم ملغيين مؤقتاً عشان متشرحوش في المحاضرة، بس المعيد شرحهم ونزلهم في «سكشن شيت 4» وأكد إن أول سؤالين مش ملغيين!\n• 🚫 الأسئلة 8 و 9 في شيت 4 ملغية من المنهج تماماً.\n• 🚫 جزء Norton ملغي من المنهج.\n• 🚫 الأسئلة اللي فيها Dependent Source وطالب تحلها بـ Thevenin أو Superposition ملغية (مش بيجي Dependent Source في Thevenin).",
+      "⚡ الكويز بحله مرفوع فوق: مهم جداً تفتحه وتعرف غلطاتك كانت فين وتصححها بإيدك ♥️",
+      "😂 تنبيه الأسايمنتات (للناس اللي كانت بتنقل): الأسايمنتات كلها بحلهم مرفوعين في الفولدر المجمع، واللي بيحلهم بإيده بيعرف يحل في الامتحانات كويس جداً!"
     ],
-    summary_title: "ملف الأسينمنت والحل النموذجي (Assignment 2 & Solution)",
-    summary_url: "https://drive.google.com/file/d/1Fb-jlC3OuiCCUsUGG6oqd5cxZMuT_m1_/view?usp=drivesdk"
+    summary_title: "شيت 4 بحله + سكشن شيت 4 من المعيد + الكويز بحله",
+    summary_url: "https://drive.google.com/file/d/1gorcd4EwqLGO1FCe7-e0un0ehVvKFHI5/view?usp=drivesdk"
   },
   // ===================== WEEK 5 =====================
   {
@@ -1014,6 +1089,46 @@ const DEFAULT_WEEKLY_GUIDES = [
     summary_title: "Dr. Lucy Lec. 2 PDF + Notes (Dr. Ahmed Essam & Dr. Nabila)",
     summary_url: "https://drive.google.com/file/d/1tpwf5iFQtUYYbysdgd6nPySvu4nR_Jam/view?usp=drivesdk"
   },
+  {
+    week: "Week 5",
+    week_label: "Week 05 • Lec 5",
+    code: "EPE G113",
+    status_badge: "⚡ محاضرة ما قبل الميدتيرم (AC Part 1)",
+    lectures: "Study Guide for Lecture 5: AC Circuits Analysis — Part 1 (The Lecture Before Midterm)",
+    slides_url: "https://drive.google.com/file/d/14CZ82e7o6QMrj7bMYQXm2jbZQhcfY0EC/view?usp=drivesdk",
+    slides_note: "سلايدات الـ AC (المحاضرة اللي كانت قبل الميدتيرم على طول)",
+    sheet: "AC Sheet (Sheet 5 — لحد سؤال 17 / Until Question 17) + Reference (سؤال 11)",
+    sheet_url: "https://drive.google.com/file/d/17L1AhBnf0lL-ge_WUpZ1VbWQR470opsd/view?usp=drivesdk",
+    sheet_label: "شيت الـ AC (Sheet 5)",
+    solution_url: "https://drive.google.com/file/d/13IRRrXByrZBntA4CA3a1YynkSuwDhRsb/view?usp=drivesdk",
+    solution_label: "Sheet 5 Solution Part 1 (لحد سؤال 17)",
+    reference_url: "https://drive.google.com/file/d/1jLDeeyKMwlKTqR9qK-z9fSm9zbTymtGh/view?usp=drivesdk",
+    sheet_note: "المطلوب من شيت الـ AC على المحاضرة دي لحد سؤال 17 بس (Until Question 17) + سؤال رقم 11 من الـ Reference",
+    sheet_extra_pills: [
+      { ico: "📚", text: "Reference Question (سؤال 11)", url: "https://drive.google.com/drive/folders/1Bv95fwz7Uw0DpBGCGslyl5UCjZvpXxq_" }
+    ],
+    practice: "فيديو 12 عند م. عمار ياسر وفيديو 12 عند م. محمد ماهر + بلاي ليست حل الشيتات بالكامل",
+    playlists: [
+      { title: "بلاي ليست م. عمار ياسر (فيديو 12)", url: "https://youtube.com/playlist?list=PLsx3PTmWiODC0g-tdKoz5DE4dOZhTvuzj&si=nlm30sMM1-z7Ynam" },
+      { title: "بلاي ليست م. محمد ماهر (فيديو 12)", url: "https://www.youtube.com/playlist?list=PLm877Wx3hfJ37R7tf8KaLhYXBrKtCLjzy" },
+      { title: "بلاي ليست لحل الشيتات بالكامل (All Sheets Solutions)", url: "https://youtube.com/playlist?list=PL9K58DWEvoKDDyHOI5lttSoMP_WcHLreU&si=ODA31SyRyfoOOLW5" },
+      { title: "بلاي ليست م. طارق البغدادي", url: "https://youtube.com/playlist?list=PLJHkuo98VFGZPKHD2m1HccJgekI505sSE&si=LeVXaCogfGRd6PnI" },
+      { title: "بلاي ليست م. عبدالرحمن فرغلي", url: "https://youtube.com/playlist?list=PLUSE6w0Kh7fKLEM_b7rEaUUXOS0RzDsyn&si=zJbenabiLirEZpx9" }
+    ],
+    summaries: [
+      { title: "Lecture 5 Slides (سلايدات الـ AC)", url: "https://drive.google.com/file/d/14CZ82e7o6QMrj7bMYQXm2jbZQhcfY0EC/view?usp=drivesdk" },
+      { title: "AC Sheet — Sheet 5 (لحد سؤال 17)", url: "https://drive.google.com/file/d/17L1AhBnf0lL-ge_WUpZ1VbWQR470opsd/view?usp=drivesdk" },
+      { title: "Sheet 5 Solution Part 1 (حل شيت 5 لحد سؤال 17)", url: "https://drive.google.com/file/d/13IRRrXByrZBntA4CA3a1YynkSuwDhRsb/view?usp=drivesdk" },
+      { title: "Reference (المرجع المعتمد)", url: "https://drive.google.com/file/d/1jLDeeyKMwlKTqR9qK-z9fSm9zbTymtGh/view?usp=drivesdk" },
+      { title: "Reference Question 11 (سؤال 11 في المرجع)", url: "https://drive.google.com/drive/folders/1Bv95fwz7Uw0DpBGCGslyl5UCjZvpXxq_" }
+    ],
+    important_notes: [
+      "⚡ دي المحاضرة الخامسة (اللي كانت قبل الميدتيرم) وفيها تأسيس وتطبيقات الـ AC والـ Phasors.",
+      "📝 في شيت الـ AC (Sheet 5) هتحل لحد سؤال 17 بس على المحاضرة دي، وحلهم مرفوع في ملف Sheet 5 Solution Part 1، ومعاك سؤال رقم 11 في أسئلة الريفرنس ♥️"
+    ],
+    summary_title: "Sheet 5 Solution Part 1 (لحد سؤال 17) + Reference Q11",
+    summary_url: "https://drive.google.com/file/d/13IRRrXByrZBntA4CA3a1YynkSuwDhRsb/view?usp=drivesdk"
+  },
   // ===================== WEEK 6 =====================
   {
     week: "Week 6",
@@ -1045,37 +1160,60 @@ const DEFAULT_WEEKLY_GUIDES = [
   },
   {
     week: "Week 6",
+    week_label: "Week 06 • Lec 6 & 7",
     code: "EPE G113",
-    status_badge: "✅ كويز 1 انتهى (الثلاثاء 27 أكتوبر)",
-    lectures: "Lecture: Circuit Analysis Techniques (Nodal, Mesh, Superposition, Thevenin, Source Transformation)",
-    slides_url: "https://drive.google.com/file/d/1HJUZR3zjcdc59Re0-F4Ksg6it7MZ2JNS/view?usp=drivesdk",
-    sheet: "شيت الطرق (شيت 3 درايف / شيت 4 معيد — Nodal & Mesh)",
-    sheet_url: "https://drive.google.com/drive/folders/1pj7mKzRcy2QrC__ZFXAxjSmxQHK51Iii",
+    status_badge: "🔥 أحدث جايد • المحاضرة 6 و 7 (Power & Power Correction)",
+    lectures: "Study Guide for Lecture 6 & 7: AC Power Analysis & Power Factor Correction",
+    slides_url: "https://drive.google.com/file/d/1Ja_4jcviR-iSmEnTIxyXXO4ClH19zp0n/view?usp=drivesdk",
+    slides_note: "سلايدات جزء الباور والباور كوريكشن (Power & Power Factor Correction) • وفي المرجع شرح شابتر 9 و 10 و 11",
+    recordings_url: "https://drive.google.com/file/d/15lfmypi8Y3NTSVKzYTPTLLsa0ZEzxHbm/view?usp=sharing",
+    lecture_extra_pills: [
+      { ico: "📖", text: "المرجع (شابتر 9، 10، 11)", url: "https://drive.google.com/file/d/1jLDeeyKMwlKTqR9qK-z9fSm9zbTymtGh/view?usp=drivesdk" }
+    ],
+    minutes: {
+      covered: "خلصنا جزء الـ Power والـ Power Factor Correction (شابتر 9 و 10 و 11 في المرجع)، وبكدا خلصنا شيت الـ AC كله ما عدا الـ 3-Phase.",
+      remaining: "لسه فاضل جزء الـ 3-Phase في شيت الـ AC."
+    },
+    sheet: "AC Sheet (كامل ما عدا الـ 3-Phase) + Reference (12، 13، 14، 15) + أسايمنت 3 و 4 المعدلين",
+    sheet_url: "https://drive.google.com/file/d/17L1AhBnf0lL-ge_WUpZ1VbWQR470opsd/view?usp=drivesdk",
+    sheet_label: "شيت الـ AC كامل (ما عدا الـ 3-Phase)",
+    reference_url: "https://drive.google.com/file/d/1jLDeeyKMwlKTqR9qK-z9fSm9zbTymtGh/view?usp=drivesdk",
     solution_url: "https://drive.google.com/drive/folders/1Bv95fwz7Uw0DpBGCGslyl5UCjZvpXxq_",
-    reference_url: "https://drive.google.com/drive/folders/1Bv95fwz7Uw0DpBGCGslyl5UCjZvpXxq_",
-    solution_label: "حلول أسئلة المرجع المحلولة (6 لـ 9)",
-    sheet_note: "🔥 الشيت الأهم: أهم حاجة تتحل وتتذاكر كل فكرة وتفصيلة فيها + ملخص التركات وأسئلة المرجع والكويزات السابقة",
-    practice: "حل مسائل شيت الطرق، أسئلة المرجع من 6 لـ 9، ومراجعة كويزات وميدات سابقة من قسم كهرباء",
+    solution_label: "أسئلة المرجع (12، 13، 14، 15)",
+    sheet_note: "خلصنا شيت الـ AC كله ولسه فاضل بس الـ 3-Phase • وأسايمنت 3 و 4 اتعدلوا واتشالت منهم الأسئلة الملغية واتسلموا مع بعض الخميس 26/11 (+ تسليم أسايمنت 2 للي مسلمهوش)",
+    sheet_extra_pills: [
+      { ico: "✅", text: "Sheet 5 Solution Part 1 (لحد س17)", url: "https://drive.google.com/file/d/13IRRrXByrZBntA4CA3a1YynkSuwDhRsb/view?usp=drivesdk", isSolution: true },
+      { ico: "📂", text: "أسايمنت 3 بحله (معدل بدون الملغي)", url: "https://drive.google.com/drive/folders/1DW7vf_mHZHH1FLofi46iyu0LY8d5vnzz", isSolution: true },
+      { ico: "📂", text: "أسايمنت 4 بحله (معدل بدون الملغي)", url: "https://drive.google.com/drive/folders/1Vtpr8LKxHFmHNz57FKYoZpbQS3njdwbF", isSolution: true },
+      { ico: "📁", text: "فولدر الأسايمنتات المجمع (1 لـ 4)", url: "https://drive.google.com/drive/folders/1-S_s5eo24Qc4HSlwVQl2VOPWWiDVu6S6" }
+    ],
+    practice: "فيديوهات م. عمار ياسر (14 لـ 17) وم. محمد ماهر (الفيديو قبل الأخير + الأخير) + م. طارق البغدادي وم. عبدالرحمن فرغلي وحل الشيتات",
     playlists: [
-      { title: "م. عمار ياسر (حل أسئلة الريفرنس بالتفصيل)", url: "https://youtube.com/playlist?list=PLsx3PTmWiODC0g-tdKoz5DE4dOZhTvuzj&si=nlm30sMM1-z7Ynam" },
-      { title: "م. محمد ماهر (شرح وسكاشن الطرق)", url: "https://www.youtube.com/playlist?list=PLm877Wx3hfJ37R7tf8KaLhYXBrKtCLjzy" },
-      { title: "م. طارق البغدادي (شرح كورس الدوائر والكهربية)", url: "https://www.youtube.com/playlist?list=PLJHkuo98VFGZPKHD2m1HccJgekI505sSE" }
+      { title: "بلاي ليست م. عمار ياسر (الفيديوهات 14، 15، 16، 17)", url: "https://youtube.com/playlist?list=PLsx3PTmWiODC0g-tdKoz5DE4dOZhTvuzj&si=nlm30sMM1-z7Ynam" },
+      { title: "بلاي ليست م. محمد ماهر (الفيديو قبل الأخير + الفيديو الأخير)", url: "https://www.youtube.com/playlist?list=PLm877Wx3hfJ37R7tf8KaLhYXBrKtCLjzy", note: "🔥 الفيديو قبل الأخير حل وشرح فيه Nodal و Mesh وخلافه في الـ AC + الفيديو الأخير للباور" },
+      { title: "بلاي ليست م. طارق البغدادي", url: "https://youtube.com/playlist?list=PLJHkuo98VFGZPKHD2m1HccJgekI505sSE&si=LeVXaCogfGRd6PnI" },
+      { title: "بلاي ليست م. عبدالرحمن فرغلي", url: "https://youtube.com/playlist?list=PLUSE6w0Kh7fKLEM_b7rEaUUXOS0RzDsyn&si=zJbenabiLirEZpx9" },
+      { title: "بلاي ليست لحل الشيتات بالكامل", url: "https://youtube.com/playlist?list=PL9K58DWEvoKDDyHOI5lttSoMP_WcHLreU&si=ODA31SyRyfoOOLW5" }
     ],
     summaries: [
-      { title: "🔥 1. الشيت الأهم (شيت 3 درايف / 4 معيد — Nodal & Mesh)", url: "https://drive.google.com/drive/folders/1pj7mKzRcy2QrC__ZFXAxjSmxQHK51Iii" },
-      { title: "✨ 2. ملخص أهم التركات والأفكار للشيت الأخير", url: "https://drive.google.com/file/d/1k7DsSMELdv1FK6vDfaKlP3ijnM5Zly7k/view?usp=drivesdk" },
-      { title: "📚 3. أسئلة المرجع (ركز على الأسئلة من 6 لـ 9)", url: "https://drive.google.com/drive/folders/1Bv95fwz7Uw0DpBGCGslyl5UCjZvpXxq_" },
-      { title: "📝 4. كويزات وميدات سابقة من قسم كهرباء (نفس المحتوى)", url: "https://drive.google.com/drive/folders/1fouTNz6FgVSRZiIz61iDARn_pIRdVxW_" }
+      { title: "سلايدات جزء الباور والباور كوريكشن (Lec 6 & 7 Slides)", url: "https://drive.google.com/file/d/1Ja_4jcviR-iSmEnTIxyXXO4ClH19zp0n/view?usp=drivesdk" },
+      { title: "🎙️ تسجيل المحاضرة (ادعوا لزميلنا اللي سجل 🤍)", url: "https://drive.google.com/file/d/15lfmypi8Y3NTSVKzYTPTLLsa0ZEzxHbm/view?usp=sharing" },
+      { title: "AC Sheet (خلصناه كله ولسه فاضل الـ 3-Phase)", url: "https://drive.google.com/file/d/17L1AhBnf0lL-ge_WUpZ1VbWQR470opsd/view?usp=drivesdk" },
+      { title: "Reference (شرح شابتر 9، 10، 11)", url: "https://drive.google.com/file/d/1jLDeeyKMwlKTqR9qK-z9fSm9zbTymtGh/view?usp=drivesdk" },
+      { title: "Reference Questions (الأسئلة 12، 13، 14، 15)", url: "https://drive.google.com/drive/folders/1Bv95fwz7Uw0DpBGCGslyl5UCjZvpXxq_" },
+      { title: "أسايمنت 3 بحله (النسخة المعدلة بعد حذف الملغي)", url: "https://drive.google.com/drive/folders/1DW7vf_mHZHH1FLofi46iyu0LY8d5vnzz" },
+      { title: "أسايمنت 4 بحله (النسخة المعدلة بعد حذف الملغي)", url: "https://drive.google.com/drive/folders/1Vtpr8LKxHFmHNz57FKYoZpbQS3njdwbF" },
+      { title: "ملف أسايمنت 3 الأصلي", url: "https://drive.google.com/file/d/1leO3IASDQ5FL65O4pXGup_FPs3Q-OGlu/view?usp=drivesdk" },
+      { title: "حل أسايمنت 3 الأصلي", url: "https://drive.google.com/file/d/1Po_ONatF8gXfvUnaeBuuKuWXAe4j0Xjb/view?usp=drivesdk" }
     ],
     important_notes: [
-      "⚡ كويز 1 كهربية (EPE G113 — Circuit Analysis): الثلاثاء 27 أكتوبر 2026 في ميعاد المحاضرة (10:00 ص - مدرج 7104-360) • مدة الكويز: ⏱️ نصف ساعة (30 دقيقة).",
-      "📝 شكل ومحتوى الامتحان: سؤال واحد عبارة عن دائرة كهربية (Circuit) يطلب حلها بأكثر من طريقة: (Nodal, Mesh, Superposition, Thevenin, Source Transformation...).",
-      "📖 المقرر داخل حتى شيت الطرق (شيت 3 بترتيب الدرايف / شيت 4 بترتيب المعيد).",
-      "⚠️ تنبيه هام جداً: المصادر المعتمدة (Dependent Sources) ملغية في أسئلة Thevenin و Superposition!",
-      "خطة المذاكرة الرسمية بالترتيب:\n1. 🔥 الشيت الأهم (شيت 3 درايف / 4 معيد — Nodal & Mesh) — أهم حاجة تتحل وتتذاكر كل فكرة وتفصيلة فيها.\n2. ✨ ملخص أهم التركات والأفكار للشيت الأخير.\n3. 📚 أسئلة المرجع: ركز على الأسئلة من 6 لـ 9 (الحل النموذجي مرفوع على الدرايف).\n4. 📝 كويزات وميدات سابقة من قسم كهرباء (نفس المحتوى)."
+      "🎙️ تسجيل المحاضرة موجود فوق في قسم المحاضرة وتحت في اللينكات — ياريت كلنا ندعي لزميلنا اللي سجلها دعوة حلوة 🤍",
+      "📘 محتوى المحاضرة 6 و 7: سلايدات جزء الباور والباور كوريكشن (Power & Power Factor Correction)، وموجود شرحها في المرجع في شابتر 9 و 10 و 11، وأسئلة الريفرنس اللي علينا هي (12، 13، 14، 15).",
+      "📝 موقف شيت الـ AC والسكاشن:\n• خلصنا شيت الـ AC كله، ولسه فاضل بس جزء الـ 3-Phase.\n• محتوى السكشن على محاضرة الـ AC اللي اتشرحت قبل الميد وعلى محاضرة الأسبوع ده إن شاء الله.",
+      "🚨 خلاصة تعديلات الأسايمنتات (3 و 4):\n• أسايمنت 4 مش ملغي! اتجمع تسليم أسايمنت 3 وأسايمنت 4 مع بعض يوم الخميس 26/11 (+ تسليم أسايمنت 2 للناس اللي مسلمتهوش).\n• كان فيه أسئلة ملغية مش علينا الدكتور كان حاططها في الأسايمنتات، فاتعدلت الأسايمنتات واتشالت الأسئلة الملغية منها — ذاكر وحل من فولدرات (أسايمنت 3 بحله المعدل) و(أسايمنت 4 بحله المعدل) المرفوعين فوق ♥️"
     ],
-    summary_title: "ملخص أهم التركات والأفكار للشيت الأخير",
-    summary_url: "https://drive.google.com/file/d/1k7DsSMELdv1FK6vDfaKlP3ijnM5Zly7k/view?usp=drivesdk"
+    summary_title: "سلايدات الباور والباور كوريكشن + تسجيل المحاضرة + أسايمنت 3 و 4 المعدلين",
+    summary_url: "https://drive.google.com/file/d/1Ja_4jcviR-iSmEnTIxyXXO4ClH19zp0n/view?usp=drivesdk"
   }
 ];
 
@@ -1423,6 +1561,50 @@ const COURSE_CUSTOM_LINKS = {
       { title: "🎬 قائمة جبر خطي — د. أحمد عصام", url: "https://youtube.com/playlist?list=PLPAM-Io7zvPrGUSNKLNgSpSFhgGxiXexz&si=4jvfWlMZaTa4_vLb" },
       { title: "🎬 قائمة جبر خطي — د. سماح", url: "https://youtube.com/playlist?list=PLm0BTSPNOKJRl_MaRhKPKb46bv2RlR-bK&si=5IMdIy3hQ5bjb-NQ" }
     ]
+  },
+  "EPE G113": {
+    title: "⚡ كل روابط وماتيريال الهندسة الكهربية (EPE G113)",
+    desc: "تجميعة شاملة لكل المحاضرات (1 لـ 7)، الشيتات بحلولها، الأسايمنتات المعدلة بحلولها، أسئلة المرجع (1 لـ 15)، الكويز بحله، وكل قوائم اليوتيوب المعتمدة ❤️",
+    sheetsTitle: "📚 المحاضرات والشيتات والأسايمنتات والمرجع (DC & AC)",
+    sheets: [
+      { title: "📁 درايف الدفعة الرئيسي لمادة الكهربية (EPE G113)", url: "https://drive.google.com/drive/folders/1pk7PS5s3qRAOu6YTNvZoOaBziQoBhtVz?usp=drive_link" },
+      { title: "📖 المرجع المعتمد (Reference Book — شامل DC & AC Ch 9,10,11)", url: "https://drive.google.com/file/d/1jLDeeyKMwlKTqR9qK-z9fSm9zbTymtGh/view?usp=drivesdk" },
+      { title: "📚 فولدر أسئلة المرجع المحلولة (من سؤال 1 لحد 15)", url: "https://drive.google.com/drive/folders/1Bv95fwz7Uw0DpBGCGslyl5UCjZvpXxq_" },
+      { title: "📘 Lecture 1 Slides + Summary", url: "https://drive.google.com/file/d/1eYqdE-2HMOQRyHotKQBGmBegnZMcyoZW/view?usp=drivesdk" },
+      { title: "📕 Summary of Lecture 1", url: "https://drive.google.com/file/d/15OSsv6GFMQtj6et4yHNZ_EUM__P4fA_R/view?usp=drivesdk" },
+      { title: "📝 Sheet 1 + Solutions of Sheet 1", url: "https://drive.google.com/file/d/1MwqPfN9_M0FV-izQkb1BIa3Bxezcb6hM/view?usp=drivesdk" },
+      { title: "📘 Lecture 2 Slides", url: "https://drive.google.com/file/d/1MASUBb7z-9mqOAarKOa4Iu-fomUtfbk_/view?usp=drivesdk" },
+      { title: "📕 Summary of Lecture 2", url: "https://drive.google.com/file/d/1ah1zMzvhlGSiAHZ5BS5nUcBSoCTRBybG/view?usp=drivesdk" },
+      { title: "📝 General Questions (Lec 2)", url: "https://drive.google.com/file/d/1H8pCThnlGV_FK-B5qzBeJfQlAOiwCAjq/view?usp=drivesdk" },
+      { title: "📄 Assignment 1 + حله", url: "https://drive.google.com/file/d/13851Hr66Ww4z-MJB-s6ypH-Ew1l0z4YF/view?usp=drivesdk" },
+      { title: "📘 Lecture 3 Slides (Nodal, Mesh, Superposition, Thevenin)", url: "https://drive.google.com/file/d/1HJUZR3zjcdc59Re0-F4Ksg6it7MZ2JNS/view?usp=drivesdk" },
+      { title: "📕 Summary & Notes (Lec 3)", url: "https://drive.google.com/file/d/1oEErfHjJWfuSoyuD5QOLWpcn1p4m5jmt/view?usp=drivesdk" },
+      { title: "📝 Sheet 3", url: "https://drive.google.com/file/d/1Kf1F3m-ndFnupprhlhmgabnnSw-rLXHx/view?usp=drivesdk" },
+      { title: "✅ Sheet 3 Solution", url: "https://drive.google.com/file/d/1cDFS39oP-hmMJ6qhpK071HOWgCjvdJeS/view?usp=drivesdk" },
+      { title: "📘 Lecture 4 & 5 Slides (Source Trans., Dependent & AC)", url: "https://drive.google.com/file/d/14CZ82e7o6QMrj7bMYQXm2jbZQhcfY0EC/view?usp=drivesdk" },
+      { title: "📝 Sheet 4 (Dependent Sources — س 8,9 ملغيين، وأول سؤالين معانا)", url: "https://drive.google.com/file/d/1Y_FQ1RzwN51ssHnaPCU7yViGOV2P2FF7/view?usp=drivesdk" },
+      { title: "✅ Sheet 4 Solution", url: "https://drive.google.com/file/d/1gorcd4EwqLGO1FCe7-e0un0ehVvKFHI5/view?usp=drivesdk" },
+      { title: "👨‍🏫 سكشن شيت 4 من المعيد (أول سؤالين مش ملغيين)", url: "https://drive.google.com/drive/folders/1O2-pVsZVVebD9Tc0KZaFKMvOWQTStTHQ" },
+      { title: "⚡ الكويز بحله (Quiz 1 + Solution)", url: "https://drive.google.com/file/d/1t3PT5owfz7FMHLtX9bvnSNw1hEmqabBd/view?usp=drivesdk" },
+      { title: "📘 Lecture 6 & 7 Slides (Power & Power Factor Correction)", url: "https://drive.google.com/file/d/1Ja_4jcviR-iSmEnTIxyXXO4ClH19zp0n/view?usp=drivesdk" },
+      { title: "🎙️ تسجيل محاضرة الـ Power (ادعوا لزميلنا 🤍)", url: "https://drive.google.com/file/d/15lfmypi8Y3NTSVKzYTPTLLsa0ZEzxHbm/view?usp=sharing" },
+      { title: "📝 AC Sheet (Sheet 5 — خلصناه كله ما عدا الـ 3-Phase)", url: "https://drive.google.com/file/d/17L1AhBnf0lL-ge_WUpZ1VbWQR470opsd/view?usp=drivesdk" },
+      { title: "✅ Sheet 5 Solution Part 1 (لحد سؤال 17)", url: "https://drive.google.com/file/d/13IRRrXByrZBntA4CA3a1YynkSuwDhRsb/view?usp=drivesdk" },
+      { title: "📂 أسايمنت 3 بحله (النسخة المعدلة بعد حذف الملغي)", url: "https://drive.google.com/drive/folders/1DW7vf_mHZHH1FLofi46iyu0LY8d5vnzz" },
+      { title: "📂 أسايمنت 4 بحله (النسخة المعدلة بعد حذف الملغي)", url: "https://drive.google.com/drive/folders/1Vtpr8LKxHFmHNz57FKYoZpbQS3njdwbF" },
+      { title: "📁 فولدر الأسايمنتات المجمع بحلولها (1 لـ 4)", url: "https://drive.google.com/drive/folders/1-S_s5eo24Qc4HSlwVQl2VOPWWiDVu6S6" }
+    ],
+    social: [],
+    videos: [
+      { title: "🎬 بلاي ليست م. عمار ياسر (شرح + حل أسئلة المرجع بالتفصيل)", url: "https://youtube.com/playlist?list=PLsx3PTmWiODC0g-tdKoz5DE4dOZhTvuzj&si=nlm30sMM1-z7Ynam" },
+      { title: "🎬 بلاي ليست م. محمد ماهر (شرح DC & AC وحل مسائل)", url: "https://www.youtube.com/playlist?list=PLm877Wx3hfJ37R7tf8KaLhYXBrKtCLjzy" },
+      { title: "🎬 بلاي ليست لحل الشيتات بالكامل (All Sheets Solutions)", url: "https://youtube.com/playlist?list=PL9K58DWEvoKDDyHOI5lttSoMP_WcHLreU&si=ODA31SyRyfoOOLW5" },
+      { title: "🎬 بلاي ليست م. طارق البغدادي (DC Circuits)", url: "https://youtube.com/playlist?list=PLJHkuo98VFGbtc9feafUsl1zEtxOh9YE7&si=S0U210d0GHyLVxjF" },
+      { title: "🎬 بلاي ليست م. طارق البغدادي (الكورس الشامل & AC)", url: "https://youtube.com/playlist?list=PLJHkuo98VFGZPKHD2m1HccJgekI505sSE&si=LeVXaCogfGRd6PnI" },
+      { title: "🎬 بلاي ليست م. عبدالرحمن فرغلي", url: "https://youtube.com/playlist?list=PLUSE6w0Kh7fKLEM_b7rEaUUXOS0RzDsyn&si=zJbenabiLirEZpx9" },
+      { title: "🎬 تصوير سكشن الخميس — الشرح", url: "https://youtu.be/RdmmDwaq6Rs?si=GRPdzrAFajZybpck" },
+      { title: "🎬 تصوير سكشن الخميس — الحل", url: "https://youtu.be/dfmMVzQv7CU?si=AOfOkD4OiLI9Olqw" }
+    ]
   }
 };
 
@@ -1515,18 +1697,26 @@ const COURSE_CAPSULES = {
     code: "EPE G113",
     name: "Electrical & Electronics Engineering (EPE I)",
     hours: "3 Credit Hours",
-    grading: "• 50 درجة فاينال\n• 20 درجة ميدتيرم\n• 30 درجة أعمال سنة (Classwork)",
-    tips: "المادة عبارة عن Circuits & Electronics Fundamentals، الدنيا فيها مش صعبة وأسهل عن المعروف عن الـ Circuits لأن التركيز فيها على الـ Basics.\n- الـ Classwork: كويز وأساينمنت ومسائل المرجع.\n- الميدتيرم: جه 4 أسئلة وكانوا كويسين مش صعبين.\n- الفاينال: جه 4 أسئلة كل سؤال نقطتين (a, b) يعني 8 أسئلة، نص الامتحان تقريباً Circuits والباقي Electronics.",
+    grading: "• 50 درجة فاينال\n• 20 درجة ميدتيرم\n• 30 درجة أعمال سنة (Classwork — كويزات وأسايمنتات)",
+    tips: "خلاصة الكهربية وتنبيهات المنهج المهمة:\n• جزء Norton ملغي من علينا تماماً.\n• مش بيجي Dependent Source في أسئلة Thevenin أو Superposition.\n• في شيت 4: الأسئلة 8 و 9 ملغية من المنهج تماماً، إنما أول سؤالين (1 و 2) مش ملغيين والمعيد نزلهم في سكشن شيت 4.\n• أسايمنت 3 و 4 اتعدلوا واتشالت منهم الأسئلة الملغية اللي مش علينا — حل الأسايمنتات بإيدك من غير نقل ومهم جداً تراجع الكويز بحله وتعرف غلطاتك!\n• في الـ AC: خلصنا لحد الباور والباور كوريكشن (شابتر 9 و 10 و 11 في المرجع، وأسئلة الريفرنس لحد س15) وخلصنا شيت الـ AC كله ولسه فاضل بس الـ 3-Phase.",
     links: [
       { title: "📁 درايف الدفعة لمادة الهندسة الكهربية (EPE I)", url: "https://drive.google.com/drive/folders/1pk7PS5s3qRAOu6YTNvZoOaBziQoBhtVz?usp=drive_link" },
-      { title: "🔥 1. الشيت الأهم (شيت 3 درايف / 4 معيد — Nodal & Mesh)", url: "https://drive.google.com/drive/folders/1pj7mKzRcy2QrC__ZFXAxjSmxQHK51Iii" },
-      { title: "✨ 2. ملخص أهم التركات والأفكار للشيت الأخير", url: "https://drive.google.com/file/d/1k7DsSMELdv1FK6vDfaKlP3ijnM5Zly7k/view?usp=drivesdk" },
-      { title: "📚 3. أسئلة المرجع (ركز على الأسئلة من 6 لـ 9)", url: "https://drive.google.com/drive/folders/1Bv95fwz7Uw0DpBGCGslyl5UCjZvpXxq_" },
-      { title: "📝 4. كويزات وميدات سابقة من قسم كهرباء (نفس المحتوى)", url: "https://drive.google.com/drive/folders/1fouTNz6FgVSRZiIz61iDARn_pIRdVxW_" }
+      { title: "📘 سلايدات الباور والباور كوريكشن (Lec 6 & 7)", url: "https://drive.google.com/file/d/1Ja_4jcviR-iSmEnTIxyXXO4ClH19zp0n/view?usp=drivesdk" },
+      { title: "🎙️ تسجيل محاضرة الـ Power (ادعوا لزميلنا 🤍)", url: "https://drive.google.com/file/d/15lfmypi8Y3NTSVKzYTPTLLsa0ZEzxHbm/view?usp=sharing" },
+      { title: "📝 AC Sheet (Sheet 5 — خلصناه كله ما عدا الـ 3-Phase)", url: "https://drive.google.com/file/d/17L1AhBnf0lL-ge_WUpZ1VbWQR470opsd/view?usp=drivesdk" },
+      { title: "✅ Sheet 5 Solution Part 1 (لحد سؤال 17)", url: "https://drive.google.com/file/d/13IRRrXByrZBntA4CA3a1YynkSuwDhRsb/view?usp=drivesdk" },
+      { title: "📂 أسايمنت 3 بحله (معدل بدون الملغي)", url: "https://drive.google.com/drive/folders/1DW7vf_mHZHH1FLofi46iyu0LY8d5vnzz" },
+      { title: "📂 أسايمنت 4 بحله (معدل بدون الملغي)", url: "https://drive.google.com/drive/folders/1Vtpr8LKxHFmHNz57FKYoZpbQS3njdwbF" },
+      { title: "📁 فولدر الأسايمنتات المجمع (1 لـ 4 بحلهم)", url: "https://drive.google.com/drive/folders/1-S_s5eo24Qc4HSlwVQl2VOPWWiDVu6S6" },
+      { title: "⚡ الكويز بحله (Quiz 1 + Solution)", url: "https://drive.google.com/file/d/1t3PT5owfz7FMHLtX9bvnSNw1hEmqabBd/view?usp=drivesdk" },
+      { title: "📚 أسئلة المرجع المحلولة (من 1 لحد 15)", url: "https://drive.google.com/drive/folders/1Bv95fwz7Uw0DpBGCGslyl5UCjZvpXxq_" }
     ],
     playlists: [
-      { title: "🎬 م. طارق البغدادي (شرح كورس الدوائر والكهربية)", url: "https://www.youtube.com/playlist?list=PLJHkuo98VFGZPKHD2m1HccJgekI505sSE" },
-      { title: "🎬 م. محمد ماهر (شرح الكهربية والإلكترونيات)", url: "https://www.youtube.com/playlist?list=PLm877Wx3hfJ37R7tf8KaLhYXBrKtCLjzy" }
+      { title: "🎬 بلاي ليست م. عمار ياسر (شرح + حل أسئلة المرجع)", url: "https://youtube.com/playlist?list=PLsx3PTmWiODC0g-tdKoz5DE4dOZhTvuzj&si=nlm30sMM1-z7Ynam" },
+      { title: "🎬 بلاي ليست م. محمد ماهر (شرح الكهربية DC & AC)", url: "https://www.youtube.com/playlist?list=PLm877Wx3hfJ37R7tf8KaLhYXBrKtCLjzy" },
+      { title: "🎬 بلاي ليست لحل الشيتات بالكامل", url: "https://youtube.com/playlist?list=PL9K58DWEvoKDDyHOI5lttSoMP_WcHLreU&si=ODA31SyRyfoOOLW5" },
+      { title: "🎬 بلاي ليست م. طارق البغدادي", url: "https://youtube.com/playlist?list=PLJHkuo98VFGZPKHD2m1HccJgekI505sSE&si=LeVXaCogfGRd6PnI" },
+      { title: "🎬 بلاي ليست م. عبدالرحمن فرغلي", url: "https://youtube.com/playlist?list=PLUSE6w0Kh7fKLEM_b7rEaUUXOS0RzDsyn&si=zJbenabiLirEZpx9" }
     ]
   },
 

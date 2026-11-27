@@ -317,6 +317,12 @@ function openCourseLinksModal(code) {
         <span>📖 فتح جايد الأسابيع للماث (Week 1 — Week 5)</span>
       </button>
     </div>
+    ` : code === "EPE G113" ? `
+    <div style="margin-top:2px;">
+      <button class="action-btn" style="width:100%;justify-content:center;background:rgba(251, 146, 60, 0.14);color:#fb923c;border-color:#fb923c;" onclick="closeLinksModal();openGuideWeek('Week 6', 'EPE G113');">
+        <span>📖 فتح جايد محاضرات الكهربية كامل (Lec 1 — Lec 6 & 7)</span>
+      </button>
+    </div>
     ` : ''}
 
     <div class="capsule-box" style="border-left: 4px solid #8b5cf6;">
@@ -3309,6 +3315,10 @@ function toggleHighlight(code) {
 function selectGuideCourse(courseCode) {
   triggerHaptic("light");
   selectedGuideCourse = courseCode;
+  const cWeeks = [...new Set(WEEKLY_GUIDE_DATA.filter(d => d.code === courseCode).map(d => d.week || "Week 1"))];
+  if (cWeeks.length > 0) {
+    selectedGuideWeek = cWeeks[cWeeks.length - 1];
+  }
   renderGuideScreen();
 }
 
@@ -3419,7 +3429,7 @@ function renderGuideSection(id, type, icon, label, badge, body) {
   `;
 }
 
-function renderGuideCard(activeItem, course, availableWeeks) {
+function renderGuideCard(activeItem, course, availableWeeks, courseItems = []) {
   const st = getGuideState();
   const playlists = activeItem.playlists || [];
   const hasPractice = !!(activeItem.practice || playlists.length > 0);
@@ -3441,13 +3451,14 @@ function renderGuideCard(activeItem, course, availableWeeks) {
     </button>`;
 
   const lectureVideos = activeItem.lecture_videos || [];
+  const lectureExtraPills = activeItem.lecture_extra_pills || [];
   const lectureBody = `
     <div class="wg-sec-title" dir="auto">${activeItem.lectures}</div>
     ${activeItem.slides_note ? `
-      <div class="wg-sec-sub" style="display:flex;align-items:center;gap:6px;color:#38bdf8;font-weight:600;margin-top:2px;" dir="auto">
-        <span>📌</span><span>ملاحظة السلايدات: ${activeItem.slides_note}</span>
+      <div class="wg-sec-sub" style="display:flex;align-items:flex-start;gap:6px;color:#38bdf8;font-weight:600;margin-top:2px;" dir="auto">
+        <span>📌</span><span>${activeItem.slides_note}</span>
       </div>` : ''}
-    ${(activeItem.slides_url || activeItem.recordings_url || activeItem.attendance_notes_url || activeItem.summary_url) ? `
+    ${(activeItem.slides_url || activeItem.recordings_url || activeItem.attendance_notes_url || activeItem.summary_url || lectureExtraPills.length > 0) ? `
       <div class="wg-pills">
         ${activeItem.slides_url ? `
           <a href="${activeItem.slides_url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
@@ -3455,13 +3466,17 @@ function renderGuideCard(activeItem, course, availableWeeks) {
           </a>` : ''}
         ${activeItem.recordings_url ? `
           <a href="${activeItem.recordings_url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
-            <span class="wg-pill-ico">🎙️</span><span class="wg-pill-text" dir="auto">تسجيلات المحاضرة</span>${WG_ICON.ext}
+            <span class="wg-pill-ico">🎙️</span><span class="wg-pill-text" dir="auto">تسجيل المحاضرة</span>${WG_ICON.ext}
           </a>` : ''}
         ${activeItem.attendance_notes_url ? `
           <a href="${activeItem.attendance_notes_url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
             <span class="wg-pill-ico">✍️</span><span class="wg-pill-text" dir="auto">نوتس الحضور (Notes)</span>${WG_ICON.ext}
           </a>` : ''}
-        ${(!activeItem.summaries && activeItem.summary_url) ? `
+        ${lectureExtraPills.map(ep => `
+          <a href="${ep.url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
+            <span class="wg-pill-ico">${ep.ico || '📄'}</span><span class="wg-pill-text" dir="auto">${ep.text}</span>${WG_ICON.ext}
+          </a>`).join('')}
+        ${(!activeItem.summaries && lectureExtraPills.length === 0 && activeItem.summary_url) ? `
           <a href="${activeItem.summary_url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
             <span class="wg-pill-ico">📕</span><span class="wg-pill-text">Notes</span>${WG_ICON.ext}
           </a>` : ''}
@@ -3484,17 +3499,18 @@ function renderGuideCard(activeItem, course, availableWeeks) {
       </div>` : ''}
   `;
 
+  const sheetExtraPills = activeItem.sheet_extra_pills || [];
   const sheetBody = `
     <div class="wg-sec-title" dir="auto">${activeItem.sheet}</div>
     ${activeItem.sheet_note ? `
       <div class="wg-sec-sub" style="color:#fbbf24;font-weight:600;display:flex;align-items:flex-start;gap:6px;margin-bottom:2px;" dir="auto">
         <span>⚠️</span><span>${activeItem.sheet_note}</span>
       </div>` : ''}
-    ${(activeItem.sheet_url || activeItem.solution_url || activeItem.reference_url) ? `
+    ${(activeItem.sheet_url || activeItem.solution_url || activeItem.reference_url || sheetExtraPills.length > 0) ? `
       <div class="wg-pills">
         ${activeItem.sheet_url ? `
           <a href="${activeItem.sheet_url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
-            <span class="wg-pill-ico">📝</span><span class="wg-pill-text" dir="auto">ملف الشيت (Sheet)</span>${WG_ICON.ext}
+            <span class="wg-pill-ico">📝</span><span class="wg-pill-text" dir="auto">${activeItem.sheet_label || 'ملف الشيت (Sheet)'}</span>${WG_ICON.ext}
           </a>` : ''}
         ${activeItem.reference_url ? `
           <a href="${activeItem.reference_url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
@@ -3504,6 +3520,10 @@ function renderGuideCard(activeItem, course, availableWeeks) {
           <a href="${activeItem.solution_url}" target="_blank" rel="noopener noreferrer" class="wg-pill wg-pill-solution">
             <span class="wg-pill-ico">✅</span><span class="wg-pill-text" dir="auto">${activeItem.solution_label || 'الحلول والمسائل المحلولة'}</span>${WG_ICON.ext}
           </a>` : ''}
+        ${sheetExtraPills.map(ep => `
+          <a href="${ep.url}" target="_blank" rel="noopener noreferrer" class="wg-pill ${ep.isSolution ? 'wg-pill-solution' : ''}">
+            <span class="wg-pill-ico">${ep.ico || '📄'}</span><span class="wg-pill-text" dir="auto">${ep.text}</span>${WG_ICON.ext}
+          </a>`).join('')}
       </div>` : ''}
   `;
 
@@ -3600,9 +3620,11 @@ function renderGuideCard(activeItem, course, availableWeeks) {
           <label class="wg-week-select-wrap">
             <span class="wg-sr">Select week</span>
             <select class="wg-week-select" id="guideWeekSelect" onchange="selectGuideWeek(this.value)">
-              ${(availableWeeks.length > 0 ? availableWeeks : [selectedGuideWeek]).map(w => `
-                <option value="${w}" ${w === selectedGuideWeek ? 'selected' : ''}>${formatGuideWeekLabel(w)}</option>
-              `).join("")}
+              ${(availableWeeks.length > 0 ? availableWeeks : [selectedGuideWeek]).map(w => {
+                const wObj = courseItems.find(ci => ci.week === w);
+                const wLbl = (wObj && wObj.week_label) ? wObj.week_label : formatGuideWeekLabel(w);
+                return `<option value="${w}" ${w === selectedGuideWeek ? 'selected' : ''}>${wLbl}</option>`;
+              }).join("")}
             </select>
             ${WG_ICON.down}
           </label>
@@ -3611,6 +3633,21 @@ function renderGuideCard(activeItem, course, availableWeeks) {
           ` : ''}
         </div>
       </div>
+
+      ${availableWeeks.length > 1 ? `
+        <div style="display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;">
+          ${availableWeeks.map(w => {
+            const wObj = courseItems.find(ci => ci.week === w);
+            const wLbl = (wObj && wObj.week_label) ? wObj.week_label : formatGuideWeekLabel(w);
+            const isSel = w === selectedGuideWeek;
+            return `
+              <button onclick="selectGuideWeek('${w}')" style="flex-shrink:0;padding:6px 12px;border-radius:999px;font-size:11.5px;font-weight:800;cursor:pointer;border:1px solid ${isSel ? course.color : 'var(--border)'};background:${isSel ? course.color : 'var(--surface-alt)'};color:${isSel ? '#08121e' : 'var(--text-muted)'};transition:all 0.18s ease;">
+                ${wLbl}
+              </button>
+            `;
+          }).join("")}
+        </div>
+      ` : ''}
 
       <div class="wg-progress">
         <div class="wg-progress-main">
@@ -3785,7 +3822,7 @@ function renderGuideScreen() {
         <div style="text-align:center;padding:36px;color:var(--text-muted);background:var(--surface);border-radius:18px;border:1px dashed var(--border)">
           لا توجد بيانات متاحة لهذا المقرر في ${selectedGuideWeek}.
         </div>
-      ` : renderGuideCard(activeItem, course, availableWeeks)}
+      ` : renderGuideCard(activeItem, course, availableWeeks, courseItems)}
     </div>
   `;
 }
