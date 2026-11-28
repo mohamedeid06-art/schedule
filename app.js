@@ -2301,7 +2301,7 @@ function renderDailyAgenda() {
             <span style="font-family:'JetBrains Mono';font-size:13px;font-weight:800;color:${isCancelled ? '#ef4444' : (isCurrentActive ? '#ef4444' : course.color)}">${s.code}</span>
             <div class="badges-group">
               ${isCancelled ? '<span class="badge" style="background:#ef4444;color:#fff;font-weight:800;padding:2px 7px;border-radius:5px;box-shadow:0 0 10px rgba(239,68,68,0.4);">🚫 ملغية</span>' : ''}
-              ${s.quizBadge && isSessionBadgeVisible(s, 'quiz') ? `<span class="badge-quiz-glow" onclick="${s.code === 'GEN G119' ? "openMarketingQuiz3Modal()" : (s.code === 'MDP G121' ? `openSessionNoticeModal('${s.day}', ${s.start}, '${s.code}')` : `openQuizPrepGuide('${s.quizTaskId || 'gen-quiz-3'}')`)}" style="cursor:pointer;" title="${escHtml(s.quizBadge)}">${escHtml(s.quizBadge)}</span>` : ''}
+              ${s.quizBadge && isSessionBadgeVisible(s, 'quiz') ? `<span class="badge-quiz-glow" onclick="${s.code === 'GEN G119' ? "openMarketingQuiz4Modal()" : (s.code === 'MDP G121' ? `openSessionNoticeModal('${s.day}', ${s.start}, '${s.code}')` : `openQuizPrepGuide('${s.quizTaskId || 'gen-quiz-4'}')`)}" style="cursor:pointer;" title="${escHtml(s.quizBadge)}">${escHtml(s.quizBadge)}</span>` : ''}
               ${s.assignmentBadge && isSessionBadgeVisible(s, 'assignment') ? `<span class="badge-assignment-glow" onclick="event.stopPropagation(); openSessionNoticeModal('${s.day}', ${s.start}, '${s.code}')" style="cursor:pointer;" title="${escHtml(s.assignmentBadge)}">${escHtml(s.assignmentBadge)}</span>` : ''}
               ${isCurrentActive && !isCancelled ? '<span class="badge-live-now">🔴 LIVE NOW</span>' : ''}
               ${hasTask ? `<span class="badge" style="background:var(--quiz-color);color:#fff;font-weight:800;cursor:pointer" onclick="setView('tasks')">⚡ QUIZ</span>` : ''}
@@ -2430,7 +2430,7 @@ function showSessionNoticeTooltip(event, dayIdxOrName, slotStart, code) {
   } else if (session.code === "MTH G102" && (session.isQuiz || session.day === "Monday")) {
     text = "⏰ كويز 1 الإثنين: 11:00 ظهراً بمدرج 3002\n🎯 10 درجات MCQ على أول محاضرتين (التصحيح على التظليل فقط)";
   } else if (session.code === "GEN G119") {
-    text = "⚡ كويز 3 الأحد 1 نوفمبر: 8:00 صباحاً بقاعة 3103-414\n🎯 5 دقائق فقط على Chapter 3 من بنك الأسئلة (20 سؤال)";
+    text = "⚡ كويز 4 الأحد 29 نوفمبر: 8:00 صباحاً بمدرج 3103-414\n🎯 5 دقايق فقط على Chapter 4 من بنك الأسئلة (20 سؤال)";
   } else {
     text = session.note || "ملاحظات هامة مسجلة لهذه المحاضرة.";
   }
@@ -2677,9 +2677,9 @@ function openSessionNoticeModal(dayIdxOrName, slotStart, code) {
       </div>
     `;
   }
-  // Special Notice 3: GEN G119 Sunday Quiz 3 Marketing Details & Links
+  // Special Notice 3: GEN G119 Sunday Quiz 4 Marketing Details & Links
   else if (session.code === "GEN G119") {
-    if (titleEl) titleEl.textContent = "⚡ تفاصيل ومصادر كويز 3 ماركتنج (Chapter 3)";
+    if (titleEl) titleEl.textContent = "⚡ تفاصيل ومصادر كويز 4 ماركتنج (Chapter 4)";
     if (subEl) subEl.textContent = "GEN G119 • Entrepreneurship & Marketing";
 
     bodyEl.innerHTML = `
@@ -2687,54 +2687,49 @@ function openSessionNoticeModal(dayIdxOrName, slotStart, code) {
       <div class="notice-section-box" style="border-left: 4px solid #06b6d4;">
         <div class="notice-section-header" style="color:#06b6d4;">
           <span>⏰</span>
-          <span>موعد وتفاصيل الكويز الرسمي (Chapter 3):</span>
+          <span>موعد وتفاصيل كويز 4 الرسمي (Chapter 4):</span>
         </div>
         <div class="notice-req-list">
           <div class="notice-req-item">
             <span style="color:#06b6d4;font-weight:900;">•</span>
-            <span>الموعد: <strong>الأحد 1 نوفمبر 2026 داخل المحاضرة (8:00 صباحاً - مدرج 3103-414).</strong></span>
+            <span>الموعد: <strong>بكرة الأحد 29 نوفمبر 2026 داخل المحاضرة (8:00 صباحاً - مدرج 3103-414).</strong></span>
           </div>
           <div class="notice-req-item">
             <span style="color:#06b6d4;font-weight:900;">•</span>
-            <span>مدة الكويز: <strong>5 دقائق فقط</strong> (نفس نظام الكويزات السابقة).</span>
+            <span>مدة الكويز: <strong>5 دقايق بس</strong> (نفس نظام الكويزات اللي فاتت).</span>
           </div>
           <div class="notice-req-item">
             <span style="color:#06b6d4;font-weight:900;">•</span>
-            <span>المحتوى المقرر: <strong>المحاضرة الثالثة (Chapter 3: Analyzing the Marketing Environment)</strong> كاملة من الـ Test Bank.</span>
+            <span>المحتوى المقرر: <strong>المحاضرة الرابعة (Chapter 4: Managing Marketing Information to Gain Customer Insights)</strong> كاملة من الـ Test Bank.</span>
           </div>
           <div class="notice-req-item">
             <span style="color:#06b6d4;font-weight:900;">•</span>
-            <span>الأسئلة: <strong>20 سؤال سريع (MCQ + صح وغلط)</strong> من الـ Test Bank مباشرة.</span>
+            <span>الأسئلة: <strong>20 سؤال سريع (MCQ + صح وغلط)</strong> من الـ Test Bank بالنص وبنفس الترتيب.</span>
           </div>
         </div>
       </div>
 
       <!-- أزرار الروابط المباشرة والمحاكي -->
       <div class="notice-actions-row">
-        <button onclick="closeSessionNoticeModal(); openMarketingQuiz3Modal();" 
+        <button onclick="closeSessionNoticeModal(); openMarketingQuiz4Modal();" 
                 class="notice-action-btn notice-action-primary" style="flex:1 1 100%; background:#06b6d4; border-color:#0891b2; font-weight:800; color:#08121e; box-shadow:0 0 12px rgba(6,182,212,0.35);">
           <span>🎮</span>
-          <span>بدء محاكي كويز 3 والـ Test Bank (5 دقائق) 🎯</span>
+          <span>بدء محاكي كويز 4 والـ Test Bank (125 سؤال + تحدي 5 دقايق) 🎯</span>
         </button>
-        <a href="https://drive.google.com/file/d/1EdZgdJuzTUOsbJ5hHuSyx5hq7hmnL_GO/view?usp=drivesdk" 
+        <a href="https://drive.google.com/file/d/1G-WyQeFmG1soSZ-W-EFUNfJRiJRA7mgF/view?usp=drivesdk" 
            target="_blank" rel="noopener noreferrer" class="notice-action-btn notice-action-secondary">
           <span>📝</span>
-          <span>Test Bank CH 3 ↗</span>
+          <span>Test Bank CH 4 ↗</span>
         </a>
-        <a href="https://drive.google.com/file/d/1UVTPYa8LbPdw9N145aCLuxIgsu6HpdMx/view?usp=drivesdk" 
+        <a href="https://drive.google.com/file/d/1v5ZJMU4SytZaqoiMUu1_PJKdh90a2eU4/view?usp=drivesdk" 
            target="_blank" rel="noopener noreferrer" class="notice-action-btn notice-action-secondary">
           <span>📄</span>
-          <span>Chapter 3 summary ↗</span>
+          <span>Chapter 4 Summary ↗</span>
         </a>
-        <a href="https://drive.google.com/file/d/1LLXzLrGXyjHMc8UMxXnlA_soyr8-AY6l/view?usp=drivesdk" 
-           target="_blank" rel="noopener noreferrer" class="notice-action-btn notice-action-secondary">
-          <span>🌐</span>
-          <span>Chapter 3 summary - translated ↗</span>
-        </a>
-        <a href="https://drive.google.com/file/d/1aSFxFFrrNP9L-v8YpoBlIA8tuurNxh_s/view?usp=drivesdk" 
+        <a href="https://drive.google.com/file/d/1svHYllhlA_s2X-DrXVnPsLX9pL250n5c/view?usp=drivesdk" 
            target="_blank" rel="noopener noreferrer" class="notice-action-btn notice-action-secondary" style="flex:1 1 100%;">
           <span>📘</span>
-          <span>Lecture Slides 3 (سلايدات المحاضرة) ↗</span>
+          <span>Lecture Slides 4 (سلايدات المحاضرة الرابعة) ↗</span>
         </a>
       </div>
     `;
@@ -3147,7 +3142,7 @@ function renderWeekMatrix() {
             <span class="code" style="${isCancelled ? 'color:#ef4444;' : `color:${course.hex};`}">${sess.code}</span>
             <div class="card-badges">
               ${isCancelled ? '<span class="type" style="background:#ef4444;color:#fff;font-weight:800;">🚫 ملغية</span>' : ''}
-              ${sess.quizBadge && isSessionBadgeVisible(sess, 'quiz') ? `<span class="badge-quiz-glow matrix-quiz-badge" onclick="event.stopPropagation(); ${sess.code === 'GEN G119' ? "openMarketingQuiz3Modal()" : (sess.code === 'MDP G121' ? `openSessionNoticeModal(${dIdx}, ${sess.start}, '${sess.code}')` : `openQuizPrepGuide('${sess.quizTaskId || 'gen-quiz-3'}')`)}" style="cursor:pointer;" title="${escHtml(sess.quizBadge)}">${escHtml(sess.quizBadge)}</span>` : ''}
+              ${sess.quizBadge && isSessionBadgeVisible(sess, 'quiz') ? `<span class="badge-quiz-glow matrix-quiz-badge" onclick="event.stopPropagation(); ${sess.code === 'GEN G119' ? "openMarketingQuiz4Modal()" : (sess.code === 'MDP G121' ? `openSessionNoticeModal(${dIdx}, ${sess.start}, '${sess.code}')` : `openQuizPrepGuide('${sess.quizTaskId || 'gen-quiz-4'}')`)}" style="cursor:pointer;" title="${escHtml(sess.quizBadge)}">${escHtml(sess.quizBadge)}</span>` : ''}
               ${sess.assignmentBadge && isSessionBadgeVisible(sess, 'assignment') ? `<span class="badge-assignment-glow matrix-assignment-badge" onclick="event.stopPropagation(); openSessionNoticeModal(${dIdx}, ${sess.start}, '${sess.code}')" style="cursor:pointer;" title="${escHtml(sess.assignmentBadge)}">${escHtml(sess.assignmentBadge)}</span>` : ''}
               ${sess.attendance && !isCancelled ? '<span class="badge-attendance" title="⚠️ ATTENDANCE: الحضور إلزامي ومحسوب">⚠️ ATTENDANCE</span>' : ''}
               ${isLiveNow && !isCancelled ? '<span class="badge-live-now">🔴 LIVE</span>' : ''}
@@ -3668,29 +3663,29 @@ function renderGuideCard(activeItem, course, availableWeeks, courseItems = []) {
       </div>
 
       ${activeItem.code === 'GEN G119' ? `
-        <div class="wg-quiz-hub-box" style="margin-bottom:16px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg, rgba(16,185,129,0.18) 0%, rgba(2,132,199,0.08) 100%);border:1.5px solid rgba(16,185,129,0.45);box-shadow:0 8px 24px rgba(0,0,0,0.15);">
+        <div class="wg-quiz-hub-box" style="margin-bottom:16px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg, rgba(6,182,212,0.18) 0%, rgba(16,185,129,0.10) 100%);border:1.5px solid rgba(6,182,212,0.45);box-shadow:0 8px 24px rgba(0,0,0,0.15);">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
             <div style="display:flex;align-items:center;gap:8px;">
               <span style="font-size:22px;">⚡</span>
-              <h3 style="margin:0;font-size:15px;font-weight:800;color:#10b981;">Guide for Quiz 2 | Marketing (Chapter 2)</h3>
+              <h3 style="margin:0;font-size:15px;font-weight:800;color:#22d3ee;">Guide for Quiz 4 | Marketing (Chapter 4)</h3>
             </div>
-            <span style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(16,185,129,0.2);color:#10b981;border:1px solid rgba(16,185,129,0.4);">⏱️ المدة 5 دقائق فقط</span>
+            <span style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(6,182,212,0.2);color:#22d3ee;border:1px solid rgba(6,182,212,0.4);">⏱️ الأحد 8:00 ص • 5 دقايق فقط</span>
           </div>
           <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 12px 0;line-height:1.5;">
-            الكويز الأحد القادم داخل المحاضرة (8:00 صباحاً - قاعة 3103-414). الامتحان 20 سؤال مطابق لأسئلة الـ Test Bank بالحرف.
+            كويز 4 بكرة الأحد 29 نوفمبر داخل المحاضرة (8:00 صباحاً - مدرج 3103-414). الامتحان 20 سؤال بالنص من أسئلة Test Bank Chapter 4 (125 سؤال موضوعي).
           </p>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button onclick="openMarketingQuiz2Modal()" class="wg-pill" style="background:#10b981;color:#fff;font-weight:800;border:none;cursor:pointer;box-shadow:0 0 12px rgba(16,185,129,0.35);">
-              <span>🎮</span><span>محاكي كويز 2 التفاعلي (Quiz 2 Simulator)</span>
+            <button onclick="openMarketingQuiz4Modal()" class="wg-pill" style="background:#06b6d4;color:#08121e;font-weight:800;border:none;cursor:pointer;box-shadow:0 0 12px rgba(6,182,212,0.35);">
+              <span>🎮</span><span>محاكي كويز 4 التفاعلي (Quiz 4 Simulator)</span>
             </button>
-            <a href="https://drive.google.com/file/d/1r3PrYQiXtpfFhpJbFhv0a0pK9qf2g045/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" class="wg-pill">
-              <span>📘</span><span>Lecture Slides 2 ↗</span>
+            <a href="https://drive.google.com/file/d/1svHYllhlA_s2X-DrXVnPsLX9pL250n5c/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" class="wg-pill">
+              <span>📘</span><span>Lecture Slides 4 ↗</span>
             </a>
-            <a href="https://drive.google.com/file/d/1G5ztFeMyJ8C4aUQYxJIvS0-kJ-fP2Bqb/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" class="wg-pill">
-              <span>📝</span><span>Test Bank CH 2 ↗</span>
+            <a href="https://drive.google.com/file/d/1G-WyQeFmG1soSZ-W-EFUNfJRiJRA7mgF/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" class="wg-pill">
+              <span>📝</span><span>Test Bank CH 4 ↗</span>
             </a>
-            <a href="https://drive.google.com/file/d/1QyXqM7S4ih0xRfDPx_PAdqo95NpPO1Zm/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" class="wg-pill">
-              <span>📄</span><span>Chapter 2 Summary ↗</span>
+            <a href="https://drive.google.com/file/d/1v5ZJMU4SytZaqoiMUu1_PJKdh90a2eU4/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" class="wg-pill">
+              <span>📄</span><span>Chapter 4 Summary ↗</span>
             </a>
           </div>
         </div>
@@ -4618,13 +4613,13 @@ updateCountdowns();
 
 
 /* ==========================================================================
-   Midterm & Test Bank Simulator — Marketing (GEN G119 — Chapters 1, 2 & 3)
+   Marketing Quiz & Test Bank Simulator — (GEN G119 — Chapters 1, 2, 3 & 4)
    ========================================================================== */
 
 let quiz2State = {
   active: false,
-  chapter: 'midterm', // 'midterm' (Ch 1+2+3 combined) | 1 | 2 | 3
-  mode: 'exam', // 'exam' (60-min / 60-Q Midterm Exam) | 'practice' (full test bank)
+  chapter: 4, // 4 (Quiz 4 default) | 1 | 2 | 3 | 'all'
+  mode: 'exam', // 'exam' (5-min / 20-Q Quiz Mode for single chapter, 60-min / 60-Q for 'all') | 'practice' (full test bank)
   filter: 'all', // 'all' | 'mcq' | 'tf'
   questions: [],
   currentIndex: 0,
@@ -4632,8 +4627,8 @@ let quiz2State = {
   flagged: {}, // qIndex -> boolean
   startTime: null,
   elapsedSeconds: 0,
-  timerSeconds: 3600, // 60:00 (1 Hour Midterm)
-  initialTimerSeconds: 3600,
+  timerSeconds: 300, // 05:00 (5-Min Quiz)
+  initialTimerSeconds: 300,
   timerInterval: null,
   isSubmitted: false,
   mistakeIndices: [],
@@ -4653,20 +4648,27 @@ function getMarketingPoolByChapter(ch) {
   const c1 = window.marketingQuiz1Questions || [];
   const c2 = window.marketingQuiz2Questions || [];
   const c3 = window.marketingQuiz3Questions || [];
+  const c4 = window.marketingQuiz4Questions || [];
   if (ch === 1) return c1;
   if (ch === 2) return c2;
   if (ch === 3) return c3;
-  return window.marketingMidtermQuestions || [...c1, ...c2, ...c3];
+  if (ch === 4) return c4;
+  return window.marketingMidtermQuestions || [...c1, ...c2, ...c3, ...c4];
+}
+
+function openMarketingQuiz4Modal(mode = null) {
+  quiz2State.chapter = 4;
+  openMarketingQuizArenaModal(mode, 4);
 }
 
 function openMarketingMidtermModal(mode = null) {
-  quiz2State.chapter = 'midterm';
-  openMarketingQuizArenaModal(mode, 'midterm');
+  quiz2State.chapter = 4;
+  openMarketingQuizArenaModal(mode, 4);
 }
 
 function openMarketingQuiz3Modal(mode = null) {
-  quiz2State.chapter = 'midterm';
-  openMarketingQuizArenaModal(mode, 'midterm');
+  quiz2State.chapter = 3;
+  openMarketingQuizArenaModal(mode, 3);
 }
 
 function openMarketingQuiz2Modal(mode = null) {
@@ -4679,7 +4681,7 @@ function openMarketingQuiz1Modal(mode = null) {
   openMarketingQuizArenaModal(mode, 1);
 }
 
-function openMarketingQuizArenaModal(mode = null, chapter = 'midterm') {
+function openMarketingQuizArenaModal(mode = null, chapter = 4) {
   if (typeof triggerHaptic === 'function') triggerHaptic("heavy");
 
   quiz2State.chapter = chapter;
@@ -4762,13 +4764,14 @@ function renderQuiz2Lobby() {
   }
   quiz2State.active = false;
 
-  const currentCh = quiz2State.chapter || 'midterm';
+  const currentCh = quiz2State.chapter || 4;
   const pool = getMarketingPoolByChapter(currentCh);
   const totalQuestions = pool.length;
+  const isAllMode = (currentCh === 'all' || currentCh === 'midterm');
 
-  let chTitle = "GEN G119 — محاكي ميد الماركتنج الشامل (Chapters 1, 2 & 3)";
-  let chSubtitle = "جمعنالكم الـ 3 بنوك أسئلة بتوع شابتر 1 و 2 و 3 مع بعض • امتحن نفسك 60 سؤال في ساعة بالظبط زي لجنة الميد أو اتدرب على البنوك كلها براحتك!";
-  let chBadge = "🔥 الميدتيرم الشامل • Ch 1 + 2 + 3";
+  let chTitle = "GEN G119 — محاكي كويز 4 ماركتنج (Chapter 4)";
+  let chSubtitle = "Managing Marketing Information to Gain Customer Insights (MIS, Marketing Intelligence, Research & CRM)";
+  let chBadge = "🔥 كويز 4 بكرة الأحد • Chapter 4";
 
   if (currentCh === 1) {
     chTitle = "GEN G119 — Test Bank Chapter 1";
@@ -4782,6 +4785,10 @@ function renderQuiz2Lobby() {
     chTitle = "GEN G119 — Test Bank Chapter 3";
     chSubtitle = "Analyzing the Marketing Environment (Microenvironment & Macroenvironment Forces)";
     chBadge = "Chapter 3 • Test Bank";
+  } else if (isAllMode) {
+    chTitle = "GEN G119 — بنك الماركتنج المجمع (Chapters 1, 2, 3 & 4)";
+    chSubtitle = "جميع بنوك الأسئلة من شابتر 1 لشابتر 4 مجمعة مع بعض للمراجعة الشاملة!";
+    chBadge = "📚 شامل الشباتر 1–4";
   }
 
   content.innerHTML = `
@@ -4793,57 +4800,60 @@ function renderQuiz2Lobby() {
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <div style="display:inline-flex;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:9999px;padding:2px 4px;gap:2px;flex-wrap:wrap;">
-            <button onclick="setQuizArenaChapter('midterm')" style="background:${currentCh === 'midterm' ? '#06b6d4' : 'transparent'};color:${currentCh === 'midterm' ? '#08121e' : 'var(--text-muted)'};font-weight:800;font-size:11.5px;padding:4px 12px;border:none;border-radius:9999px;cursor:pointer;">🔥 شامل الميد (Ch 1+2+3)</button>
+            <button onclick="setQuizArenaChapter(4)" style="background:${currentCh === 4 ? '#06b6d4' : 'transparent'};color:${currentCh === 4 ? '#08121e' : 'var(--text-muted)'};font-weight:800;font-size:11.5px;padding:4px 12px;border:none;border-radius:9999px;cursor:pointer;">🔥 Ch.4 (كويز 4)</button>
             <button onclick="setQuizArenaChapter(1)" style="background:${currentCh === 1 ? '#06b6d4' : 'transparent'};color:${currentCh === 1 ? '#08121e' : 'var(--text-muted)'};font-weight:800;font-size:11.5px;padding:4px 10px;border:none;border-radius:9999px;cursor:pointer;">Ch.1</button>
             <button onclick="setQuizArenaChapter(2)" style="background:${currentCh === 2 ? '#06b6d4' : 'transparent'};color:${currentCh === 2 ? '#08121e' : 'var(--text-muted)'};font-weight:800;font-size:11.5px;padding:4px 10px;border:none;border-radius:9999px;cursor:pointer;">Ch.2</button>
             <button onclick="setQuizArenaChapter(3)" style="background:${currentCh === 3 ? '#06b6d4' : 'transparent'};color:${currentCh === 3 ? '#08121e' : 'var(--text-muted)'};font-weight:800;font-size:11.5px;padding:4px 10px;border:none;border-radius:9999px;cursor:pointer;">Ch.3</button>
+            <button onclick="setQuizArenaChapter('all')" style="background:${isAllMode ? '#06b6d4' : 'transparent'};color:${isAllMode ? '#08121e' : 'var(--text-muted)'};font-weight:800;font-size:11.5px;padding:4px 10px;border:none;border-radius:9999px;cursor:pointer;">الكل</button>
           </div>
           <button class="quiz2-btn-close" onclick="closeMarketingQuiz2Modal()" aria-label="Close" title="إغلاق المحاكي (Esc)">✕</button>
         </div>
       </header>
 
       <div class="quiz2-lobby-hero">
-        <div class="quiz2-lobby-icon-bubble">${currentCh === 'midterm' ? '🔥' : '📘'}</div>
+        <div class="quiz2-lobby-icon-bubble">${currentCh === 4 ? '⚡' : '📘'}</div>
         <h2 class="quiz2-lobby-title">${chTitle}</h2>
         <p class="quiz2-lobby-subtitle">${chSubtitle}</p>
         <div class="quiz2-lobby-stats-strip">
           <span class="quiz2-lobby-stat-item">📚 ${totalQuestions} سؤال متاح في البنك</span>
           <span class="quiz2-lobby-dot">•</span>
-          <span class="quiz2-lobby-stat-item">⏱️ محاكاة امتحان الميد (60 سؤال في 60 دقيقة)</span>
+          <span class="quiz2-lobby-stat-item">⏱️ ${isAllMode ? 'امتحان شامل (60 سؤال في 60 دقيقة)' : 'تحدي الكويز الفعلي (20 سؤال في 5 دقايق)'}</span>
           <span class="quiz2-lobby-dot">•</span>
           <span class="quiz2-lobby-stat-item">💡 تصحيح فوري ورقم الصفحة</span>
         </div>
       </div>
 
       <div class="quiz2-lobby-cards-grid">
-        <!-- 1) Midterm Exam Mode Card (60 Qs in 60 Mins) -->
+        <!-- 1) 5-Minute Quiz Challenge Card (20 Qs in 5 Mins) -->
         <div class="quiz2-lobby-card exam-card" onclick="startQuiz2Session('exam')" role="button" tabindex="0">
           <div class="quiz2-card-glow-edge"></div>
-          <div class="quiz2-card-badge-chip">🔥 يحاكي لجنة امتحان الميد بالظبط</div>
+          <div class="quiz2-card-badge-chip">⚡ يحاكي كويز المحاضرة بالمللي</div>
           <div class="quiz2-card-header-row">
-            <div class="quiz2-card-icon-box">🔥</div>
+            <div class="quiz2-card-icon-box">⚡</div>
             <div class="quiz2-card-title-col">
-              <h3 class="quiz2-card-title">امتحان محاكاة الميدتيرم (Midterm Mode)</h3>
-              <span class="quiz2-card-subtitle">60 سؤال عشوائي • تايمر 60 دقيقة (ساعة كاملة)</span>
+              <h3 class="quiz2-card-title">${isAllMode ? 'امتحان مجمع شامل (60 سؤال)' : `تحدي كويز ${currentCh} السريع (Quiz Mode)`}</h3>
+              <span class="quiz2-card-subtitle">${isAllMode ? '60 سؤال عشوائي • تايمر 60 دقيقة' : '20 سؤال عشوائي • تايمر 5 دقايق بس!'}</span>
             </div>
           </div>
           <p class="quiz2-card-desc">
-            امتحان كامل بنفس مواصفات ميد الماركتنج بالظبط (60 سؤال في ساعة) بيسحبلك تشكلية عشوائية من ${currentCh === 'midterm' ? 'الـ 3 شباتر (Ch 1 + Ch 2 + Ch 3)' : `شابتر ${currentCh}`} عشان تعيش جو الامتحان وتقيس مستواك الحقيقي قبل اللجنة.
+            ${isAllMode
+              ? 'نموذج مجمع بيسحب 60 سؤال عشوائي من الشباتر كلها عشان تراجع المنهج كله مرة واحدة.'
+              : `نفس نظام كويز د. تامر في المحاضرة بالظبط (20 سؤال في 5 دقايق) بيسحبلك تشكيلة عشوائية من بنك شابتر ${currentCh} عشان تدرب إيدك على السرعة قبل اللجنة!`}
           </p>
           <ul class="quiz2-card-features">
-            <li><span>✓</span> 60 سؤال عشوائي متنوع (MCQ + صح وغلط) ${currentCh === 'midterm' ? 'متوزعين بالتساوي على الـ 3 شباتر' : `من بنك شابتر ${currentCh}`}</li>
-            <li><span>⏱️</span> تايمر ساعة كاملة (60:00 دقيقة) بيسلم تلقائياً لما الوقت يخلص</li>
-            <li><span>📊</span> نتيجة فورية بالتفصيل وزرار ذهبي يخليك تعيد حل الأسئلة اللي غلطت فيها بس</li>
+            <li><span>✓</span> ${isAllMode ? '60 سؤال عشوائي من كل الشباتر' : `20 سؤال عشوائي متنوع (MCQ + صح وغلط) من بنك شابتر ${currentCh}`}</li>
+            <li><span>⏱️</span> ${isAllMode ? 'تايمر 60:00 دقيقة بيسلم تلقائياً' : 'تايمر 05:00 دقايق بيسلم تلقائياً عشان تعود نفسك على سرعة التظليل'}</li>
+            <li><span>📊</span> نتيجة فورية من 10 درجات وزرار ذهبي يخليك تعيد الأسئلة اللي غلطت فيها بس</li>
           </ul>
           <button class="quiz2-card-cta-btn primary" onclick="event.stopPropagation(); startQuiz2Session('exam');">
-            <span>🔥 ابدأ امتحان الميد (60 سؤال في ساعة)</span>
+            <span>⚡ ${isAllMode ? 'ابدأ الامتحان الشامل (60 سؤال)' : 'ابدأ تحدي الـ 5 دقايق (20 سؤال)'}</span>
           </button>
         </div>
 
         <!-- 2) Full Study Bank Card -->
         <div class="quiz2-lobby-card practice-card" onclick="startQuiz2Session('practice')" role="button" tabindex="0">
           <div class="quiz2-card-glow-edge"></div>
-          <div class="quiz2-card-badge-chip">📚 تدريب شامل مفتوح</div>
+          <div class="quiz2-card-badge-chip">📚 المذاكرة والتصحيح الفوري</div>
           <div class="quiz2-card-header-row">
             <div class="quiz2-card-icon-box">📚</div>
             <div class="quiz2-card-title-col">
@@ -4852,22 +4862,22 @@ function renderQuiz2Lobby() {
             </div>
           </div>
           <p class="quiz2-card-desc">
-            فرّي وحل أسئلة ${currentCh === 'midterm' ? 'الـ 3 بنوك مجمعة ورا بعض' : `بنك شابتر ${currentCh} بالكامل`} من غير أي ضغط وقت، وأول ما تختار إجابة هيقولك صح ولا غلط في ساعتها مع رقم الصفحة في الكتاب.
+            فرّي وحل أسئلة ${isAllMode ? 'البنوك كلها ورا بعض' : `بنك شابتر ${currentCh} بالكامل (100 اختياري + 25 صح وغلط)`} من غير أي ضغط وقت، وأول ما تختار إجابة هيقولك صح ولا غلط في ساعتها مع رقم الصفحة.
           </p>
           <ul class="quiz2-card-features">
             <li><span>✓</span> كل أسئلة الـ Test Bank الموضوعية (MCQ + True/False) مرتبة وجاهزة للمذاكرة</li>
             <li><span>♾️</span> وقت مفتوح تماماً من غير تايمر عشان تركز وتثبت شكل السؤال بالإجابة</li>
-            <li><span>💡</span> كشف فوري للإجابة الصح وتقدر تبدل بين (شامل الميد / Ch.1 / Ch.2 / Ch.3) من فوق</li>
+            <li><span>💡</span> كشف فوري للإجابة الصح وتقدر تبدل بين الشباتر من فوق بضغطة واحدة</li>
           </ul>
           <button class="quiz2-card-cta-btn secondary" onclick="event.stopPropagation(); startQuiz2Session('practice');">
-            <span>📚 ابدأ تدريب البنك (${totalQuestions} سؤال)</span>
+            <span>📚 ابدأ تدريب البنك الكامل (${totalQuestions} سؤال)</span>
           </button>
         </div>
       </div>
 
       <div class="quiz2-lobby-footer-bar">
         <div class="quiz2-lobby-footer-note">
-          <span>💡 نصيحة للميد: أسئلة د. تامر في الميد بتيجي بالنص من الـ 3 بنوك دول وبنفس ترتيب الاختيارات.. حل البنك الكامل الأول وبعدين جرب نفسك في كذا نموذج 60 سؤال في ساعة وهتقفل الـ 20 من 20 بإذن الله ❤️</span>
+          <span>💡 الخلاصة عشان تقفل كويز 4 بكرة: أسئلة د. تامر بتيجي بالنص وبنفس ترتيب الاختيارات من الـ 125 سؤال دول.. عدي على البنك الكامل الأول وبعدها جرب نفسك مرتين تلاتة في تحدي الـ 5 دقايق وهتقفل الـ 10 من 10 مستريح ❤️🔥</span>
         </div>
       </div>
     </div>
@@ -4959,29 +4969,34 @@ function startQuiz2Session(mode = 'exam', customQuestions = null) {
   quiz2State.elapsedSeconds = 0;
   quiz2State.mistakeIndices = [];
 
-  const currentCh = quiz2State.chapter || 'midterm';
+  const currentCh = quiz2State.chapter || 4;
+  const isAllMode = (currentCh === 'all' || currentCh === 'midterm');
   const masterPool = getMarketingPoolByChapter(currentCh);
 
   if (customQuestions && customQuestions.length) {
     quiz2State.questions = [...customQuestions];
   } else if (mode === 'exam') {
-    // 60-minute Midterm Exam: pick 60 random questions (balanced across Ch 1, 2, 3 when in 'midterm' mode)
-    if (currentCh === 'midterm') {
+    if (isAllMode) {
       const c1 = shuffleArray(window.marketingQuiz1Questions || []);
       const c2 = shuffleArray(window.marketingQuiz2Questions || []);
       const c3 = shuffleArray(window.marketingQuiz3Questions || []);
+      const c4 = shuffleArray(window.marketingQuiz4Questions || []);
       const picked = [
-        ...c1.slice(0, 20),
-        ...c2.slice(0, 20),
-        ...c3.slice(0, 20)
+        ...c1.slice(0, 15),
+        ...c2.slice(0, 15),
+        ...c3.slice(0, 15),
+        ...c4.slice(0, 15)
       ];
       quiz2State.questions = shuffleArray(picked).slice(0, 60);
+      quiz2State.timerSeconds = 3600;
+      quiz2State.initialTimerSeconds = 3600;
     } else {
+      // 5-Minute Lecture Quiz Mode: 20 random questions in 5:00 (300 seconds)
       const shuffled = shuffleArray(masterPool);
-      quiz2State.questions = shuffled.slice(0, 60);
+      quiz2State.questions = shuffled.slice(0, 20);
+      quiz2State.timerSeconds = 300;
+      quiz2State.initialTimerSeconds = 300;
     }
-    quiz2State.timerSeconds = 3600; // 60:00 (1 hour)
-    quiz2State.initialTimerSeconds = 3600;
   } else {
     // Full test bank
     quiz2State.questions = [...masterPool];
@@ -5025,9 +5040,11 @@ function updateQuiz2TimerDisplay() {
   timerEl.innerHTML = `⏱️ ${timeStr}`;
 
   timerEl.classList.remove("warning", "critical");
-  if (s <= 180) {
+  const warnAt = (quiz2State.initialTimerSeconds && quiz2State.initialTimerSeconds <= 600) ? 100 : 600;
+  const critAt = (quiz2State.initialTimerSeconds && quiz2State.initialTimerSeconds <= 600) ? 45 : 180;
+  if (s <= critAt) {
     timerEl.classList.add("critical");
-  } else if (s <= 600) {
+  } else if (s <= warnAt) {
     timerEl.classList.add("warning");
   }
 }
@@ -5048,10 +5065,11 @@ function renderQuiz2Arena() {
   }
 
   const isExam = quiz2State.mode === 'exam';
+  const isAllCh = (quiz2State.chapter === 'all' || quiz2State.chapter === 'midterm');
   const isFlagged = !!quiz2State.flagged[quiz2State.currentIndex];
   const userSelected = quiz2State.userAnswers[quiz2State.currentIndex];
   const hasAnswered = userSelected !== undefined;
-  const fullPoolLen = getMarketingPoolByChapter(quiz2State.chapter || 'midterm').length;
+  const fullPoolLen = getMarketingPoolByChapter(quiz2State.chapter || 4).length;
 
   content.innerHTML = `
     <!-- Top Header Bar -->
@@ -5063,7 +5081,7 @@ function renderQuiz2Arena() {
         </button>
         <div class="quiz2-mode-pills">
           <button class="quiz2-mode-pill ${isExam ? 'active' : ''}" onclick="switchQuiz2Mode('exam')">
-            🔥 امتحان الميد (60 س / 60 د)
+            ${isAllCh ? '🔥 شامل (60 س / 60 د)' : '⚡ تحدي الكويز (20 س / 5 د)'}
           </button>
           <button class="quiz2-mode-pill ${!isExam ? 'active' : ''}" onclick="switchQuiz2Mode('practice')">
             📚 البنك الكامل (${fullPoolLen})
@@ -5073,7 +5091,7 @@ function renderQuiz2Arena() {
 
       <div class="quiz2-head-right">
         ${isExam ? `
-          <div class="quiz2-timer-box" id="quiz2TimerBox">⏱️ 60:00</div>
+          <div class="quiz2-timer-box" id="quiz2TimerBox">⏱️ ${isAllCh ? '60:00' : '05:00'}</div>
         ` : `
           <div class="quiz2-practice-counter">سؤال ${current} من ${total}</div>
         `}
@@ -5087,7 +5105,7 @@ function renderQuiz2Arena() {
     </div>
     <div class="quiz2-progress-meta">
       <span>تم حل <strong>${answeredCount}</strong> من <strong>${total}</strong> سؤال (${progressPct}%)</span>
-      <span>${isExam ? '⏱️ محاكاة امتحان الميدتيرم (60 سؤال في ساعة)' : '💡 وضع التدريب بالتصحيح الفوري'}</span>
+      <span>${isExam ? (isAllCh ? '⏱️ امتحان شامل (60 سؤال في ساعة)' : `⏱️ محاكاة كويز ${quiz2State.chapter} (20 سؤال في 5 دقايق)`) : '💡 وضع التدريب بالتصحيح الفوري'}</span>
     </div>
 
     <!-- Question Map Carousel / Drawer -->
@@ -5230,7 +5248,8 @@ function escapeQuizHtml(str) {
 
 function switchQuiz2Mode(newMode) {
   if (quiz2State.mode === newMode) return;
-  if (confirm(newMode === 'exam' ? 'هل تريد بدء امتحان محاكاة الميدتيرم (60 سؤال في ساعة) الآن؟' : 'هل تريد الانتقال لبنك الأسئلة الكامل للتمرين الحر؟')) {
+  const isAllCh = (quiz2State.chapter === 'all' || quiz2State.chapter === 'midterm');
+  if (confirm(newMode === 'exam' ? (isAllCh ? 'هل تريد بدء الامتحان الشامل (60 سؤال) الآن؟' : 'عايز تبدأ تحدي الكويز السريع (20 سؤال في 5 دقايق) دلوقتي؟') : 'عايز تنتقل لبنك الأسئلة الكامل للتمرين الحر بالتصحيح الفوري؟')) {
     startQuiz2Session(newMode);
   }
 }
@@ -5316,32 +5335,34 @@ function renderQuiz2Results(isTimeout = false, correctCount = 0, total = 0, scor
   if (!content) return;
 
   const mistakesCount = quiz2State.mistakeIndices.length;
-  const timeTakenSec = quiz2State.elapsedSeconds || Math.max(0, (quiz2State.initialTimerSeconds || 3600) - quiz2State.timerSeconds);
+  const isAllCh = (quiz2State.chapter === 'all' || quiz2State.chapter === 'midterm');
+  const maxMarks = isAllCh ? 20 : 10;
+  const timeTakenSec = quiz2State.elapsedSeconds || Math.max(0, (quiz2State.initialTimerSeconds || 300) - quiz2State.timerSeconds);
   const mins = Math.floor(timeTakenSec / 60);
   const secs = timeTakenSec % 60;
   const timeStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   const avgSpeed = total > 0 ? (timeTakenSec / total).toFixed(1) : "0.0";
-  const scaledMidtermMarks = total > 0 ? ((correctCount / total) * 20).toFixed(1) : "0.0";
+  const scaledQuizMarks = total > 0 ? ((correctCount / total) * maxMarks).toFixed(1) : "0.0";
 
   let feedbackBadge = "🎯 أداء جيد";
   let feedbackCls = "good";
   if (scorePct >= 95) {
-    feedbackBadge = "🏆 أداء أسطوري — الـ 20 من 20 في الجيب!";
+    feedbackBadge = `🏆 أسطوري يا نجم — الـ ${maxMarks} من ${maxMarks} في الجيب!`;
     feedbackCls = "legendary";
   } else if (scorePct >= 80) {
-    feedbackBadge = "🌟 ممتاز جداً — جاهز تقفل الميد";
+    feedbackBadge = "🌟 ممتاز جداً — جاهز تقفل الكويز بكرة!";
     feedbackCls = "excellent";
   } else if (scorePct >= 60) {
-    feedbackBadge = "⚡ جيد — راجع أخطاءك وهتقفل";
+    feedbackBadge = "⚡ كويس — راجع غلطاتك وهتقفل";
     feedbackCls = "pass";
   } else {
-    feedbackBadge = "📚 محتاج مراجعة وحل أخطائك";
+    feedbackBadge = "📚 محتاج تفرم غلطاتك كمان مرة";
     feedbackCls = "retry";
   }
 
-  const chLabel = quiz2State.chapter === 'midterm'
-    ? 'محاكي ميد الماركتنج الشامل (Chapters 1, 2 & 3)'
-    : `ماركتنج — شابتر ${quiz2State.chapter}`;
+  const chLabel = isAllCh
+    ? 'محاكي الماركتنج الشامل (Chapters 1–4)'
+    : `كويز ${quiz2State.chapter} ماركتنج — Chapter ${quiz2State.chapter}`;
 
   content.innerHTML = `
     <header class="quiz2-arena-head">
@@ -5355,7 +5376,7 @@ function renderQuiz2Results(isTimeout = false, correctCount = 0, total = 0, scor
     <div class="quiz2-results-body">
       ${isTimeout ? `
         <div class="quiz2-timeout-alert">
-          ⏰ <strong>انتهى وقت امتحان الميد (60 دقيقة)!</strong> تم تسليم الإجابات تلقائياً لمحاكاة وقت لجنة الميد الفعلي.
+          ⏰ <strong>خلص وقت الكويز (${isAllCh ? '60 دقيقة' : '5 دقايق'})!</strong> تم تسليم الإجابات تلقائياً زي وقت المحاضرة الفعلي.
         </div>
       ` : ''}
 
@@ -5367,7 +5388,7 @@ function renderQuiz2Results(isTimeout = false, correctCount = 0, total = 0, scor
           </svg>
           <div class="quiz2-score-inner">
             <span class="score-pct">${scorePct}%</span>
-            <span class="score-sub">${correctCount}/${total} (${scaledMidtermMarks}/20)</span>
+            <span class="score-sub">${correctCount}/${total} (${scaledQuizMarks}/${maxMarks})</span>
           </div>
         </div>
 
@@ -5376,8 +5397,8 @@ function renderQuiz2Results(isTimeout = false, correctCount = 0, total = 0, scor
           <h2 class="quiz2-verdict-title">${chLabel}</h2>
           <p class="quiz2-verdict-desc">
             ${scorePct >= 85 
-              ? `مستواك ممتاز جداً! درجتك التقديرية في الميد هي ${scaledMidtermMarks} من 20. كمل تدريب عشان تحافظ على مستواك.` 
-              : `درجتك التقديرية حالياً ${scaledMidtermMarks} من 20. اضغط على الزر الذهبي تحت عشان تعيد حل الـ ${mistakesCount} سؤال اللي غلطت فيهم وتثبت إجابتهم الصح فورا!`}
+              ? `مستواك جامد جداً! درجتك التقديرية هي ${scaledQuizMarks} من ${maxMarks}. جرب نموذج عشوائي كمان عشان تثبت السرعة.` 
+              : `درجتك التقديرية حالياً ${scaledQuizMarks} من ${maxMarks}. اضغط على الزرار الذهبي تحت عشان تعيد حل الـ ${mistakesCount} سؤال اللي غلطت فيهم وتثبت إجابتهم الصح فوراً!`}
           </p>
         </div>
       </div>
@@ -5414,12 +5435,12 @@ function renderQuiz2Results(isTimeout = false, correctCount = 0, total = 0, scor
           </button>
         ` : `
           <div class="quiz2-perfect-box">
-            <span>🎉 ممتاز! لا توجد أي أخطاء لديك في هذه المحاولة (100% — 20/20).</span>
+            <span>🎉 الله عليك! ولا غلطة في المحاولة دي (100% — ${maxMarks}/${maxMarks}).</span>
           </div>
         `}
 
         <button class="quiz2-action-btn primary" onclick="startQuiz2Session('exam')">
-          <span>🔥 بدء امتحان ميد جديد (60 سؤال عشوائي في ساعة)</span>
+          <span>⚡ ${isAllCh ? 'بدء امتحان شامل جديد (60 سؤال)' : 'بدء نموذج كويز جديد (20 سؤال عشوائي في 5 دقايق)'}</span>
         </button>
 
         <button class="quiz2-action-btn secondary" onclick="returnToQuiz2Lobby()">
@@ -5495,7 +5516,7 @@ function renderFullQuiz2Review() {
 
       <div style="display:flex;gap:10px;margin-top:20px;justify-content:center;flex-wrap:wrap;">
         <button class="quiz2-action-btn primary" onclick="startQuiz2Session('exam')">
-          <span>🔥 بدء امتحان ميد جديد (60 سؤال في ساعة)</span>
+          <span>⚡ بدء نموذج كويز جديد (20 سؤال في 5 دقايق)</span>
         </button>
 
         <button class="quiz2-action-btn secondary" onclick="returnToQuiz2Lobby()">
@@ -5509,6 +5530,7 @@ function renderFullQuiz2Review() {
   `;
 }
 
+window.openMarketingQuiz4Modal = openMarketingQuiz4Modal;
 window.openMarketingMidtermModal = openMarketingMidtermModal;
 window.openMarketingQuiz3Modal = openMarketingQuiz3Modal;
 window.openMarketingQuiz2Modal = openMarketingQuiz2Modal;

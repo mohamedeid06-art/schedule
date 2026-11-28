@@ -65,6 +65,43 @@ const COURSES = {
 // ==========================================================================
 const MASTER_QUIZZES = [
   {
+    id: "gen-quiz-4",
+    code: "GEN G119",
+    title: "Quiz 4 — Marketing (Chapter 4: Marketing Information & Customer Insights)",
+    type: "Quiz (5 Mins)",
+    instructor: "Dr. Tamer El-Hariry",
+    dateDisplay: "Sunday, November 29, 2026 (الأحد 29 نوفمبر 2026 — 8:00 ص)",
+    countdownBadge: "الأحد 29 نوفمبر",
+    date: "2026-11-29",
+    start: "2026-11-29T08:00:00",
+    deadline: "2026-11-29T09:50:00",
+    dueDate: "2026-11-29T08:00:00",
+    room: "مدرج 3103-414",
+    accent: "#06b6d4",
+    accentName: "cyan",
+    submissionUrl: "https://drive.google.com/file/d/1G-WyQeFmG1soSZ-W-EFUNfJRiJRA7mgF/view?usp=drivesdk",
+    instructions: [
+      "⚡ الموعد والمكان: بكرة الأحد 29 نوفمبر 2026 الساعة 8:00 صباحاً داخل المحاضرة (مدرج 3103-414).",
+      "⏱️ مدة ونظام الكويز: 5 دقايق بس — 20 سؤال سريع (MCQ + صح وغلط) بالنص من الـ Test Bank زي الكويزات اللي فاتت.",
+      "📘 المحتوى المقرر: المحاضرة الرابعة (Chapter 4: Managing Marketing Information to Gain Customer Insights) كاملة.",
+      "🎮 جهزنالك بنك أسئلة الشابتر الرابع بالكامل (125 سؤال موضوعي) جوه المحاكي التفاعلي بوضع التدريب الحر بالتصحيح الفوري ووضع تحدي الـ 5 دقايق!"
+    ],
+    lectures: [
+      { id: "gen-lec-4", title: "Lecture Slides 4 (سلايدات المحاضرة الرابعة — Chapter 4)", slides: "https://drive.google.com/file/d/1svHYllhlA_s2X-DrXVnPsLX9pL250n5c/view?usp=drivesdk" }
+    ],
+    sheets: [
+      { id: "gen-tb-4", title: "Test Bank CH 4 (بنك أسئلة الشابتر الرابع — 125 سؤال)", pdf: "https://drive.google.com/file/d/1G-WyQeFmG1soSZ-W-EFUNfJRiJRA7mgF/view?usp=drivesdk", sol: "https://drive.google.com/file/d/1G-WyQeFmG1soSZ-W-EFUNfJRiJRA7mgF/view?usp=drivesdk" },
+      { id: "gen-sum-4", title: "Chapter 4 Summary (ملخص الشابتر الرابع الشامل)", pdf: "https://drive.google.com/file/d/1v5ZJMU4SytZaqoiMUu1_PJKdh90a2eU4/view?usp=drivesdk", sol: "https://drive.google.com/file/d/1v5ZJMU4SytZaqoiMUu1_PJKdh90a2eU4/view?usp=drivesdk" }
+    ],
+    practice: [
+      { id: "gen-sim-4", title: "🎮 المحاكي التفاعلي لكويز 4 (Quiz 4 Simulator — 125 سؤال)", url: "javascript:openMarketingQuiz4Modal()" }
+    ],
+    formula: [
+      { id: "gen-f4-1", title: "MIS, Internal Databases & Marketing Intelligence" },
+      { id: "gen-f4-2", title: "Marketing Research (Exploratory, Descriptive, Causal), Primary vs Secondary Data & CRM" }
+    ]
+  },
+  {
     id: "gen-quiz-2",
     code: "GEN G119",
     title: "Quiz 2 — Marketing (Chapter 2)",
@@ -714,8 +751,9 @@ const DEFAULT_WEEKLY_GUIDES = [
   // ===================== WEEK 3 =====================
   {
     week: "Week 3",
+    week_label: "Week 03 • Ch.3",
     code: "GEN G119",
-    status_badge: "⚡ كويز 3 يوم الأحد 1 نوفمبر (8:00 ص)",
+    status_badge: "✅ كويز 3 انتهى (Chapter 3)",
     lectures: "Guide for Quiz 3 | Marketing — Lecture Slides 3 (Chapter 3: Analyzing the Marketing Environment)",
     slides_url: "https://drive.google.com/file/d/1aSFxFFrrNP9L-v8YpoBlIA8tuurNxh_s/view?usp=drivesdk",
     sheet: "Test Bank CH 3 (بنك أسئلة الشابتر الثالث — 125 سؤال)",
@@ -1132,8 +1170,9 @@ const DEFAULT_WEEKLY_GUIDES = [
   // ===================== WEEK 6 =====================
   {
     week: "Week 6",
+    week_label: "Week 06 • Ch.3",
     code: "GEN G119",
-    status_badge: "⚡ كويز 3 يوم الأحد 1 نوفمبر (8:00 ص)",
+    status_badge: "✅ كويز 3 انتهى (Chapter 3)",
     lectures: "Guide for Quiz 3 | Marketing — Lecture Slides 3 (Chapter 3: Analyzing the Marketing Environment)",
     slides_url: "https://drive.google.com/file/d/1aSFxFFrrNP9L-v8YpoBlIA8tuurNxh_s/view?usp=drivesdk",
     sheet: "Test Bank CH 3 (بنك أسئلة الشابتر الثالث — 125 سؤال)",
@@ -1214,6 +1253,40 @@ const DEFAULT_WEEKLY_GUIDES = [
     ],
     summary_title: "سلايدات الباور والباور كوريكشن + تسجيل المحاضرة + أسايمنت 3 و 4 المعدلين",
     summary_url: "https://drive.google.com/file/d/1Ja_4jcviR-iSmEnTIxyXXO4ClH19zp0n/view?usp=drivesdk"
+  },
+  // ===================== WEEK 7 (QUIZ 4 MARKETING) =====================
+  {
+    week: "Week 7",
+    week_label: "Week 07 • Quiz 4 (Ch.4)",
+    code: "GEN G119",
+    status_badge: "🔥 كويز 4 بكرة الأحد 29 نوفمبر (8:00 ص)",
+    lectures: "Guide for Quiz 4 | Marketing — Lecture Slides 4 (Chapter 4: Managing Marketing Information to Gain Customer Insights)",
+    slides_url: "https://drive.google.com/file/d/1svHYllhlA_s2X-DrXVnPsLX9pL250n5c/view?usp=drivesdk",
+    lecture_extra_pills: [
+      { ico: "📄", text: "ملخص الشابتر الرابع (Chapter 4 Summary)", url: "https://drive.google.com/file/d/1v5ZJMU4SytZaqoiMUu1_PJKdh90a2eU4/view?usp=drivesdk" }
+    ],
+    sheet: "Test Bank CH 4 (بنك أسئلة الشابتر الرابع — 125 سؤال موضوعي)",
+    sheet_url: "https://drive.google.com/file/d/1G-WyQeFmG1soSZ-W-EFUNfJRiJRA7mgF/view?usp=drivesdk",
+    sheet_label: "ملف Test Bank CH 4",
+    solution_url: "https://drive.google.com/file/d/1v5ZJMU4SytZaqoiMUu1_PJKdh90a2eU4/view?usp=drivesdk",
+    solution_label: "Chapter 4 Summary (الملخص)",
+    sheet_note: "الأسئلة في الكويز بتيجي بالنص وبنفس ترتيب الاختيارات من الـ 125 سؤال الموضوعي (100 MCQ + 25 True/False) في الـ Test Bank!",
+    practice: "⚡ كويز 4 في المحاضرة بكرة الأحد 29 نوفمبر الساعة 8:00 ص (مدرج 3103-414) — 20 سؤال في 5 دقايق من الـ Test Bank • ادخل فرم المحاكي دلوقتي!",
+    playlists: [
+      { title: "🎮 محاكي كويز 4 والـ Test Bank التفاعلي (125 سؤال + تحدي الـ 5 دقايق)", url: "javascript:openMarketingQuiz4Modal()", note: "🔥 حل الـ 125 سؤال بالتصحيح الفوري الأول وبعدها جرب نفسك في كذا نموذج 20 سؤال في 5 دقايق!" }
+    ],
+    summaries: [
+      { title: "Lecture Slides 4 (سلايدات المحاضرة الرابعة — Chapter 4)", url: "https://drive.google.com/file/d/1svHYllhlA_s2X-DrXVnPsLX9pL250n5c/view?usp=drivesdk" },
+      { title: "Test Bank CH 4 (بنك أسئلة الشابتر الرابع المباشر)", url: "https://drive.google.com/file/d/1G-WyQeFmG1soSZ-W-EFUNfJRiJRA7mgF/view?usp=drivesdk" },
+      { title: "Chapter 4 Summary (ملخص الشابتر الرابع)", url: "https://drive.google.com/file/d/1v5ZJMU4SytZaqoiMUu1_PJKdh90a2eU4/view?usp=drivesdk" }
+    ],
+    important_notes: [
+      "⚡ كويز 4 ماركتنج (Chapter 4): بكرة الأحد 29 نوفمبر 2026 الساعة 8:00 صباحاً في المحاضرة بمدرج 3103-414.",
+      "⏱️ نظام الكويز: نفس نظام د. تامر بالمللي — مدته 5 دقايق بس، 20 سؤال عشوائي (MCQ + True/False) جايين بالنص من الـ Test Bank بتاع شابتر 4.",
+      "🎯 تذاكر إزاي وتضمن الـ Full Mark في ساعة زمن؟\n1. بص بصة سريعة على ملف الـ Chapter 4 Summary أو Lecture Slides 4 عشان تفهم المصطلحات (MIS، Marketing Intelligence، Primary vs Secondary Data، Exploratory / Descriptive / Causal Research، CRM).\n2. افتح المحاكي التفاعلي تحت واختار «تدريب البنك الكامل (125 سؤال)» وحلهم سؤال سؤال بالتصحيح الفوري.\n3. اختم بـ 3 أو 4 محاولات في وضع «تحدي كويز 5 دقايق (20 سؤال)» عشان إيدك تاخد على السرعة وتقفل الكويز مستريح ❤️🔥"
+    ],
+    summary_title: "Chapter 4 Summary + Test Bank CH 4 + Lecture Slides 4",
+    summary_url: "https://drive.google.com/file/d/1v5ZJMU4SytZaqoiMUu1_PJKdh90a2eU4/view?usp=drivesdk"
   }
 ];
 
@@ -1616,6 +1689,10 @@ const COURSE_CAPSULES = {
     grading: "• 40 درجة كويزات (6 كويزات بيتاخد أعلى 4)\n• 20 درجة ميدتيرم\n• 40 درجة فاينال",
     tips: "الدكتور اللي كان بيدينا د. تامر الحريري (دكتور محترم جداً وهتحبوه).\nالدكتور بيدي 6 كويزات بياخد منهم أعلى 4، والأسئلة معاك حرفياً لأنها بتيجي من الـ Test Bank بالحرف وبنفس ترتيب الاختيارات!\nالميد حوالي 60 سؤال من الـ Test Bank، والفاينال حوالي 120 سؤال نفس الكلام.\nمادة سهلة ومادة A+، محتاجة بس إنك متظلمهاش في زحمة المواد التانية ووقت مذاكرتها مش كبير خالص.",
     links: [
+      { title: "🎮 محاكي كويز 4 والـ Test Bank التفاعلي (Chapter 4 — 125 سؤال)", url: "javascript:openMarketingQuiz4Modal()" },
+      { title: "📘 Lecture Slides 4 (سلايدات الشابتر الرابع)", url: "https://drive.google.com/file/d/1svHYllhlA_s2X-DrXVnPsLX9pL250n5c/view?usp=drivesdk" },
+      { title: "📝 Test Bank CH 4 (بنك أسئلة الشابتر الرابع)", url: "https://drive.google.com/file/d/1G-WyQeFmG1soSZ-W-EFUNfJRiJRA7mgF/view?usp=drivesdk" },
+      { title: "📄 Chapter 4 Summary (ملخص الشابتر الرابع)", url: "https://drive.google.com/file/d/1v5ZJMU4SytZaqoiMUu1_PJKdh90a2eU4/view?usp=drivesdk" },
       { title: "📝 Test Bank CH 1 (بنك أسئلة الشابتر الأول)", url: "https://drive.google.com/file/d/1EcxDGu2vcXayuRs6Ytep9kYdLgqUInRs/view?usp=drivesdk" },
       { title: "📝 Test Bank CH 2 (بنك أسئلة الشابتر الثاني)", url: "https://drive.google.com/file/d/1G5ztFeMyJ8C4aUQYxJIvS0-kJ-fP2Bqb/view?usp=drivesdk" },
       { title: "📝 Test Bank CH 3 (بنك أسئلة الشابتر الثالث)", url: "https://drive.google.com/file/d/1EdZgdJuzTUOsbJ5hHuSyx5hq7hmnL_GO/view?usp=drivesdk" },
@@ -1798,7 +1875,19 @@ const TIME_ENDS   = ["08:50", "09:50", "10:50", "11:50", "12:50", "13:50", "14:5
 // جدول الحصص المعتمد
 const SESSIONS = [
   // Sunday
-  { day: "Sunday", start: 0, span: 2, group: "ALL", code: "GEN G119", type: "Lecture", room: "3103-414" },
+  {
+    day: "Sunday",
+    start: 0,
+    span: 2,
+    group: "ALL",
+    code: "GEN G119",
+    type: "Lecture",
+    room: "3103-414",
+    quizBadge: "⚡ كويز 4 بكرة",
+    quizTaskId: "gen-quiz-4",
+    hasNotice: true,
+    note: "⚡ كويز 4 ماركتنج يوم الأحد 29 نوفمبر (8:00 ص — مدرج 3103-414) على Chapter 4 (20 سؤال في 5 دقايق من الـ Test Bank) • اضغط لفتح المحاكي والماتيريل!"
+  },
   { day: "Sunday", start: 2, span: 3, group: "ME1-01", code: "MDP G111", type: "Tutorial / Lab", room: "14401", attendance: true },
   { day: "Sunday", start: 2, span: 3, group: "ME1-02", code: "MDP G111", type: "Tutorial / Lab", room: "14401", attendance: true },
   { day: "Sunday", start: 5, span: 3, group: "ME1-03", code: "MDP G111", type: "Tutorial / Lab", room: "14401", attendance: true },
@@ -1890,6 +1979,17 @@ const MONDAY_DYNAMICS_SLOTS = {
 
 // الإشعارات الرسمية والتنبيهات المعتمدة
 const DEFAULT_NOTIFICATIONS = [
+  {
+    id: "notif-gen-quiz-4",
+    date: "29 Nov 2026",
+    tag: "GEN G119 • Quiz 4 🔥",
+    title: "⚡ كويز 4 ماركتنج بكرة الأحد 29 نوفمبر (Chapter 4)",
+    body: "📍 الأحد 29 نوفمبر الساعة 8:00 صباحاً في المحاضرة (مدرج 3103-414) • 20 سؤال في 5 دقايق من Test Bank Chapter 4.\nنزلنا سلايدات شابتر 4 والملخص والـ Test Bank والمحاكي التفاعلي كامل بالـ 125 سؤال وتحدي الـ 5 دقايق!",
+    actions: [
+      { label: "🎮 محاكي كويز 4", action: "openMarketingQuiz4Modal()" },
+      { label: "📖 جايد وماتيريل Ch.4", action: "openGuideWeek('Week 7', 'GEN G119')" }
+    ]
+  },
   {
     id: "notif-mth-guide-update",
     date: "30 Oct 2026",
@@ -6935,11 +7035,144 @@ const marketingQuiz1Questions = [
   }
 ];
 
+// ==========================================================================
+// Marketing (GEN G119) — Chapter 4 Test Bank Master Data (Complete 125 Questions)
+// ==========================================================================
+const marketingQuiz4Questions = [
+  { "id": 1, "type": "mcq", "question": "Despite the data glut that marketing managers receive, they frequently complain that they lack ________.", "options": ["enough information of the right kind", "timely information", "accurate information", "reliable information", "valid information"], "answer": 0, "pageRef": 100 },
+  { "id": 2, "type": "mcq", "question": "Which of the following statements is NOT true regarding information collected for marketers?", "options": ["Many managers lack information of the right kind.", "Most managers do not need more information.", "Most managers need better information.", "Many managers are burdened by data overload.", "Managers have enough of the right information."], "answer": 4, "pageRef": 100 },
+  { "id": 3, "type": "mcq", "question": "A marketing information system (MIS) consists of people and procedures to assess information needs, ________, and help decision makers analyze and use the information.", "options": ["experiment to develop information", "test market the information", "develop the needed information", "critique the needed information", "question the needed information"], "answer": 2, "pageRef": 101 },
+  { "id": 4, "type": "mcq", "question": "A good MIS balances the information users would ________ against what they really ________ and what is ________.", "options": ["need; like; feasible", "like; can afford; needed", "like to have; need; feasible to offer", "need; can afford; useful", "use; have to use; available"], "answer": 2, "pageRef": 102 },
+  { "id": 5, "type": "mcq", "question": "Marketers must weigh carefully the costs of additional information against the ________ resulting from it.", "options": ["organization", "benefits", "creativity", "ethical issues", "cost"], "answer": 1, "pageRef": 102 },
+  { "id": 6, "type": "mcq", "question": "Four common sources of internal data include the accounting department, operations, the sales force, and the ________.", "options": ["owners", "stockholders", "marketing department", "competition", "Web"], "answer": 2, "pageRef": 103 },
+  { "id": 7, "type": "mcq", "question": "Marketing information from which type of database usually can be accessed more quickly and cheaply than other information sources?", "options": ["external", "LexisNexis", "Dun & Bradstreet's", "internal", "Hoover's"], "answer": 3, "pageRef": 103 },
+  { "id": 8, "type": "mcq", "question": "________ is the systematic collection and analysis of publicly available information about consumers, competitors, and developments in the marketing environment.", "options": ["Marketing data", "Marketing intelligence", "Sales management", "Customer intelligence", "Competitive intelligence"], "answer": 1, "pageRef": 103 },
+  { "id": 9, "type": "mcq", "question": "Which of the following statements regarding marketing intelligence is true?", "options": ["The advantage of using competitive intelligence is negligible.", "All marketing intelligence is available for free.", "Marketing intelligence relies upon privately held information.", "Marketing intelligence relies upon publicly available information.", "Marketing intelligence gathering is more focused on gaining insights into consumer activities than competitors' activities."], "answer": 3, "pageRef": 103 },
+  { "id": 10, "type": "mcq", "question": "Which of the following is NOT considered a source of marketing intelligence?", "options": ["suppliers", "resellers", "key customers", "causal research", "activities of competitors"], "answer": 3, "pageRef": 104 },
+  { "id": 11, "type": "mcq", "question": "Which of the following is NOT a potential source for marketing intelligence?", "options": ["looking through competitors' garbage", "purchasing competitors' products", "monitoring competitors' sales", "collecting primary data", "talking with purchasing agents"], "answer": 3, "pageRef": 104 },
+  { "id": 12, "type": "mcq", "question": "Through which of these sources of information is a competitor LEAST likely to reveal intelligence information?", "options": ["annual reports", "trade show exhibits", "Web pages", "press releases", "internal marketing conferences"], "answer": 4, "pageRef": "104-105" },
+  { "id": 13, "type": "mcq", "question": "To combat marketing intelligence efforts by competitors, Unilever Corporation is now providing ________ to employees.", "options": ["competitive intelligence training", "privacy blocks", "protection", "less information", "a code of ethics"], "answer": 0, "pageRef": 105 },
+  { "id": 14, "type": "mcq", "question": "Which of the following is an example of a free online database that a company could access in order to develop marketing intelligence?", "options": ["LexisNexis", "ProQuest", "Dialog", "the U.S. Security and Exchange Commission's database", "Hoover's"], "answer": 3, "pageRef": "104-105" },
+  { "id": 15, "type": "mcq", "question": "________ is the systematic design, collection, analysis, and reporting of data relevant to a specific marketing situation facing an organization.", "options": ["The marketing information system", "Marketing intelligence", "Marketing research", "Competitive intelligence", "Causal research"], "answer": 2, "pageRef": 105 },
+  { "id": 16, "type": "mcq", "question": "What is the first step in the marketing research process?", "options": ["developing a marketing information system", "defining the problem and research objectives", "developing the research plan for collecting information", "implementing the research plan", "hiring an outside research specialist"], "answer": 1, "pageRef": 105 },
+  { "id": 17, "type": "mcq", "question": "Which step in the four-step marketing research process has been left out of the following list: defining the problems and research objectives, implementing the research plan, and interpreting and reporting the findings?", "options": ["developing the research budget", "choosing the research agency", "choosing the research method", "developing the research plan", "comparing and contrasting primary and secondary data"], "answer": 3, "pageRef": 105 },
+  { "id": 18, "type": "mcq", "question": "Causal research is used to ________.", "options": ["test hypotheses about cause-and-effect relationships", "gather preliminary information that will help define problems", "uncover information at the outset in an unstructured way", "describe marketing problems or situations", "quantify observations that produce insights unobtainable through other forms of research"], "answer": 0, "pageRef": 106 },
+  { "id": 19, "type": "mcq", "question": "Managers often start with ________ research and later follow with ________ research.", "options": ["exploratory; causal", "descriptive; causal", "descriptive; exploratory", "causal; descriptive", "causal; exploratory"], "answer": 0, "pageRef": 106 },
+  { "id": 20, "type": "mcq", "question": "Your colleague is confused about using the marketing research process, as he knows that something is wrong but is not sure of the specific causes to investigate. He seems to be having problems with ________, which is often the hardest step to take.", "options": ["developing the research plan", "determining a research approach", "defining the problem and research objectives", "selecting a research agency", "C and D"], "answer": 2, "pageRef": 106 },
+  { "id": 21, "type": "mcq", "question": "The objective of ________ research is to gather preliminary information that will help define the problem and suggest hypotheses.", "options": ["exploratory", "descriptive", "causal", "primary", "secondary"], "answer": 0, "pageRef": 106 },
+  { "id": 22, "type": "mcq", "question": "In the second step of the marketing research process, research objectives should be translated into specific ________.", "options": ["marketing goals", "information needs", "dollar amounts", "research methods", "information sources"], "answer": 1, "pageRef": 106 },
+  { "id": 23, "type": "mcq", "question": "Secondary data consists of information ________.", "options": ["that already exists somewhere but is outdated", "that does not currently exist in an organized form", "that already exists but was collected for a different purpose", "used by competitors", "that researchers can only obtain through surveys and observation"], "answer": 2, "pageRef": 107 },
+  { "id": 24, "type": "mcq", "question": "Information collected from online databases is an example of ________ data.", "options": ["primary", "secondary", "observational", "experimental", "ethnographic"], "answer": 1, "pageRef": 107 },
+  { "id": 25, "type": "mcq", "question": "Which form of data below can usually be obtained more quickly and at a lower cost than the others?", "options": ["primary", "survey research", "experimental research", "secondary", "observational research"], "answer": 3, "pageRef": 108 },
+  { "id": 26, "type": "mcq", "question": "Secondary data are ________.", "options": ["collected mostly via surveys", "expensive to obtain", "never purchased from outside suppliers", "always necessary to support primary data", "not always very usable"], "answer": 4, "pageRef": 109 },
+  { "id": 27, "type": "mcq", "question": "Your assistant wants to use secondary data exclusively for the current research project. You advise him that the use of secondary data has some potential problems. Which of the following is NOT one of them?", "options": ["It may not exist.", "It may not be relevant.", "It is generally more expensive to obtain than primary data.", "It may not be current.", "It may not be impartial."], "answer": 2, "pageRef": 109 },
+  { "id": 28, "type": "mcq", "question": "For primary data to be useful to marketers, it must be relevant, current, unbiased, and ________.", "options": ["complete", "accurate", "inexpensive", "collected before secondary data", "experimental"], "answer": 1, "pageRef": 109 },
+  { "id": 29, "type": "mcq", "question": "Which method could a marketing researcher use to obtain information that people are unwilling or unable to provide?", "options": ["observational", "survey", "questionnaire", "focus groups", "personal interviews"], "answer": 0, "pageRef": 109 },
+  { "id": 30, "type": "mcq", "question": "Ethnographic research ________.", "options": ["comes from traditional focus groups", "is gathered where people live and work", "provides secondary data", "is most popular in the service sector", "provides data to marketers when observation is impossible"], "answer": 1, "pageRef": 110 },
+  { "id": 31, "type": "mcq", "question": "Survey research, though used to obtain many kinds of information in a variety of situations, is best suited for gathering ________ information.", "options": ["interpersonal", "causal", "exploratory", "descriptive", "creative"], "answer": 3, "pageRef": 110 },
+  { "id": 32, "type": "mcq", "question": "Fredia Pellerano has just discovered the major advantage of survey research. She reports to her supervisor that the major advantage is its ________.", "options": ["flexibility", "interactive design", "ease and speed to complete", "duplicability", "simplicity"], "answer": 0, "pageRef": 111 },
+  { "id": 33, "type": "mcq", "question": "Survey research is least likely to be conducted through which of the following?", "options": ["the Web", "the mail", "the telephone", "in person", "observation"], "answer": 4, "pageRef": 111 },
+  { "id": 34, "type": "mcq", "question": "Experimental research is best suited for gathering ________ information.", "options": ["exploratory", "causal", "interactive", "preferential", "descriptive"], "answer": 1, "pageRef": 111 },
+  { "id": 35, "type": "mcq", "question": "Observational research is best suited for gathering ________ information.", "options": ["exploratory", "causal", "interactive", "preferential", "descriptive"], "answer": 0, "pageRef": 111 },
+  { "id": 36, "type": "mcq", "question": "Which of the following is true of ethnographic research?", "options": ["It is conducted within traditional focus groups.", "It provides greater insight into customer behavior than interviews do.", "It provides researchers with secondary data.", "It is most popular in the service sector.", "It is a research option when observation is not possible."], "answer": 1, "pageRef": 109 },
+  { "id": 37, "type": "mcq", "question": "ABC Company has decided to use mail questionnaires to collect data. Management recognizes this method has all the following advantages EXCEPT which one?", "options": ["low cost per respondent", "may encourage more honest answers", "has an average response rate", "no interviewer to bias respondents' answers", "can collect large amounts of information"], "answer": 2, "pageRef": 111 },
+  { "id": 38, "type": "mcq", "question": "Which of the following contact methods has the poorest response rate?", "options": ["mail", "telephone", "personal", "online", "individual"], "answer": 0, "pageRef": 111 },
+  { "id": 39, "type": "mcq", "question": "Which of the following has the highest rating for speed of data collection and compilation?", "options": ["open-ended questionnaires", "personal interviews", "mail surveys", "Internet surveys", "ethnographic research"], "answer": 3, "pageRef": 111 },
+  { "id": 40, "type": "mcq", "question": "Which of the following is NOT a disadvantage of telephone interviews?", "options": ["They are more expensive to conduct than mail questionnaires.", "Interviewer bias is introduced.", "Under time pressures, some interviewers might cheat.", "Interviewers can explain some questions and probe more deeply on others.", "Potential respondents may refuse to participate."], "answer": 3, "pageRef": 112 },
+  { "id": 41, "type": "mcq", "question": "Which of the following contact methods is generally the LEAST flexible?", "options": ["mail", "telephone", "Internet surveys", "online panels", "personal"], "answer": 0, "pageRef": 111 },
+  { "id": 42, "type": "mcq", "question": "Which form of marketing research is flexible, allows for explanation of difficult questions, and lends itself to showing products and advertisements?", "options": ["individual interviewing", "Internet surveys", "telephone surveys", "ethnographic research", "observational research"], "answer": 0, "pageRef": 112 },
+  { "id": 43, "type": "mcq", "question": "A consumer is most likely to be paid a small fee for participating in which of the following?", "options": ["a telephone interview", "a mail-in survey", "an Internet survey", "a focus group interview", "an observational interview"], "answer": 3, "pageRef": 112 },
+  { "id": 44, "type": "mcq", "question": "Focus group interviewing has become one of the major marketing research tools for getting insight into consumer thoughts and feelings. However, if the sample size is too small, it is likely to be difficult to ________.", "options": ["find enough secondary data to support the findings", "orchestrate cooperation among participants", "encourage honest responses to questions", "generalize from the results", "find a representative sample"], "answer": 3, "pageRef": 112 },
+  { "id": 45, "type": "mcq", "question": "Which of the following is a disadvantage of online focus groups?", "options": ["Participants must be in a central location.", "The Internet format can restrict respondents' expressiveness.", "Results take longer to tabulate and analyze.", "The cost of online focus groups is greater than that of most other qualitative research methods.", "The format of focus groups can be varied."], "answer": 1, "pageRef": 114 },
+  { "id": 46, "type": "mcq", "question": "Which of the following is NOT an advantage of Web-based research?", "options": ["speed", "low costs", "almost instantaneous results", "control over who respondents are", "ease of administration"], "answer": 3, "pageRef": 115 },
+  { "id": 47, "type": "mcq", "question": "Del Monte has created an ________ called \"I Love My Dog\"; this online community allows company-selected dog enthusiasts to complete product-related polls, chat with product developers, and provide feedback about specific products.", "options": ["online experiment", "online social network", "Internet survey", "immersion group", "expert panel"], "answer": 1, "pageRef": "116-117" },
+  { "id": 48, "type": "mcq", "question": "Marketing researchers usually draw conclusions about large groups of consumers by studying a small ________ of the total consumer population.", "options": ["group", "target group", "population", "sample", "audience"], "answer": 3, "pageRef": 115 },
+  { "id": 49, "type": "mcq", "question": "You generally need to ask three questions when developing a sampling plan. Which of the questions below is one of these three?", "options": ["Who should be left out of the sample (sampling exclusion)?", "How should we contact the sample (sampling approach)?", "Why should respondents by selected (sampling justification)?", "How should participants be chosen (sampling procedure)?", "none of the above"], "answer": 3, "pageRef": 116 },
+  { "id": 50, "type": "mcq", "question": "What is a major drawback of probability sampling?", "options": ["It can be time consuming.", "The sampling error cannot be measured.", "The most difficult population from which to obtain information is chosen.", "Everyone has an equal chance of selection.", "Marketers must rely on the judgment of the researcher in respondent selection."], "answer": 0, "pageRef": 116 },
+  { "id": 51, "type": "mcq", "question": "What are the two main types of research instruments used to collect primary data?", "options": ["surveys and samples", "questionnaires and mechanical devices", "focus groups and online databases", "online panels and experiments", "personal interviews and online marketing research"], "answer": 1, "pageRef": 118 },
+  { "id": 52, "type": "mcq", "question": "The most common research instrument used is the ________.", "options": ["mechanical device", "live interviewer", "questionnaire", "focus group", "people meter"], "answer": 2, "pageRef": 118 },
+  { "id": 53, "type": "mcq", "question": "In marketing research, the ________ phase is generally the most expensive and most subject to error.", "options": ["exploratory research", "planning", "interpreting the findings", "reporting the findings", "data collection"], "answer": 4, "pageRef": 119 },
+  { "id": 54, "type": "mcq", "question": "AMF Research Group must guard against problems during the implementation phase of marketing research for its clients. Which of the following is NOT a problem that should be anticipated during this phase?", "options": ["contacting respondents", "respondents who give biased answers", "interviewers who take shortcuts", "interpreting and reporting the findings", "interviewers who make mistakes"], "answer": 3, "pageRef": 119 },
+  { "id": 55, "type": "mcq", "question": "Typically, customer information is buried deep in separate databases, plans, and records of many different company functions and departments. To overcome such problems, which of the following should you try?", "options": ["customer satisfaction management", "more sophisticated hardware", "customer relationship management", "decreased marketing intelligence", "a marketing information system"], "answer": 2, "pageRef": 120 },
+  { "id": 56, "type": "mcq", "question": "Which of the following is true about customer relationship management (CRM)?", "options": ["It relies on information produced through primary research.", "Its aim is to maximize profit margins.", "Its aim is to increase the efficiency of each customer touchpoint.", "Its aim is to maximize customer loyalty.", "Most companies who first implemented CRM have greatly benefited from the results."], "answer": 3, "pageRef": 120 },
+  { "id": 57, "type": "mcq", "question": "What is the purpose of a data warehouse?", "options": ["to organize internal and external data by relevance", "to gather and integrate information a company already has", "to interpret data", "to analyze data", "to identify and discard outdated data"], "answer": 1, "pageRef": 120 },
+  { "id": 58, "type": "mcq", "question": "In CRM, findings about customers discovered through ________ techniques often lead to marketing opportunities.", "options": ["data warehousing", "data mining", "customer strategy", "customer loyalty management", "value network"], "answer": 1, "pageRef": 120 },
+  { "id": 59, "type": "mcq", "question": "What source of marketing information provides those within the company ready access to research information, stored reports, shared work documents, contact information for employees and other stakeholders, and more?", "options": ["an intranet", "an extranet", "the Internet", "marketing research", "marketing intelligence"], "answer": 0, "pageRef": 122 },
+  { "id": 60, "type": "mcq", "question": "Marketing information is only valuable when it is used to ________.", "options": ["simplify management's job", "identify a target market", "please shareholders", "increase efficiencies in the supply chain", "make better marketing decisions"], "answer": 4, "pageRef": 122 },
+  { "id": 61, "type": "mcq", "question": "When managers use small convenience samples such as asking customers what they think or inviting a small group out to lunch to get reactions, they are using ________.", "options": ["experiments", "informal surveys", "observation", "marketing intelligence", "direct marketing"], "answer": 1, "pageRef": 123 },
+  { "id": 62, "type": "mcq", "question": "Small organizations can obtain, with minimal effort, most of which type of data available to large businesses?", "options": ["observational", "experimental", "touch point", "primary", "secondary"], "answer": 4, "pageRef": 123 },
+  { "id": 63, "type": "mcq", "question": "You have been asked to locate secondary data for your small organization's research needs. Which of the following is NOT a common source for this type of research?", "options": ["the local chamber of commerce", "the U.S. Census Bureau", "competitors' Web sites", "online surveys", "the Bureau of Economic Analysis"], "answer": 3, "pageRef": 123 },
+  { "id": 64, "type": "mcq", "question": "The availability of which of the following is most problematic in international marketing research?", "options": ["primary data", "research specialists", "secondary data", "intelligence limitations", "consumers willing to answer survey questions"], "answer": 2, "pageRef": 124 },
+  { "id": 65, "type": "mcq", "question": "Because of the scarcity of good secondary data, international researchers often must collect their own primary data. An initial problem with this collection is developing good ________.", "options": ["samples", "research firms", "customer relationships with nationals", "relations with channel members", "analytical models"], "answer": 0, "pageRef": 124 },
+  { "id": 66, "type": "mcq", "question": "What do many researchers encounter when conducting market research in foreign countries?", "options": ["Some countries have few telephones, limiting access to respondents.", "Some countries have poor mail services.", "Some countries have poor roads that limit personal contacts.", "Some cultures do not value marketing research.", "all of the above"], "answer": 4, "pageRef": "124-125" },
+  { "id": 67, "type": "mcq", "question": "Cultural differences, especially those involving language, can add to research costs in foreign markets and can increase the ________.", "options": ["risk of error", "foreign trade", "response rate", "likelihood of using a smaller sample", "reliance on primary data"], "answer": 0, "pageRef": 125 },
+  { "id": 68, "type": "mcq", "question": "Anna Gregory just read a marketing research report about the top 25 countries that purchase American products. What would the report most likely say about international research involving these countries?", "options": ["It is on the decrease due to high costs.", "The costs are higher than the benefits.", "There is a lack of qualified research personnel.", "Despite the costs of international research, the costs of not doing it are higher.", "Interpretations of American quality are consistent among different countries."], "answer": 3, "pageRef": 125 },
+  { "id": 69, "type": "mcq", "question": "Choose the statement that is NOT a typical consumer concern about intrusion on consumer privacy.", "options": ["Sophisticated researchers probe our deepest feelings.", "Marketers use personal information to manipulate our buying.", "Marketers build huge databases full of personal information.", "Marketers make too many products and services available, creating unnecessary consumer wants.", "Protecting personal information is increasingly important."], "answer": 3, "pageRef": "125-127" },
+  { "id": 70, "type": "mcq", "question": "Behavioral targeting, the practice of ________, is being used by more and more companies.", "options": ["tracking customers' activities and rewarding customer loyalty", "managing customer relationships", "mining and analyzing data from data warehouses", "tracking consumers' online movements and using this information to target ads to them", "observing and interacting with consumers in their natural environments"], "answer": 3, "pageRef": 126 },
+  { "id": 71, "type": "mcq", "question": "Consumers will be most likely to gladly provide research information when researchers provide ________.", "options": ["coupons", "value for the exchange", "prizes", "rebates", "social network membership"], "answer": 1, "pageRef": 128 },
+  { "id": 72, "type": "mcq", "question": "The best approach for researchers to take to guard consumer privacy includes all of the following EXCEPT which one?", "options": ["Ask only for the information needed.", "Use information responsibly to provide value.", "Avoid sharing information without the customer's permission.", "Sell the information only when it is financially worthwhile.", "Fully explain to the respondents how the information will be used."], "answer": 3, "pageRef": 128 },
+  { "id": 73, "type": "mcq", "question": "Many major companies have created the position of ________ to address concerns about the privacy of customers.", "options": ["chief customer loyalty manager", "chief behavioral analyst", "chief privacy officer", "ethics manager", "data warehouse manager"], "answer": 2, "pageRef": 128 },
+  { "id": 74, "type": "mcq", "question": "Google and Yahoo! routinely post ads related to a user's keyword searches alongside the searches. This practice is called ________.", "options": ["using \"cookies\"", "consumer tracking", "contextual targeting", "cobranding", "data mining"], "answer": 2, "pageRef": 126 },
+  { "id": 75, "type": "mcq", "question": "To address concerns about the misuse of research study findings, several highly regarded marketing associations have developed ________.", "options": ["customer relationship management guidelines", "behavioral targeting \"Do Not Track\" lists", "chief privacy officer job descriptions", "codes of research ethics", "bans against using \"cookies\""], "answer": 3, "pageRef": 128 },
+  { "id": 76, "type": "mcq", "question": "Diana Dion is currently researching data sources from within her company to make marketing decisions. Diana is making use of ________ databases.", "options": ["online", "internal", "external", "public", "search service"], "answer": 1, "pageRef": 102 },
+  { "id": 77, "type": "mcq", "question": "Your marketing department is attempting to improve strategic decision making, track competitors' actions, and provide early warning of opportunities and threats. To achieve this goal, which of the following would be the best for your department to use?", "options": ["internal databases", "external databases only", "company reports only", "marketing intelligence", "the Internet"], "answer": 3, "pageRef": 103 },
+  { "id": 78, "type": "mcq", "question": "Patti Lovelace is making a presentation to the owners of her company. She is trying to convince them to conduct some current marketing research. Which of the following would she be LEAST likely to emphasize as a benefit or selling point of marketing research?", "options": ["assessing market potential and market share", "understanding customer satisfaction and purchase behavior", "measuring the effectiveness of pricing and accounting", "measuring the effectiveness of distribution and promotion activities", "understanding customer motivation"], "answer": 2, "pageRef": 105 },
+  { "id": 79, "type": "mcq", "question": "You want to observe how often consumers listen to music throughout their day and what different audio devices they use. You are also interested in how consumers store and access their own music collections. You should conduct ________ research.", "options": ["causal", "experimental", "secondary", "survey", "exploratory"], "answer": 4, "pageRef": 106 },
+  { "id": 80, "type": "mcq", "question": "You are about to test hypotheses about decreasing sales in certain markets and their causes. You are involved in what type of research?", "options": ["exploratory", "descriptive", "causal", "focus group", "ethnographic"], "answer": 2, "pageRef": 106 },
+  { "id": 81, "type": "mcq", "question": "Which type of research would be best suited for identifying which demographic groups prefer diet soft drinks and why they have this preference?", "options": ["exploratory", "descriptive", "causal", "experimental", "secondary"], "answer": 1, "pageRef": 106 },
+  { "id": 82, "type": "mcq", "question": "Wal-Mart sends a trained observer to watch and interact with customers as they shop in a Wal-Mart store. This is an example of ________.", "options": ["secondary research", "survey research", "ethnographic research", "experimental research", "descriptive research"], "answer": 2, "pageRef": 110 },
+  { "id": 83, "type": "mcq", "question": "When ZIBA designers looking for ideas on how to craft a shower-cleaning tool spent 10 days in people's homes, watching consumers wash shower stalls, they were conducting ________ research.", "options": ["survey", "experimental", "secondary", "ethnographic", "personal"], "answer": 3, "pageRef": 110 },
+  { "id": 84, "type": "mcq", "question": "Carls Jr. came out with a new hamburger and released it in two different cities with two different price points. Marketers at Carls Jr. then analyzed the different levels of purchase made at the two different price points, planning on using the information to help them set a nationwide price for the new offering. This is an example of ________.", "options": ["observational research", "behavioral research", "qualitative research", "experimental research", "survey research"], "answer": 3, "pageRef": 111 },
+  { "id": 85, "type": "mcq", "question": "Juanita Petino operates a dress shop in a suburban mall. Her research budget is very small, so she utilizes low-cost or no-cost methods to gather research data. One method that works very well for her is to change the themes in her local newspaper and radio advertising and watch the result. Juanita is using ________ to gather data for marketing decisions.", "options": ["informal surveys", "experiments", "guess work", "logic-directed research", "secondary sources"], "answer": 1, "pageRef": 111 },
+  { "id": 86, "type": "mcq", "question": "Maryann Rose is conducting research to determine consumers' personal grooming habits. Because of the personal nature of the survey questions about this topic, Maryann wants to select the contact method that is most likely to encourage respondents to answer honestly. Which contact method should Maryann select?", "options": ["mail questionnaires", "telephone interviews", "individual interviews", "focus group interviews", "online panels"], "answer": 0, "pageRef": 111 },
+  { "id": 87, "type": "mcq", "question": "Tasoula Jeannopoulos has a limited budget for the market research she needs to conduct; however, the sample size for her research is quite large. Which of the following methods of contact would provide Tasoula with the most cost-effective way to reach a large sample of potential customers?", "options": ["telephone surveys", "personal interviews", "Internet surveys", "mail surveys", "focus group interviews"], "answer": 2, "pageRef": 111 },
+  { "id": 88, "type": "mcq", "question": "You want to find out whether Americans between 21 and 40 years of age tend to vote Democratic and whether Americans between 41 and 70 tend to vote Republican. You will most likely use a ________ to collect your data.", "options": ["simple random sample", "mechanical device", "stratified random sample", "cluster sample", "convenience sample"], "answer": 2, "pageRef": 117 },
+  { "id": 89, "type": "mcq", "question": "You have decided to use only open-end questions on your survey. Which of the following questions would NOT be found on your survey?", "options": ["Why is voting important to you?", "How many cars does your family own?", "What is your best childhood memory?", "Where did you spend your last vacation?", "What are the most important qualities in a friend?"], "answer": 1, "pageRef": 118 },
+  { "id": 90, "type": "mcq", "question": "Which of the following is good advice about creating research questionnaires for Mark Hammel, research specialist at New Wave Data, to follow?", "options": ["Use care in the wording and ordering of questions.", "Questions do not have to be arranged in any given order.", "Ask difficult questions in the beginning to \"weed out\" uninterested respondents.", "Ask personal questions in the middle of the instrument.", "Use impressive vocabulary to convey the importance of the questionnaire."], "answer": 0, "pageRef": 118 },
+  { "id": 91, "type": "mcq", "question": "You have decided to use only closed-end questions on your survey. Which of the following questions would NOT be found on your survey?", "options": ["Do you like chocolate?", "What is your gender?", "Do you work full-time or part-time?", "What do you like about your teacher?", "In which month do you plant your garden?"], "answer": 3, "pageRef": 118 },
+  { "id": 92, "type": "mcq", "question": "Loft Industries sells roof trusses to contractors and builders and would like to conduct research to determine how customers assess customer service. Which of the following research instruments would be best for this firm?", "options": ["people meters", "checkout scanners", "questionnaires", "eye cameras", "BlueEyes technology"], "answer": 2, "pageRef": 118 },
+  { "id": 93, "type": "mcq", "question": "Tommy Baker is in charge of CRM for American Pie Nostalgia. As a result of his successful efforts in this area, his firm will likely enjoy all of the following EXCEPT ________.", "options": ["providing higher levels of customer services", "developing deeper customer relationships", "creating offers tailored to specific customer requirements", "understanding the competition better", "cross-selling products to high-value customers"], "answer": 3, "pageRef": 121 },
+  { "id": 94, "type": "mcq", "question": "Michael Quinones is a customer service agent for a national car rental business. He has access to the company's intranet, which provides performance reports, shared work documents, contact information, and detailed information about customers. Which of the following is this access most likely to enable Michael to do during interactions with customers?", "options": ["analyze primary data", "use data mining techniques", "share information with value-network partners", "reward customer loyalty with an upgrade or discount", "evaluate marketing intelligence"], "answer": 3, "pageRef": 122 },
+  { "id": 95, "type": "mcq", "question": "Marialba Hooper is conducting marketing research for a company that is investigating the possibility of entering multiple international markets. As Marialba plans her research in 30 different countries, upon which of the following is she LEAST likely to rely?", "options": ["free secondary data", "translators", "primary data collected for the purpose of her research", "the same process domestic researchers use", "personal interviews"], "answer": 0, "pageRef": 124 },
+  { "id": 96, "type": "mcq", "question": "Malaya Ramirez is organizing marketing research in Central American countries for a large American corporation that is interested in expanding its market. The survey Malaya is using was written in English and then translated into Spanish for use by Spanish-speaking respondents. Which of the following should Malaya do before administering this questionnaire to a sample of the market?", "options": ["make sure that the survey includes both open-end and closed-end questions", "decide whether to focus on primary or secondary data", "determine which type of research instrument to use", "have the questionnaire translated back into English to check for accuracy", "determine whether to focus on descriptive or causal objectives"], "answer": 3, "pageRef": 125 },
+  { "id": 97, "type": "mcq", "question": "[A-1 Cleaning Scenario: Jason West gathered competitor info via pamphlets, Web sites, and phone calls, obtained an updated list of 141 local corporations from the Chamber of Commerce, and sent a short survey to 75 of them.] In this scenario, which of the following is an example of primary data?", "options": ["the list of local corporations from the Chamber of Commerce", "competitor information gleaned from pamphlets", "responses to the 75 surveys", "the names of the 75 companies that received surveys", "competitors' Web sites"], "answer": 2, "pageRef": 107 },
+  { "id": 98, "type": "mcq", "question": "Jason wanted to better understand how his customers assess service quality. This is an example of a ________.", "options": ["marketing research problem", "research objective", "research method", "research plan", "research approach"], "answer": 1, "pageRef": 106 },
+  { "id": 99, "type": "mcq", "question": "[A-1 Cleaning Scenario: Jason gathered competitor info through pamphlets, Web sites, and phone calls to competitors, and sent surveys to 75 companies.] In this scenario, which of the following are examples of marketing intelligence?", "options": ["responses to the surveys Jason sent", "competitors' pamphlets", "phone calls made to competitors to learn about their offerings", "B and C only", "all of the above"], "answer": 3, "pageRef": 103 },
+  { "id": 100, "type": "mcq", "question": "Of the 141 companies on the list, Jason chose to survey only 75 of them. Jason sent surveys to small companies and large companies. If Jason selected survey recipients randomly from the groups of small companies and large companies, he was using a ________.", "options": ["simple random sample", "judgment sample", "convenience sample", "stratified random sample", "quota sample"], "answer": 3, "pageRef": 117 },
+  { "id": 101, "type": "tf", "question": "Most marketers today believe they still lack a sufficient quantity of research data to make high-quality decisions.", "options": ["True", "False"], "answer": 1, "pageRef": 100 },
+  { "id": 102, "type": "tf", "question": "The real value of marketing research and information lies not in quantity but in the customer insights provided.", "options": ["True", "False"], "answer": 0, "pageRef": 101 },
+  { "id": 103, "type": "tf", "question": "An effective MIS assesses information needs, develops needed information, and helps decision makers use the information.", "options": ["True", "False"], "answer": 0, "pageRef": 101 },
+  { "id": 104, "type": "tf", "question": "Today, marketing managers view marketing information not only as an input for making internal decisions but also as an input for external partners.", "options": ["True", "False"], "answer": 0, "pageRef": 102 },
+  { "id": 105, "type": "tf", "question": "Too much marketing information can be as harmful as too little.", "options": ["True", "False"], "answer": 0, "pageRef": 102 },
+  { "id": 106, "type": "tf", "question": "When you glean information from your company's accounting and sales records stored in the company's computer system, you are developing an internal database.", "options": ["True", "False"], "answer": 0, "pageRef": 103 },
+  { "id": 107, "type": "tf", "question": "You have just extracted sales and cost data used by the accounting department for preparing financial statements. Most likely, this information is complete and in useable form to build an internal marketing database.", "options": ["True", "False"], "answer": 1, "pageRef": 103 },
+  { "id": 108, "type": "tf", "question": "It is important to note that data age quickly, so keeping the database current requires a major effort.", "options": ["True", "False"], "answer": 0, "pageRef": 103 },
+  { "id": 109, "type": "tf", "question": "Your manager asked you to go through three of your competitors' garbage bins to gather marketing intelligence from their discarded paperwork. One of them caught you in the act and has summoned you to court. The judge will most likely rule this to be an illegal activity and fine you and your company.", "options": ["True", "False"], "answer": 1, "pageRef": 104 },
+  { "id": 110, "type": "tf", "question": "Good sources of marketing intelligence information include competitors' annual reports, business publications, trade show exhibits, press releases, advertisements, and Web pages.", "options": ["True", "False"], "answer": 0, "pageRef": "103-104" },
+  { "id": 111, "type": "tf", "question": "After conducting formal marketing research for your department, you make an oral presentation with notes to management. You are following the normal order of marketing research steps.", "options": ["True", "False"], "answer": 1, "pageRef": 105 },
+  { "id": 112, "type": "tf", "question": "Once the research problems and objectives have been defined, researchers must determine the exact information needed and present it to management.", "options": ["True", "False"], "answer": 1, "pageRef": 105 },
+  { "id": 113, "type": "tf", "question": "Marketing researchers can conduct their own searches of secondary data sources today by using commercial online databases.", "options": ["True", "False"], "answer": 0, "pageRef": 107 },
+  { "id": 114, "type": "tf", "question": "Because secondary data provide good starting points and often help to define problems and research objectives, most companies do not also need to collect primary data.", "options": ["True", "False"], "answer": 1, "pageRef": 109 },
+  { "id": 115, "type": "tf", "question": "The most important issue facing online researchers is the lack of a broad cross section of consumers who have access to the Internet.", "options": ["True", "False"], "answer": 1, "pageRef": 115 },
+  { "id": 116, "type": "tf", "question": "Focus groups use no interviewer to bias the answers, may produce more honest answers, and can be used to collect large amounts of data at a low cost per respondent.", "options": ["True", "False"], "answer": 1, "pageRef": 112 },
+  { "id": 117, "type": "tf", "question": "ABC Interior Designs wants to collect research data through mechanical observation. The three typical methods are video cameras, checkout scanners, and Internet surveys.", "options": ["True", "False"], "answer": 1, "pageRef": 118 },
+  { "id": 118, "type": "tf", "question": "Ideally, a sample should be representative so that the researcher can make accurate estimates of the thoughts and behaviors of the larger population.", "options": ["True", "False"], "answer": 0, "pageRef": 116 },
+  { "id": 119, "type": "tf", "question": "A researcher who wants to calculate confidence limits for sampling error would use nonprobability samples.", "options": ["True", "False"], "answer": 1, "pageRef": 116 },
+  { "id": 120, "type": "tf", "question": "Online social networks such as the \"I Love My Dog\" community organized by Del Monte offer marketers much broader and deeper information than can be obtained from traditional focus groups.", "options": ["True", "False"], "answer": 0, "pageRef": 117 },
+  { "id": 121, "type": "tf", "question": "Samples of less than one percent of a population cannot provide good reliability.", "options": ["True", "False"], "answer": 1, "pageRef": 116 },
+  { "id": 122, "type": "tf", "question": "Open-ended survey questions are particularly useful in exploratory research.", "options": ["True", "False"], "answer": 0, "pageRef": 118 },
+  { "id": 123, "type": "tf", "question": "Interpretation of market research data should be the responsibility of the researchers, not the marketing managers.", "options": ["True", "False"], "answer": 1, "pageRef": 120 },
+  { "id": 124, "type": "tf", "question": "You have just identified the \"touch points\" of the 400 best customers in your database. At this point, you want to manage detailed information about each of them to maximize customer loyalty. You should use customer relationship management (CRM).", "options": ["True", "False"], "answer": 0, "pageRef": 120 },
+  { "id": 125, "type": "tf", "question": "The ability to reach respondents is a major concern in international marketing research.", "options": ["True", "False"], "answer": 0, "pageRef": 124 }
+];
+
 window.marketingQuiz1Questions = marketingQuiz1Questions.map(q => ({ ...q, chapter: 1 }));
 window.marketingQuiz2Questions = marketingQuiz2Questions.map(q => ({ ...q, chapter: 2 }));
 window.marketingQuiz3Questions = marketingQuiz3Questions.map(q => ({ ...q, chapter: 3 }));
+window.marketingQuiz4Questions = marketingQuiz4Questions.map(q => ({ ...q, chapter: 4 }));
 window.marketingMidtermQuestions = [
   ...window.marketingQuiz1Questions,
   ...window.marketingQuiz2Questions,
-  ...window.marketingQuiz3Questions
+  ...window.marketingQuiz3Questions,
+  ...window.marketingQuiz4Questions
 ];
