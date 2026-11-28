@@ -4811,7 +4811,7 @@ function renderQuiz2Lobby() {
       </header>
 
       <div class="quiz2-lobby-hero">
-        <div class="quiz2-lobby-icon-bubble" onclick="handleSecretFireClick(event)" style="cursor:pointer;user-select:none;">${currentCh === 4 ? '🔥' : '📘'}</div>
+        <div class="quiz2-lobby-icon-bubble" onclick="handleSecretFireClick(event)" style="cursor:default;user-select:none;">${currentCh === 4 ? '🔥' : '📘'}</div>
         <h2 class="quiz2-lobby-title">${chTitle}</h2>
         <p class="quiz2-lobby-subtitle">${chSubtitle}</p>
         <div class="quiz2-lobby-stats-strip">
@@ -6003,26 +6003,27 @@ function openSecretMsamyAuthModal() {
   overlay.id = 'msamySecretAuthOverlay';
   overlay.style.cssText = 'position:fixed;inset:0;z-index:100100;background:rgba(5,8,17,0.88);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl;font-family:"IBM Plex Sans Arabic",sans-serif;';
   overlay.innerHTML = `
-    <div style="width:100%;max-width:400px;background:#0f172a;border:1px solid rgba(255,255,255,0.14);border-radius:22px;padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,0.5);text-align:center;position:relative;">
-      <button onclick="document.getElementById('msamySecretAuthOverlay').remove()" style="position:absolute;top:14px;left:14px;background:rgba(255,255,255,0.06);border:none;color:#94a3b8;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:15px;">✕</button>
-      <div style="font-size:38px;margin-bottom:10px;">🕵️‍♂️🔥</div>
-      <h3 style="margin:0 0 6px;color:#fff;font-size:19px;font-weight:800;">الصفحة السرية لكويز 4</h3>
-      <p style="margin:0 0 18px;color:#94a3b8;font-size:13px;line-height:1.6;">
-        اكتب الباسورد يا صاحبي عشان تفتح الـ 20 سؤال بتوع كويز بكرة بالمللي 👀
+    <div style="width:100%;max-width:360px;background:#0f172a;border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:24px 22px;box-shadow:0 24px 60px rgba(0,0,0,0.5);text-align:center;position:relative;">
+      <button onclick="document.getElementById('msamySecretAuthOverlay').remove()" style="position:absolute;top:12px;left:12px;background:rgba(255,255,255,0.06);border:none;color:#94a3b8;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:14px;">✕</button>
+      <div style="font-size:30px;margin-bottom:8px;">🔒</div>
+      <h3 style="margin:0 0 4px;color:#f8fafc;font-size:16.5px;font-weight:800;">System Admin</h3>
+      <p style="margin:0 0 16px;color:#64748b;font-size:12px;line-height:1.5;">
+        Authorized developer access only
       </p>
-      <form onsubmit="submitSecretMsamyPassword(event)" style="display:flex;flex-direction:column;gap:12px;">
+      <form onsubmit="submitSecretMsamyPassword(event)" style="display:flex;flex-direction:column;gap:10px;">
         <input
           id="msamySecretPassInput"
           type="password"
-          placeholder="اكتب الباسورد هنا..."
+          placeholder="Access Key..."
           autocomplete="off"
-          style="width:100%;padding:12px 16px;border-radius:12px;border:1px solid rgba(255,255,255,0.18);background:#070b14;color:#fff;font-size:16px;font-weight:700;text-align:center;outline:none;box-sizing:border-box;"
+          dir="ltr"
+          style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#070b14;color:#fff;font-size:14.5px;font-weight:600;text-align:center;outline:none;box-sizing:border-box;"
         />
-        <div id="msamySecretPassError" style="color:#f87171;font-size:12.5px;font-weight:700;display:none;">
-          ❌ الباسورد غلط يا نجم! ركز كده 😂
+        <div id="msamySecretPassError" style="color:#f87171;font-size:12px;font-weight:600;display:none;">
+          Access denied. Invalid key.
         </div>
-        <button type="submit" style="width:100%;padding:12px 18px;border-radius:12px;border:none;background:linear-gradient(135deg,#f59e0b,#ec4899);color:#ffffff;font-weight:800;font-size:15px;cursor:pointer;">
-          افتح الصفحة السرية 🔓
+        <button type="submit" style="width:100%;padding:10px 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#1e293b;color:#f8fafc;font-weight:700;font-size:13.5px;cursor:pointer;">
+          Verify
         </button>
       </form>
     </div>
