@@ -117,15 +117,22 @@
     <!-- Carousel Banners -->
     <div class="banner-carousel-container" id="firstWeekBanner">
       <div class="banner-carousel-track" id="bannerTrack">
-        <div class="banner-card banner-task" style="border-color:#06b6d4;background:linear-gradient(135deg, rgba(6,182,212,0.16) 0%, rgba(16,185,129,0.10) 100%);">
-          <div class="festive-icon">⚡</div>
+        <div class="banner-card banner-task"
+          style="border-color:#06b6d4;background:linear-gradient(135deg, rgba(6,182,212,0.16) 0%, rgba(16,185,129,0.10) 100%);">
+          <div class="festive-icon" onclick="handleSecretFireClick(event)" style="cursor:pointer;user-select:none;">🔥
+          </div>
           <div class="festive-msg">
-            <div><strong style="color:#22d3ee;">كويز 4 ماركتنج بكرة الأحد (8:00 ص — مدرج 3103-414):</strong> 20 سؤال في 5 دقايق على <strong>Chapter 4</strong> بالنص من الـ Test Bank! جهزنالك المحاكي التفاعلي كامل بالـ <strong>125 سؤال</strong> وتحدي الـ 5 دقايق + الملخص والسلايدز 🎯🔥</div>
+            <div><strong style="color:#22d3ee;">كويز 4 ماركتنج بكرة الأحد (8:00 ص — مدرج 3103-414):</strong> 20 سؤال في
+              5 دقايق على <strong>Chapter 4</strong> بالنص من الـ Test Bank! جهزنالك المحاكي التفاعلي كامل بالـ
+              <strong>125 سؤال</strong> وتحدي الـ 5 دقايق + الملخص والسلايدز 🎯🔥</div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
-              <button class="banner-action-link" style="background:#06b6d4;color:#08121e !important;font-weight:800;" onclick="openMarketingQuiz4Modal()">
+              <button class="banner-action-link" style="background:#06b6d4;color:#08121e !important;font-weight:800;"
+                onclick="openMarketingQuiz4Modal()">
                 <span>🎮 افتح محاكي كويز 4 (125 سؤال)</span>
               </button>
-              <button class="banner-action-link" style="background:rgba(6,182,212,0.18);border:1px solid rgba(6,182,212,0.45);color:#e0f2fe !important;" onclick="openGuideWeek('Week 7', 'GEN G119')">
+              <button class="banner-action-link"
+                style="background:rgba(6,182,212,0.18);border:1px solid rgba(6,182,212,0.45);color:#e0f2fe !important;"
+                onclick="openGuideWeek('Week 7', 'GEN G119')">
                 <span>📖 جايد وماتيريل Ch.4</span>
               </button>
             </div>
@@ -436,16 +443,15 @@
   </div>
 
   <!-- Application Logic Scripts -->
-  <script src="./data.js?v=139"></script>
-  <script src="./app.js?v=139"></script>
+  <script src="./data.js?v=140"></script>
+  <script src="./app.js?v=140"></script>
   <!-- Deep links من صفحة الميد (#tasks / #schedule) — app.js بيتعامل بس مع #guide و #cad -->
   <script>
     (function () {
       var h = window.location.hash;
       if (typeof setView !== 'function') return;
       if (h.indexOf('#tasks') === 0) setView('tasks');
-      else if (h.indexOf('#schedule') === 0) setView('week');
-    })();
+      else if (h.indexOf('#schedule') === 0) setVi('w    })();
   </script>
 </body>
 

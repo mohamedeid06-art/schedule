@@ -7176,3 +7176,224 @@ window.marketingMidtermQuestions = [
   ...window.marketingQuiz3Questions,
   ...window.marketingQuiz4Questions
 ];
+
+// ==========================================================================
+// 🕵️‍♂️ Secret VIP Quiz 4 Questions (Msamy Special Pool — Exact 20 Questions)
+// ==========================================================================
+const marketingSecretQuiz4Questions = [
+  {
+    "id": 1,
+    "origNum": "102",
+    "type": "tf",
+    "question": "The real value of marketing research and information lies not in quantity but in the customer insights provided.",
+    "options": ["True", "False"],
+    "answer": 0,
+    "pageRef": 101,
+    "highlightKey": "not in quantity but in the customer insights"
+  },
+  {
+    "id": 2,
+    "origNum": "103",
+    "type": "tf",
+    "question": "An effective MIS assesses information needs, develops needed information, and helps decision makers use the information.",
+    "options": ["True", "False"],
+    "answer": 0,
+    "pageRef": 101,
+    "highlightKey": "assesses information needs, develops needed information, and helps decision makers"
+  },
+  {
+    "id": 3,
+    "origNum": "106",
+    "type": "tf",
+    "question": "When you glean information from your company's accounting and sales records stored in the company's computer system, you are developing an internal database.",
+    "options": ["True", "False"],
+    "answer": 0,
+    "pageRef": 103,
+    "highlightKey": "internal database",
+    "trapNote": "🚨 خلي بالك من الفخ: هنا مكتوبة internal فالإجابة True.. لو كانت مكتوبة external تبقى False!"
+  },
+  {
+    "id": 4,
+    "origNum": "110",
+    "type": "tf",
+    "question": "Good sources of marketing intelligence information include competitors' annual reports, business publications, trade show exhibits, press releases, advertisements, and Web pages.",
+    "options": ["True", "False"],
+    "answer": 0,
+    "pageRef": "103-104",
+    "highlightKey": "competitors' annual reports, business publications, trade show exhibits"
+  },
+  {
+    "id": 5,
+    "origNum": "112",
+    "type": "tf",
+    "question": "Once the research problems and objectives have been defined, researchers must determine the exact information needed and present it to management.",
+    "options": ["True", "False"],
+    "answer": 1,
+    "pageRef": 105,
+    "highlightKey": "present it to management"
+  },
+  {
+    "id": 6,
+    "origNum": "113",
+    "type": "tf",
+    "question": "Marketing researchers can conduct their own searches of secondary data sources today by using commercial online databases.",
+    "options": ["True", "False"],
+    "answer": 0,
+    "pageRef": 107,
+    "highlightKey": "searches of secondary data sources today by using commercial online databases"
+  },
+  {
+    "id": 7,
+    "origNum": "114",
+    "type": "tf",
+    "question": "Because secondary data provide good starting points and often help to define problems and research objectives, most companies do not also need to collect primary data.",
+    "options": ["True", "False"],
+    "answer": 1,
+    "pageRef": 109,
+    "highlightKey": "do not also need to collect primary data"
+  },
+  {
+    "id": 8,
+    "origNum": "124",
+    "type": "tf",
+    "question": "You have just identified the \"touch points\" of the 400 best customers in your database. At this point, you want to manage detailed information about each of them to maximize customer loyalty. You should use customer relationship management (CRM).",
+    "options": ["True", "False"],
+    "answer": 0,
+    "pageRef": 120,
+    "highlightKey": "\"touch points\" of the 400 best customers"
+  },
+  {
+    "id": 9,
+    "origNum": "119",
+    "type": "tf",
+    "question": "A researcher who wants to calculate confidence limits for sampling error would use nonprobability samples.",
+    "options": ["True", "False"],
+    "answer": 1,
+    "pageRef": 116,
+    "highlightKey": "nonprobability samples"
+  },
+  {
+    "id": 10,
+    "origNum": "111",
+    "type": "tf",
+    "question": "After conducting formal marketing research for your department, you make an oral presentation with notes to management. You are following the normal order of marketing research steps.",
+    "options": ["True", "False"],
+    "answer": 1,
+    "pageRef": 105,
+    "highlightKey": "oral presentation with notes"
+  },
+  {
+    "id": 11,
+    "origNum": "7",
+    "type": "mcq",
+    "question": "Marketing information from which type of database usually can be accessed more quickly and cheaply than other information sources?",
+    "options": ["external", "LexisNexis", "Dun & Bradstreet's", "internal", "Hoover's"],
+    "answer": 3,
+    "pageRef": 103,
+    "highlightKey": "accessed more quickly and cheaply"
+  },
+  {
+    "id": 12,
+    "origNum": "16",
+    "type": "mcq",
+    "question": "What is the first step in the marketing research process?",
+    "options": [
+      "developing a marketing information system",
+      "defining the problem and research objectives",
+      "developing the research plan for collecting information",
+      "implementing the research plan",
+      "hiring an outside research specialist"
+    ],
+    "answer": 1,
+    "pageRef": 105,
+    "highlightKey": "first step in the marketing research process"
+  },
+  {
+    "id": 13,
+    "origNum": "19",
+    "type": "mcq",
+    "question": "Managers often start with ________ research and later follow with ________ research.",
+    "options": [
+      "exploratory; causal",
+      "descriptive; causal",
+      "descriptive; exploratory",
+      "causal; descriptive",
+      "causal; exploratory"
+    ],
+    "answer": 0,
+    "pageRef": 106,
+    "highlightKey": "often start with ________ research and later follow"
+  },
+  {
+    "id": 14,
+    "origNum": "21",
+    "type": "mcq",
+    "question": "The objective of ________ research is to gather preliminary information that will help define the problem and suggest hypotheses.",
+    "options": ["exploratory", "descriptive", "causal", "primary", "secondary"],
+    "answer": 0,
+    "pageRef": 106,
+    "highlightKey": "gather preliminary information that will help define the problem"
+  },
+  {
+    "id": 15,
+    "origNum": "29",
+    "type": "mcq",
+    "question": "Which method could a marketing researcher use to obtain information that people are unwilling or unable to provide?",
+    "options": ["observational", "survey", "questionnaire", "focus groups", "personal interviews"],
+    "answer": 0,
+    "pageRef": 109,
+    "highlightKey": "unwilling or unable to provide"
+  },
+  {
+    "id": 16,
+    "origNum": "34",
+    "type": "mcq",
+    "question": "Experimental research is best suited for gathering ________ information.",
+    "options": ["exploratory", "causal", "interactive", "preferential", "descriptive"],
+    "answer": 1,
+    "pageRef": 111,
+    "highlightKey": "Experimental research"
+  },
+  {
+    "id": 17,
+    "origNum": "35",
+    "type": "mcq",
+    "question": "Observational research is best suited for gathering ________ information.",
+    "options": ["exploratory", "causal", "interactive", "preferential", "descriptive"],
+    "answer": 0,
+    "pageRef": 111,
+    "highlightKey": "Observational research is best suited"
+  },
+  {
+    "id": 18,
+    "origNum": "6",
+    "type": "mcq",
+    "question": "Four common sources of internal data include the accounting department, operations, the sales force, and the ________.",
+    "options": ["owners", "stockholders", "marketing department", "competition", "Web"],
+    "answer": 2,
+    "pageRef": 103,
+    "highlightKey": "accounting department, operations, the sales force"
+  },
+  {
+    "id": 19,
+    "origNum": "10",
+    "type": "mcq",
+    "question": "Which of the following is NOT considered a source of marketing intelligence?",
+    "options": ["suppliers", "resellers", "key customers", "causal research", "activities of competitors"],
+    "answer": 3,
+    "pageRef": 104,
+    "highlightKey": "NOT considered a source of marketing intelligence"
+  },
+  {
+    "id": 20,
+    "origNum": "24",
+    "type": "mcq",
+    "question": "Information collected from online databases is an example of ________ data.",
+    "options": ["primary", "secondary", "observational", "experimental", "ethnographic"],
+    "answer": 1,
+    "pageRef": 107,
+    "highlightKey": "collected from online databases"
+  }
+];
+
+window.marketingSecretQuiz4Questions = marketingSecretQuiz4Questions;
