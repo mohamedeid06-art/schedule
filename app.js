@@ -4246,6 +4246,8 @@ function render() {
   renderLegend();
   updateDynamicsBannerUI();
 
+  const mainContainer = document.getElementById("mainContainer");
+  const statusMetricsRow = document.getElementById("statusMetricsRow");
   const controlBar = document.getElementById("scheduleControlBar");
   const liveBox = document.getElementById("liveStatusBox");
   const mainHeader = document.getElementById("mainHeader");
@@ -4255,6 +4257,10 @@ function render() {
   const progressBox = document.getElementById("dayProgressContainer");
   const fwBanner = document.getElementById("firstWeekBanner");
   const pastToggleBtn = document.getElementById("togglePastDaysBtn");
+
+  if (mainContainer) {
+    mainContainer.setAttribute("data-view", activeView);
+  }
 
   if (pastToggleBtn) {
     pastToggleBtn.classList.toggle('active', showPastDays);
@@ -4274,6 +4280,7 @@ function render() {
   if (navTask) navTask.classList.remove("active");
 
   if (activeView === "drive" || activeView === "guide" || activeView === "tasks" || activeView === "quiz-guide" || activeView === "cad") {
+    if (statusMetricsRow) statusMetricsRow.style.display = "none";
     if (controlBar) controlBar.style.display = "none";
     if (liveBox) liveBox.style.display = "none";
     if (mainHeader) mainHeader.style.display = "none";
@@ -4299,6 +4306,7 @@ function render() {
       renderCadHubScreen();
     }
   } else {
+    if (statusMetricsRow) statusMetricsRow.style.display = "";
     if (controlBar) controlBar.style.display = "flex";
     if (liveBox) liveBox.style.display = "flex";
     if (mainHeader) mainHeader.style.display = "flex";
@@ -4361,8 +4369,11 @@ if (sSelect) {
   });
 }
 
-function initDeviceMode() { setDeviceMode(localStorage.getItem("cufe_device_mode") || "mobile"); }
-function setDeviceMode(mode) {
+function initDeviceMode() {
+  const saved = localStorage.getItem("cufe_device_mode");
+  setDeviceMode(saved || (window.innerWidth >= 900 ? "pc" : "mobile"), false);
+}
+function setDeviceMode(mode, persist = true) {
   const container = document.getElementById("mainContainer");
   const btn = document.getElementById("deviceModeBtn");
   const icon = document.getElementById("deviceModeIcon");
@@ -4375,13 +4386,13 @@ function setDeviceMode(mode) {
     btn.classList.add("active-mode");
     icon.textContent = "📱";
     text.textContent = "Mobile View";
-    localStorage.setItem("cufe_device_mode", "pc");
+    if (persist) localStorage.setItem("cufe_device_mode", "pc");
   } else {
     container.classList.remove("pc-mode");
     btn.classList.remove("active-mode");
     icon.textContent = "💻";
     text.textContent = "PC View";
-    localStorage.setItem("cufe_device_mode", "mobile");
+    if (persist) localStorage.setItem("cufe_device_mode", "mobile");
   }
 }
 
@@ -4390,7 +4401,7 @@ if (dModeBtn) {
   dModeBtn.addEventListener("click", () => {
     triggerHaptic("light");
     const isPc = document.getElementById("mainContainer").classList.contains("pc-mode");
-    setDeviceMode(isPc ? "mobile" : "pc");
+    setDeviceMode(isPc ? "mobile" : "pc", true);
   });
 }
 

@@ -352,7 +352,140 @@ button, select, input, textarea { font-family: inherit; }
   .dept-title { font-size: 22px; }
 }
 
+/* --------------------------------------------------------------------------
+   10. Proportional Layout & Desktop Ergonomics
+   -------------------------------------------------------------------------- */
+.container {
+  max-width: 520px;
+}
+
+.status-metrics-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.status-metrics-row .live-status-capsule,
+.status-metrics-row .day-progress-container {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+/* View-aware desktop container widths */
+.container.pc-mode,
+.container.pc-mode[data-view="day"] {
+  max-width: 860px;
+}
+
+.container.pc-mode[data-view="guide"] {
+  max-width: 880px;
+}
+
+.container.pc-mode[data-view="drive"],
+.container.pc-mode[data-view="tasks"],
+.container.pc-mode[data-view="cad"],
+.container.pc-mode[data-view="quiz-guide"] {
+  max-width: 1060px;
+}
+
+.container.pc-mode[data-view="week"] {
+  max-width: 1220px;
+}
+
+@media (min-width: 768px) {
+  body {
+    padding: 24px 28px calc(128px + var(--safe-bottom));
+  }
+
+  .container.pc-mode .status-metrics-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: stretch;
+    margin-bottom: 12px;
+  }
+
+  .container.pc-mode .status-metrics-row .live-status-capsule,
+  .container.pc-mode .status-metrics-row .day-progress-container {
+    border-radius: 16px;
+    padding: 10px 16px;
+    min-height: 52px;
+  }
+
+  .container.pc-mode .status-metrics-row .day-progress-container {
+    justify-content: center;
+  }
+
+  .container.pc-mode .masthead {
+    padding: 16px 22px;
+    margin-bottom: 12px;
+    border-radius: 20px;
+  }
+
+  .container.pc-mode .action-btn {
+    height: 40px;
+    font-size: 12.5px;
+  }
+
+  .container.pc-mode .action-btn.icon-only {
+    width: 40px;
+    font-size: 16px;
+  }
+
+  .container.pc-mode .control-bar {
+    margin-bottom: 10px;
+  }
+
+  .container.pc-mode .section-select,
+  .container.pc-mode .past-days-toggle-btn {
+    min-height: 40px;
+  }
+
+  .container.pc-mode .days-bar {
+    padding: 5px;
+    gap: 6px;
+    border-radius: 15px;
+    margin-bottom: 14px;
+  }
+
+  .container.pc-mode .day-btn {
+    min-height: 52px;
+    border-radius: 11px;
+  }
+
+  .container.pc-mode .up-next-hero {
+    padding: 16px 20px;
+    gap: 8px;
+    margin-bottom: 14px;
+    border-radius: 18px;
+  }
+
+  .container.pc-mode .timeline-card {
+    padding: 15px 18px;
+    border-radius: 16px;
+  }
+
+  .bottom-nav {
+    max-width: 560px !important;
+    border-radius: 22px !important;
+    padding: 6px 10px !important;
+  }
+
+  .nav-item {
+    min-height: 48px !important;
+  }
+}
+
+/* Keep legend clear of the fixed floating bottom dock */
+.legend {
+  margin-top: 20px;
+  margin-bottom: 84px;
+  padding: 12px 16px;
+  justify-content: center;
+}
+
 /* Print: never print the refresh chrome */
 @media print {
-  .bottom-nav, .carousel-dots { display: none !important; }
+  .bottom-nav, .carousel-dots, .status-metrics-row { display: none !important; }
 }

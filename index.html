@@ -25,7 +25,7 @@
   <!-- Core Stylesheet -->
   <link rel="stylesheet" href="style.css?v=128">
   <!-- Design refresh layer: accessibility floor, tokens, touch targets (loads last) -->
-  <link rel="stylesheet" href="design-refresh.css?v=1">
+  <link rel="stylesheet" href="design-refresh.css?v=2">
 
   <!-- Midterm Sticker Button (Neo-Brutalist) -->
   <style>
@@ -120,23 +120,26 @@
       <div class="carousel-dots" id="carouselDots"></div>
     </div>
 
-    <!-- Live Status Capsule -->
-    <div class="live-status-capsule" id="liveStatusBox">
-      <div class="live-left">
-        <span class="live-indicator idle" id="liveDot"></span>
-        <span class="live-text" id="liveText">Tracking academic timetable...</span>
+    <!-- Status & Day Progress Row -->
+    <div class="status-metrics-row" id="statusMetricsRow">
+      <!-- Live Status Capsule -->
+      <div class="live-status-capsule" id="liveStatusBox">
+        <div class="live-left">
+          <span class="live-indicator idle" id="liveDot"></span>
+          <span class="live-text" id="liveText">Tracking academic timetable...</span>
+        </div>
+        <span class="live-time-now" id="liveClock">00:00</span>
       </div>
-      <span class="live-time-now" id="liveClock">00:00</span>
-    </div>
 
-    <!-- Day Progress Bar -->
-    <div class="day-progress-container" id="dayProgressContainer">
-      <div class="day-progress-header">
-        <span id="dayProgressLabel">Day Progress: 0%</span>
-        <span id="dayProgressRemaining">Classes start at 8:00 AM ☀️</span>
-      </div>
-      <div class="day-progress-bar-bg">
-        <div class="day-progress-bar-fill" id="dayProgressBar"></div>
+      <!-- Day Progress Bar -->
+      <div class="day-progress-container" id="dayProgressContainer">
+        <div class="day-progress-header">
+          <span id="dayProgressLabel">Day Progress: 0%</span>
+          <span id="dayProgressRemaining">Classes start at 8:00 AM ☀️</span>
+        </div>
+        <div class="day-progress-bar-bg">
+          <div class="day-progress-bar-fill" id="dayProgressBar"></div>
+        </div>
       </div>
     </div>
 
@@ -421,8 +424,8 @@
   </div>
 
   <!-- Application Logic Scripts -->
-  <script src="./data.js?v=142"></script>
-  <script src="./app.js?v=142"></script>
+  <script src="./data.js?v=143"></script>
+  <script src="./app.js?v=143"></script>
   <!-- Deep links من صفحة الميد (#tasks / #schedule) — app.js بيتعامل بس مع #guide و #cad -->
   <script>
     (function () {
