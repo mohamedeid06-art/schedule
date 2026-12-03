@@ -65,43 +65,6 @@ const COURSES = {
 // ==========================================================================
 const MASTER_QUIZZES = [
   {
-    id: "gen-quiz-4",
-    code: "GEN G119",
-    title: "Quiz 4 — Marketing (Chapter 4: Marketing Information & Customer Insights)",
-    type: "Quiz (5 Mins)",
-    instructor: "Dr. Tamer El-Hariry",
-    dateDisplay: "Sunday, November 29, 2026 (الأحد 29 نوفمبر 2026 — 8:00 ص)",
-    countdownBadge: "الأحد 29 نوفمبر",
-    date: "2026-11-29",
-    start: "2026-11-29T08:00:00",
-    deadline: "2026-11-29T09:50:00",
-    dueDate: "2026-11-29T08:00:00",
-    room: "مدرج 3103-414",
-    accent: "#06b6d4",
-    accentName: "cyan",
-    submissionUrl: "https://drive.google.com/file/d/1G-WyQeFmG1soSZ-W-EFUNfJRiJRA7mgF/view?usp=drivesdk",
-    instructions: [
-      "⚡ الموعد والمكان: بكرة الأحد 29 نوفمبر 2026 الساعة 8:00 صباحاً داخل المحاضرة (مدرج 3103-414).",
-      "⏱️ مدة ونظام الكويز: 5 دقايق بس — 20 سؤال سريع (MCQ + صح وغلط) بالنص من الـ Test Bank زي الكويزات اللي فاتت.",
-      "📘 المحتوى المقرر: المحاضرة الرابعة (Chapter 4: Managing Marketing Information to Gain Customer Insights) كاملة.",
-      "🎮 جهزنالك بنك أسئلة الشابتر الرابع بالكامل (125 سؤال موضوعي) جوه المحاكي التفاعلي بوضع التدريب الحر بالتصحيح الفوري ووضع تحدي الـ 5 دقايق!"
-    ],
-    lectures: [
-      { id: "gen-lec-4", title: "Lecture Slides 4 (سلايدات المحاضرة الرابعة — Chapter 4)", slides: "https://drive.google.com/file/d/1svHYllhlA_s2X-DrXVnPsLX9pL250n5c/view?usp=drivesdk" }
-    ],
-    sheets: [
-      { id: "gen-tb-4", title: "Test Bank CH 4 (بنك أسئلة الشابتر الرابع — 125 سؤال)", pdf: "https://drive.google.com/file/d/1G-WyQeFmG1soSZ-W-EFUNfJRiJRA7mgF/view?usp=drivesdk", sol: "https://drive.google.com/file/d/1G-WyQeFmG1soSZ-W-EFUNfJRiJRA7mgF/view?usp=drivesdk" },
-      { id: "gen-sum-4", title: "Chapter 4 Summary (ملخص الشابتر الرابع الشامل)", pdf: "https://drive.google.com/file/d/1v5ZJMU4SytZaqoiMUu1_PJKdh90a2eU4/view?usp=drivesdk", sol: "https://drive.google.com/file/d/1v5ZJMU4SytZaqoiMUu1_PJKdh90a2eU4/view?usp=drivesdk" }
-    ],
-    practice: [
-      { id: "gen-sim-4", title: "🎮 المحاكي التفاعلي لكويز 4 (Quiz 4 Simulator — 125 سؤال)", url: "javascript:openMarketingQuiz4Modal()" }
-    ],
-    formula: [
-      { id: "gen-f4-1", title: "MIS, Internal Databases & Marketing Intelligence" },
-      { id: "gen-f4-2", title: "Marketing Research (Exploratory, Descriptive, Causal), Primary vs Secondary Data & CRM" }
-    ]
-  },
-  {
     id: "gen-quiz-2",
     code: "GEN G119",
     title: "Quiz 2 — Marketing (Chapter 2)",
@@ -1254,13 +1217,13 @@ const DEFAULT_WEEKLY_GUIDES = [
     summary_title: "سلايدات الباور والباور كوريكشن + تسجيل المحاضرة + أسايمنت 3 و 4 المعدلين",
     summary_url: "https://drive.google.com/file/d/1Ja_4jcviR-iSmEnTIxyXXO4ClH19zp0n/view?usp=drivesdk"
   },
-  // ===================== WEEK 7 (QUIZ 4 MARKETING) =====================
+  // ===================== WEEK 7 (CHAPTER 4 MARKETING) =====================
   {
     week: "Week 7",
-    week_label: "Week 07 • Quiz 4 (Ch.4)",
+    week_label: "Week 07 • Ch.4",
     code: "GEN G119",
-    status_badge: "🔥 كويز 4 بكرة الأحد 29 نوفمبر (8:00 ص)",
-    lectures: "Guide for Quiz 4 | Marketing — Lecture Slides 4 (Chapter 4: Managing Marketing Information to Gain Customer Insights)",
+    status_badge: "✅ Chapter 4 — تم الانتهاء من كويز 4",
+    lectures: "Lecture Slides 4 (Chapter 4: Managing Marketing Information to Gain Customer Insights)",
     slides_url: "https://drive.google.com/file/d/1svHYllhlA_s2X-DrXVnPsLX9pL250n5c/view?usp=drivesdk",
     lecture_extra_pills: [
       { ico: "📄", text: "ملخص الشابتر الرابع (Chapter 4 Summary)", url: "https://drive.google.com/file/d/1v5ZJMU4SytZaqoiMUu1_PJKdh90a2eU4/view?usp=drivesdk" }
@@ -1270,10 +1233,10 @@ const DEFAULT_WEEKLY_GUIDES = [
     sheet_label: "ملف Test Bank CH 4",
     solution_url: "https://drive.google.com/file/d/1v5ZJMU4SytZaqoiMUu1_PJKdh90a2eU4/view?usp=drivesdk",
     solution_label: "Chapter 4 Summary (الملخص)",
-    sheet_note: "الأسئلة في الكويز بتيجي بالنص وبنفس ترتيب الاختيارات من الـ 125 سؤال الموضوعي (100 MCQ + 25 True/False) في الـ Test Bank!",
-    practice: "⚡ كويز 4 في المحاضرة بكرة الأحد 29 نوفمبر الساعة 8:00 ص (مدرج 3103-414) — 20 سؤال في 5 دقايق من الـ Test Bank • ادخل فرم المحاكي دلوقتي!",
+    sheet_note: "شامل الـ 125 سؤال الموضوعي (100 MCQ + 25 True/False) في الـ Test Bank بتاع شابتر 4.",
+    practice: "تدريب ومراجعة على بنك أسئلة Chapter 4 من خلال المحاكي التفاعلي.",
     playlists: [
-      { title: "🎮 محاكي كويز 4 والـ Test Bank التفاعلي (125 سؤال + تحدي الـ 5 دقايق)", url: "javascript:openMarketingQuiz4Modal()", note: "🔥 حل الـ 125 سؤال بالتصحيح الفوري الأول وبعدها جرب نفسك في كذا نموذج 20 سؤال في 5 دقايق!" }
+      { title: "🎮 محاكي Test Bank الماركتنج التفاعلي (Chapter 4 — 125 سؤال)", url: "javascript:openMarketingQuiz4Modal()", note: "متاح بوضع التدريب بالتصحيح الفوري أو نموذج اختبار سريع." }
     ],
     summaries: [
       { title: "Lecture Slides 4 (سلايدات المحاضرة الرابعة — Chapter 4)", url: "https://drive.google.com/file/d/1svHYllhlA_s2X-DrXVnPsLX9pL250n5c/view?usp=drivesdk" },
@@ -1281,9 +1244,8 @@ const DEFAULT_WEEKLY_GUIDES = [
       { title: "Chapter 4 Summary (ملخص الشابتر الرابع)", url: "https://drive.google.com/file/d/1v5ZJMU4SytZaqoiMUu1_PJKdh90a2eU4/view?usp=drivesdk" }
     ],
     important_notes: [
-      "⚡ كويز 4 ماركتنج (Chapter 4): بكرة الأحد 29 نوفمبر 2026 الساعة 8:00 صباحاً في المحاضرة بمدرج 3103-414.",
-      "⏱️ نظام الكويز: نفس نظام د. تامر بالمللي — مدته 5 دقايق بس، 20 سؤال عشوائي (MCQ + True/False) جايين بالنص من الـ Test Bank بتاع شابتر 4.",
-      "🎯 تذاكر إزاي وتضمن الـ Full Mark في ساعة زمن؟\n1. بص بصة سريعة على ملف الـ Chapter 4 Summary أو Lecture Slides 4 عشان تفهم المصطلحات (MIS، Marketing Intelligence، Primary vs Secondary Data، Exploratory / Descriptive / Causal Research، CRM).\n2. افتح المحاكي التفاعلي تحت واختار «تدريب البنك الكامل (125 سؤال)» وحلهم سؤال سؤال بالتصحيح الفوري.\n3. اختم بـ 3 أو 4 محاولات في وضع «تحدي كويز 5 دقايق (20 سؤال)» عشان إيدك تاخد على السرعة وتقفل الكويز مستريح ❤️🔥"
+      "📘 محتوى Chapter 4: Managing Marketing Information to Gain Customer Insights (MIS، Internal Databases، Marketing Intelligence، Primary vs Secondary Data، Exploratory / Descriptive / Causal Research، CRM).",
+      "🎯 للمراجعة في أي وقت: تقدر تفتح الملخص والسلايدز، أو تتدرب على الـ 125 سؤال في المحاكي التفاعلي بالتصحيح الفوري."
     ],
     summary_title: "Chapter 4 Summary + Test Bank CH 4 + Lecture Slides 4",
     summary_url: "https://drive.google.com/file/d/1v5ZJMU4SytZaqoiMUu1_PJKdh90a2eU4/view?usp=drivesdk"
@@ -1689,7 +1651,7 @@ const COURSE_CAPSULES = {
     grading: "• 40 درجة كويزات (6 كويزات بيتاخد أعلى 4)\n• 20 درجة ميدتيرم\n• 40 درجة فاينال",
     tips: "الدكتور اللي كان بيدينا د. تامر الحريري (دكتور محترم جداً وهتحبوه).\nالدكتور بيدي 6 كويزات بياخد منهم أعلى 4، والأسئلة معاك حرفياً لأنها بتيجي من الـ Test Bank بالحرف وبنفس ترتيب الاختيارات!\nالميد حوالي 60 سؤال من الـ Test Bank، والفاينال حوالي 120 سؤال نفس الكلام.\nمادة سهلة ومادة A+، محتاجة بس إنك متظلمهاش في زحمة المواد التانية ووقت مذاكرتها مش كبير خالص.",
     links: [
-      { title: "🎮 محاكي كويز 4 والـ Test Bank التفاعلي (Chapter 4 — 125 سؤال)", url: "javascript:openMarketingQuiz4Modal()" },
+      { title: "🎮 محاكي الـ Test Bank التفاعلي (شامل الشباتر 1 لـ 4)", url: "javascript:openMarketingQuiz4Modal()" },
       { title: "📘 Lecture Slides 4 (سلايدات الشابتر الرابع)", url: "https://drive.google.com/file/d/1svHYllhlA_s2X-DrXVnPsLX9pL250n5c/view?usp=drivesdk" },
       { title: "📝 Test Bank CH 4 (بنك أسئلة الشابتر الرابع)", url: "https://drive.google.com/file/d/1G-WyQeFmG1soSZ-W-EFUNfJRiJRA7mgF/view?usp=drivesdk" },
       { title: "📄 Chapter 4 Summary (ملخص الشابتر الرابع)", url: "https://drive.google.com/file/d/1v5ZJMU4SytZaqoiMUu1_PJKdh90a2eU4/view?usp=drivesdk" },
@@ -1875,19 +1837,7 @@ const TIME_ENDS   = ["08:50", "09:50", "10:50", "11:50", "12:50", "13:50", "14:5
 // جدول الحصص المعتمد
 const SESSIONS = [
   // Sunday
-  {
-    day: "Sunday",
-    start: 0,
-    span: 2,
-    group: "ALL",
-    code: "GEN G119",
-    type: "Lecture",
-    room: "3103-414",
-    quizBadge: "⚡ كويز 4 بكرة",
-    quizTaskId: "gen-quiz-4",
-    hasNotice: true,
-    note: "⚡ كويز 4 ماركتنج يوم الأحد 29 نوفمبر (8:00 ص — مدرج 3103-414) على Chapter 4 (20 سؤال في 5 دقايق من الـ Test Bank) • اضغط لفتح المحاكي والماتيريل!"
-  },
+  { day: "Sunday", start: 0, span: 2, group: "ALL", code: "GEN G119", type: "Lecture", room: "3103-414" },
   { day: "Sunday", start: 2, span: 3, group: "ME1-01", code: "MDP G111", type: "Tutorial / Lab", room: "14401", attendance: true },
   { day: "Sunday", start: 2, span: 3, group: "ME1-02", code: "MDP G111", type: "Tutorial / Lab", room: "14401", attendance: true },
   { day: "Sunday", start: 5, span: 3, group: "ME1-03", code: "MDP G111", type: "Tutorial / Lab", room: "14401", attendance: true },
@@ -1979,17 +1929,6 @@ const MONDAY_DYNAMICS_SLOTS = {
 
 // الإشعارات الرسمية والتنبيهات المعتمدة
 const DEFAULT_NOTIFICATIONS = [
-  {
-    id: "notif-gen-quiz-4",
-    date: "29 Nov 2026",
-    tag: "GEN G119 • Quiz 4 🔥",
-    title: "⚡ كويز 4 ماركتنج بكرة الأحد 29 نوفمبر (Chapter 4)",
-    body: "📍 الأحد 29 نوفمبر الساعة 8:00 صباحاً في المحاضرة (مدرج 3103-414) • 20 سؤال في 5 دقايق من Test Bank Chapter 4.\nنزلنا سلايدات شابتر 4 والملخص والـ Test Bank والمحاكي التفاعلي كامل بالـ 125 سؤال وتحدي الـ 5 دقايق!",
-    actions: [
-      { label: "🎮 محاكي كويز 4", action: "openMarketingQuiz4Modal()" },
-      { label: "📖 جايد وماتيريل Ch.4", action: "openGuideWeek('Week 7', 'GEN G119')" }
-    ]
-  },
   {
     id: "notif-mth-guide-update",
     date: "30 Oct 2026",
@@ -7176,224 +7115,3 @@ window.marketingMidtermQuestions = [
   ...window.marketingQuiz3Questions,
   ...window.marketingQuiz4Questions
 ];
-
-// ==========================================================================
-// 🕵️‍♂️ Secret VIP Quiz 4 Questions (Msamy Special Pool — Exact 20 Questions)
-// ==========================================================================
-const marketingSecretQuiz4Questions = [
-  {
-    "id": 1,
-    "origNum": "102",
-    "type": "tf",
-    "question": "The real value of marketing research and information lies not in quantity but in the customer insights provided.",
-    "options": ["True", "False"],
-    "answer": 0,
-    "pageRef": 101,
-    "highlightKey": "not in quantity but in the customer insights"
-  },
-  {
-    "id": 2,
-    "origNum": "103",
-    "type": "tf",
-    "question": "An effective MIS assesses information needs, develops needed information, and helps decision makers use the information.",
-    "options": ["True", "False"],
-    "answer": 0,
-    "pageRef": 101,
-    "highlightKey": "assesses information needs, develops needed information, and helps decision makers"
-  },
-  {
-    "id": 3,
-    "origNum": "106",
-    "type": "tf",
-    "question": "When you glean information from your company's accounting and sales records stored in the company's computer system, you are developing an internal database.",
-    "options": ["True", "False"],
-    "answer": 0,
-    "pageRef": 103,
-    "highlightKey": "internal database",
-    "trapNote": "🚨 خلي بالك من الفخ: هنا مكتوبة internal فالإجابة True.. لو كانت مكتوبة external تبقى False!"
-  },
-  {
-    "id": 4,
-    "origNum": "110",
-    "type": "tf",
-    "question": "Good sources of marketing intelligence information include competitors' annual reports, business publications, trade show exhibits, press releases, advertisements, and Web pages.",
-    "options": ["True", "False"],
-    "answer": 0,
-    "pageRef": "103-104",
-    "highlightKey": "competitors' annual reports, business publications, trade show exhibits"
-  },
-  {
-    "id": 5,
-    "origNum": "112",
-    "type": "tf",
-    "question": "Once the research problems and objectives have been defined, researchers must determine the exact information needed and present it to management.",
-    "options": ["True", "False"],
-    "answer": 1,
-    "pageRef": 105,
-    "highlightKey": "present it to management"
-  },
-  {
-    "id": 6,
-    "origNum": "113",
-    "type": "tf",
-    "question": "Marketing researchers can conduct their own searches of secondary data sources today by using commercial online databases.",
-    "options": ["True", "False"],
-    "answer": 0,
-    "pageRef": 107,
-    "highlightKey": "searches of secondary data sources today by using commercial online databases"
-  },
-  {
-    "id": 7,
-    "origNum": "114",
-    "type": "tf",
-    "question": "Because secondary data provide good starting points and often help to define problems and research objectives, most companies do not also need to collect primary data.",
-    "options": ["True", "False"],
-    "answer": 1,
-    "pageRef": 109,
-    "highlightKey": "do not also need to collect primary data"
-  },
-  {
-    "id": 8,
-    "origNum": "124",
-    "type": "tf",
-    "question": "You have just identified the \"touch points\" of the 400 best customers in your database. At this point, you want to manage detailed information about each of them to maximize customer loyalty. You should use customer relationship management (CRM).",
-    "options": ["True", "False"],
-    "answer": 0,
-    "pageRef": 120,
-    "highlightKey": "\"touch points\" of the 400 best customers"
-  },
-  {
-    "id": 9,
-    "origNum": "119",
-    "type": "tf",
-    "question": "A researcher who wants to calculate confidence limits for sampling error would use nonprobability samples.",
-    "options": ["True", "False"],
-    "answer": 1,
-    "pageRef": 116,
-    "highlightKey": "nonprobability samples"
-  },
-  {
-    "id": 10,
-    "origNum": "111",
-    "type": "tf",
-    "question": "After conducting formal marketing research for your department, you make an oral presentation with notes to management. You are following the normal order of marketing research steps.",
-    "options": ["True", "False"],
-    "answer": 1,
-    "pageRef": 105,
-    "highlightKey": "oral presentation with notes"
-  },
-  {
-    "id": 11,
-    "origNum": "7",
-    "type": "mcq",
-    "question": "Marketing information from which type of database usually can be accessed more quickly and cheaply than other information sources?",
-    "options": ["external", "LexisNexis", "Dun & Bradstreet's", "internal", "Hoover's"],
-    "answer": 3,
-    "pageRef": 103,
-    "highlightKey": "accessed more quickly and cheaply"
-  },
-  {
-    "id": 12,
-    "origNum": "16",
-    "type": "mcq",
-    "question": "What is the first step in the marketing research process?",
-    "options": [
-      "developing a marketing information system",
-      "defining the problem and research objectives",
-      "developing the research plan for collecting information",
-      "implementing the research plan",
-      "hiring an outside research specialist"
-    ],
-    "answer": 1,
-    "pageRef": 105,
-    "highlightKey": "first step in the marketing research process"
-  },
-  {
-    "id": 13,
-    "origNum": "19",
-    "type": "mcq",
-    "question": "Managers often start with ________ research and later follow with ________ research.",
-    "options": [
-      "exploratory; causal",
-      "descriptive; causal",
-      "descriptive; exploratory",
-      "causal; descriptive",
-      "causal; exploratory"
-    ],
-    "answer": 0,
-    "pageRef": 106,
-    "highlightKey": "often start with ________ research and later follow"
-  },
-  {
-    "id": 14,
-    "origNum": "21",
-    "type": "mcq",
-    "question": "The objective of ________ research is to gather preliminary information that will help define the problem and suggest hypotheses.",
-    "options": ["exploratory", "descriptive", "causal", "primary", "secondary"],
-    "answer": 0,
-    "pageRef": 106,
-    "highlightKey": "gather preliminary information that will help define the problem"
-  },
-  {
-    "id": 15,
-    "origNum": "29",
-    "type": "mcq",
-    "question": "Which method could a marketing researcher use to obtain information that people are unwilling or unable to provide?",
-    "options": ["observational", "survey", "questionnaire", "focus groups", "personal interviews"],
-    "answer": 0,
-    "pageRef": 109,
-    "highlightKey": "unwilling or unable to provide"
-  },
-  {
-    "id": 16,
-    "origNum": "34",
-    "type": "mcq",
-    "question": "Experimental research is best suited for gathering ________ information.",
-    "options": ["exploratory", "causal", "interactive", "preferential", "descriptive"],
-    "answer": 1,
-    "pageRef": 111,
-    "highlightKey": "Experimental research"
-  },
-  {
-    "id": 17,
-    "origNum": "35",
-    "type": "mcq",
-    "question": "Observational research is best suited for gathering ________ information.",
-    "options": ["exploratory", "causal", "interactive", "preferential", "descriptive"],
-    "answer": 0,
-    "pageRef": 111,
-    "highlightKey": "Observational research is best suited"
-  },
-  {
-    "id": 18,
-    "origNum": "6",
-    "type": "mcq",
-    "question": "Four common sources of internal data include the accounting department, operations, the sales force, and the ________.",
-    "options": ["owners", "stockholders", "marketing department", "competition", "Web"],
-    "answer": 2,
-    "pageRef": 103,
-    "highlightKey": "accounting department, operations, the sales force"
-  },
-  {
-    "id": 19,
-    "origNum": "10",
-    "type": "mcq",
-    "question": "Which of the following is NOT considered a source of marketing intelligence?",
-    "options": ["suppliers", "resellers", "key customers", "causal research", "activities of competitors"],
-    "answer": 3,
-    "pageRef": 104,
-    "highlightKey": "NOT considered a source of marketing intelligence"
-  },
-  {
-    "id": 20,
-    "origNum": "24",
-    "type": "mcq",
-    "question": "Information collected from online databases is an example of ________ data.",
-    "options": ["primary", "secondary", "observational", "experimental", "ethnographic"],
-    "answer": 1,
-    "pageRef": 107,
-    "highlightKey": "collected from online databases"
-  }
-];
-
-window.marketingSecretQuiz4Questions = marketingSecretQuiz4Questions;
