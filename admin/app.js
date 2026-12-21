@@ -91,9 +91,10 @@
     courses: { label: 'بيانات المواد', short: 'المواد', one: 'مادة', icon: 'book', keyed: { label: 'كود المادة', hint: 'زي ما مكتوب في الجدول، مثلاً MTH G102', dir: 'ltr' } },
     rooms: { label: 'القاعات والمدرجات', short: 'القاعات', one: 'قاعة', icon: 'pin', keyed: { label: 'اسم القاعة في الجدول', hint: 'لازم يبقى نفس الاسم المكتوب في خانة "القاعة" في المواعيد', dir: 'auto' } },
     buildings: { label: 'لوكيشن المباني', short: 'المباني', one: 'مبنى', icon: 'pin', keyed: { label: 'رقم المبنى', hint: 'نفس رقم المبنى في بيانات القاعات', dir: 'ltr' } },
-    settings: { label: 'إعدادات الموقع', short: 'الإعدادات', one: 'الإعدادات', icon: 'gear', single: true }
+    settings: { label: 'إعدادات الموقع', short: 'الإعدادات', one: 'الإعدادات', icon: 'gear', single: true },
+    studyguides: { label: 'Study Guides', short: 'Study Guides', one: 'جايد', icon: 'copy' }
   };
-  const BASE_TABS = ['guides', 'sessions', 'quizzes', 'assignments', 'links', 'capsules', 'drive'];
+  const BASE_TABS = ['guides', 'studyguides', 'sessions', 'quizzes', 'assignments', 'links', 'capsules', 'drive'];
   const EXTRA_TABS = { 'EMC G101': ['dynslots', 'dynroadmap', 'theexams'], 'MDP G121': ['matroadmap'], 'MDP G111': ['cad'], 'GEN G119': ['questions'] };
   const courseTabs = (code) => BASE_TABS.concat(EXTRA_TABS[code] || []);
   const SITE_TABS = ['banners', 'announcements', 'settings', 'courses', 'rooms', 'buildings'];
@@ -110,15 +111,16 @@
     { label: 'إعدادات الترم', icon: 'gear', sub: 'بداية الترم ودرايف الترم', colls: ['settings'] }
   ];
   // Sidebar order and names for a course's sections (sessions live in the weekly timetable instead).
-  const COURSE_NAV = ['guides', 'quizzes', 'assignments', 'theexams', 'dynslots', 'dynroadmap', 'matroadmap', 'cad', 'questions', 'links', 'drive', 'capsules'];
+  const COURSE_NAV = ['guides', 'studyguides', 'quizzes', 'assignments', 'theexams', 'dynslots', 'dynroadmap', 'matroadmap', 'cad', 'questions', 'links', 'drive', 'capsules'];
   const NAV_NAME = {
     guides: 'الأسابيع', quizzes: 'الكويزات والامتحانات', assignments: 'الأسايمنتات', theexams: 'الـ THE', dynslots: 'سكاشن الإتنين',
     dynroadmap: 'الخطة', matroadmap: 'الخطة', cad: 'شيتات SolidWorks', questions: 'بنك الأسئلة', links: 'اللينكات', drive: 'الدرايف', capsules: 'معلومات المادة',
+    studyguides: 'Study Guides للواتساب',
     banners: 'البنرات', announcements: 'الإعلانات', rooms: 'القاعات', buildings: 'المباني', courses: 'بيانات المواد', settings: 'إعدادات الترم'
   };
   const NAV_ICON = {
     guides: 'book', quizzes: 'quiz', assignments: 'file', theexams: 'file', dynslots: 'clock', dynroadmap: 'grid', matroadmap: 'grid', cad: 'cad', questions: 'quiz',
-    links: 'link', drive: 'external', capsules: 'grid', banners: 'flag', announcements: 'megaphone', rooms: 'pin', buildings: 'pin', courses: 'book', settings: 'gear'
+    links: 'link', drive: 'external', capsules: 'grid', studyguides: 'copy', banners: 'flag', announcements: 'megaphone', rooms: 'pin', buildings: 'pin', courses: 'book', settings: 'gear'
   };
   const SITE_NAV = ['banners', 'announcements', 'rooms', 'buildings', 'courses', 'settings'];
   const courseNav = (code) => COURSE_NAV.filter((c) => courseTabs(code).includes(c));
@@ -135,6 +137,7 @@
     rooms: 'لما الطالب يدوس على قاعة في الجدول بيشوف هي في أنهي مبنى وأنهي دور.',
     buildings: 'لينك الخريطة اللي بيفتح لما الطالب يدوس على المبنى.',
     courses: 'اسم كل مادة ولونها ودكتورها زي ما بيظهروا في الجدول.',
+    studyguides: 'اعمل الجايد هنا ودوس "انسخ للواتساب" وابعته للدفعة. الجايد مش بيظهر على الموقع، بس بيتحفظ هنا لتيمك.',
     questions: 'أسئلة الـ Practice اللي الطلبة بيحلّوها على الموقع، مقسمة على الشابترات.'
   };
   const SINGLE_ID = (coll, code) => (coll === 'settings' ? 'site' : code);
@@ -202,7 +205,9 @@
     banners: { icon: 'إيموجي', title: 'العنوان', text: 'النص', url: 'لينك الزرار', start: 'يظهر من' },
     courses: { name: 'اسم المادة كامل', color: 'لون CSS (متقدم)' },
     rooms: { name: 'اسم المبنى' },
-    buildings: { url: 'لينك Google Maps' }
+    buildings: { url: 'لينك Google Maps' },
+    studyguides: { title: 'العنوان', slides: 'Lecture slides', reference: 'Reference', sheet: 'الشيت', refQuestions: 'Reference questions', playlists: 'Playlists',
+      closing: 'السطر الختامي', closingEmoji: 'إيموجي بعده', name: 'الاسم', note: 'ملاحظة (اختياري)', url: 'اللينك' }
   };
 
   const LAYOUT = {
@@ -249,11 +254,12 @@
     courses: [{ title: 'المادة', keys: ['name', 'instructor', 'hex', 'color'] }],
     rooms: [{ title: 'القاعة', keys: ['hall', 'bldg', 'floor', 'name'] }],
     buildings: [{ title: 'المكان', keys: ['url'] }],
-    settings: [{ title: 'الترم', keys: ['academicStart'] }, { title: 'الدرايف', keys: ['mainDrive'] }]
+    settings: [{ title: 'الترم', keys: ['academicStart'] }, { title: 'الدرايف', keys: ['mainDrive'] }],
+    studyguides: [{ title: 'العنوان', keys: ['title'] }, { title: '', keys: ['slides', 'reference', 'sheet', 'refQuestions', 'playlists'] }, { title: 'الختام', keys: ['closing', 'closingEmoji'] }]
   };
   const HIDDEN_KEYS = { guides: ['code'], quizzes: ['id', 'code'], assignments: ['id', 'code'], announcements: ['id'], capsules: ['code'],
-    sessions: ['code'], dynslots: ['code', 'isDynSec', 'group'], questions: ['id'], cad: ['id'] };
-  const REQUIRED = { guides: ['week', 'lectures'], quizzes: ['title'], assignments: ['title'], announcements: ['title'], banners: ['title'], cad: ['title'], questions: ['question'], sessions: ['type'], dynslots: ['type'] };
+    sessions: ['code'], studyguides: ['code'], dynslots: ['code', 'isDynSec', 'group'], questions: ['id'], cad: ['id'] };
+  const REQUIRED = { guides: ['week', 'lectures'], quizzes: ['title'], assignments: ['title'], announcements: ['title'], banners: ['title'], cad: ['title'], studyguides: ['title'], questions: ['question'], sessions: ['type'], dynslots: ['type'] };
   const LONG_KEYS = ['lectures', 'body', 'desc', 'tips', 'grading', 'content', 'note', 'status_note', 'sheet_note', 'slides_note', 'covered', 'remaining', 'the', 'description', 'practice'];
   const DATE_KEYS = ['start', 'deadline', 'dueDate', 'end'];
   const DAY_KEYS = ['academicStart'];
@@ -264,7 +270,7 @@
     'quizzes.sheets': { id: '', title: '', pdf: '', sol: '' }, 'quizzes.practice': { id: '', title: '', url: '' },
     'quizzes.formula': { id: '', title: '' }, 'quizzes.officialLinks': { title: '', url: '', icon: '🔗' },
     'announcements.actions': { label: '', url: '' },
-    'questions.options': '', 'cad.pdfs': { title: '', url: '' }, 'cad.videos': { title: '', url: '' }
+    'questions.options': '', 'studyguides.playlists': { name: '', note: '', url: '' }, 'cad.pdfs': { title: '', url: '' }, 'cad.videos': { title: '', url: '' }
   };
   const BLANK_ITEMS = {
     guides: { week: '', code: '', lectures: '', slides_url: '', sheet: '', sheet_url: '', solution_url: '', practice: '', playlists: [], summaries: [], important_notes: [], summary_title: '', summary_url: '' },
@@ -285,7 +291,9 @@
     courses: { name: '', instructor: '', hex: '#0284C7', color: '' },
     rooms: { hall: '', bldg: 0, floor: '', name: '' },
     buildings: { url: '' },
-    settings: { academicStart: '', mainDrive: '' }
+    settings: { academicStart: '', mainDrive: '' },
+    studyguides: { code: '', title: 'Study Guide for lecture ', slides: { url: '', note: '' }, reference: { note: '', url: '' },
+      sheet: { name: 'AC Sheet', note: '', url: '' }, refQuestions: { note: '', url: '' }, playlists: [], closing: 'Best wishes', closingEmoji: '♥️' }
   };
 
   const URL_KEY = /(^url$|_url$|Url$|^link$|^slides$|^pdf$|^sol$|^examSheet$|^mainDrive$)/;
@@ -1158,6 +1166,7 @@
       case 'banners': return d.hidden ? 'مخفي' : d.end && Date.parse(d.end) < Date.now() ? 'خلص ميعاده' : d.text || 'ظاهر';
       case 'announcements': return [d.date, d.tag].filter(Boolean).join(' · ');
       case 'courses': return d.instructor || '';
+      case 'studyguides': return [d.slides && d.slides.url ? 'سلايدات' : '', d.sheet && d.sheet.url ? d.sheet.name || 'شيت' : '', (d.playlists || []).length ? (d.playlists || []).length + ' بلاي ليست' : ''].filter(Boolean).join(' · ') || 'لسه فاضي';
       case 'rooms': return [d.floor, d.name].filter(Boolean).join(' · ');
       case 'buildings': return d.url ? 'لينك الخريطة موجود' : 'مفيش لينك';
       default: return '';
@@ -1412,6 +1421,12 @@
       const last = existing[existing.length - 1];
       data.chapter = last ? last.data.chapter : 1;
     }
+    if (coll === 'studyguides' && existing.length) {
+      const last = existing[existing.length - 1].data;
+      if (last.sheet && last.sheet.name) data.sheet.name = last.sheet.name;
+      data.playlists = (last.playlists || []).map((x) => ({ name: x.name || '', note: '', url: x.url || '' }));
+      if (last.closing) { data.closing = last.closing; data.closingEmoji = last.closingEmoji || ''; }
+    }
     if (coll === 'sessions') {
       const last = existing[existing.length - 1];
       if (last) Object.assign(data, { type: last.data.type, room: last.data.room, span: last.data.span });
@@ -1453,6 +1468,7 @@
     if (coll === 'dynslots') return String(itemsOf('dynslots').reduce((m, it) => Math.max(m, Number(it.id) || 0), 0) + 1);
     if (coll === 'sessions') return `${base}-${slugify(d.data.group)}-${stamp}`;
     if (coll === 'banners') return 'banner-' + stamp;
+    if (coll === 'studyguides') return `${base}-sg-${stamp}`;
     const kind = coll === 'quizzes' ? (/exam|mid|final/i.test(d.data.type || '') ? 'exam' : 'quiz') : coll === 'assignments' ? 'assign' : 'notif';
     return `${coll === 'announcements' ? 'notif' : base + '-' + kind}-${Date.now().toString(36)}`;
   }
@@ -1491,7 +1507,8 @@
         h('span', { class: 'trail' }, NAV_NAME[coll] || COLLECTIONS[coll].label), h('span', { class: 'trail', 'aria-hidden': 'true' }, '‹'),
         h('b', { class: 'ellipsis', dir: coll === 'guides' ? 'ltr' : null }, crumbTitle)],
       right: phoneList ? (editable ? h('a', { class: 'icon-btn', href: courseHash(code, coll, 'new'), 'aria-label': COLLECTIONS[coll].one + ' جديد' }, icon('plus')) : null)
-        : editable && draft ? [h('span', { class: 'hide-phone' }, status), previewBtn, discardBtn, saveBtn] : (draft ? previewBtn : null)
+        : editable && draft ? [h('span', { class: 'hide-phone' }, status), coll === 'studyguides' ? copyGuideBtn(() => draft.data) : null, previewBtn, discardBtn, saveBtn]
+        : draft ? [coll === 'studyguides' ? copyGuideBtn(() => draft.data) : null, previewBtn] : null
     }));
     main.append(h('h1', { class: 'sr' }, `${COLLECTIONS[coll].label}${code ? ' — ' + courseName(code) : ''}`));
 
@@ -1537,11 +1554,11 @@
 
     const pvBody = h('div');
     const preview = h('aside', { class: 'preview-pane' + (S.previewOpen ? ' open' : ''), 'aria-label': 'المعاينة' },
-      h('div', { class: 'ph' }, h('b', null, 'معاينة · كده هيظهر للطلبة'),
+      h('div', { class: 'ph' }, h('b', null, coll === 'studyguides' ? 'معاينة · كده هيظهر في الواتساب' : 'معاينة · كده هيظهر للطلبة'),
         h('span', { class: 'pv-live' }, 'بيتحدث وإنت بتكتب'),
         h('button', { type: 'button', class: 'icon-btn pv-close', 'aria-label': 'اقفل المعاينة', onClick: () => togglePreview() }, icon('x'))),
       pvBody,
-      h('p', { class: 'pnote' }, editable ? 'التعديل هيظهر للطلبة أول ما تدوس "حفظ ونشر"، وهيتسجل في السجل باسمك.' : 'ده المحتوى اللي الطلبة شايفينه دلوقتي.'));
+      h('p', { class: 'pnote' }, coll === 'studyguides' ? 'ده بالظبط اللي هيتنسخ وتبعته على الواتساب. *النجوم* بتبقى خط عريض هناك.' : editable ? 'التعديل هيظهر للطلبة أول ما تدوس "حفظ ونشر"، وهيتسجل في السجل باسمك.' : 'ده المحتوى اللي الطلبة شايفينه دلوقتي.'));
     workspace.append(preview);
     const inlinePv = h('section', { class: 'inline-preview', 'aria-label': 'المعاينة' }, h('h2', { class: 'group-title' }, 'معاينة · كده هيظهر للطلبة'), h('div'));
     editor.append(inlinePv);
@@ -1657,7 +1674,7 @@
         Object.assign(it, { data: clone(data), updatedAt: now, updatedBy: r.unchanged ? it.updatedBy : S.me.name });
         S.drafts.delete(draftKey(coll, draft.id));
         S.loadedAt = Date.now();
-        toast(r.unchanged ? 'مفيش تغيير يتنشر' : 'اتنشر ✓ الطلبة هيشوفوه دلوقتي');
+        toast(r.unchanged ? 'مفيش تغيير يتنشر' : coll === 'studyguides' ? 'اتحفظ ✓ دوس "انسخ للواتساب" وابعته' : 'اتنشر ✓ الطلبة هيشوفوه دلوقتي');
         if (wasNew && !single) go(courseHash(code, coll, id)); else render();
       } catch (e) {
         saveBtn.replaceChildren(icon('check', 'only-phone'), h('span', { class: 'label' }, 'حفظ ونشر'));
@@ -1941,7 +1958,7 @@
       } }, icon('trash', 'icon-sm')) : null;
       let body;
       if (el && typeof el === 'object' && !Array.isArray(el)) {
-        const keys = Object.keys(el).sort((a, b) => fieldRank(a) - fieldRank(b));
+        const keys = coll === 'studyguides' ? Object.keys(el) : Object.keys(el).sort((a, b) => fieldRank(a) - fieldRank(b));
         body = h('div', { class: 'body' }, keys.map((k) => isComplex(el[k])
           ? (Array.isArray(el[k]) ? arrayGroup(coll, el, k, `${p}.${k}`, ctx) : objectGroup(coll, el, k, `${p}.${k}`, ctx))
           : scalarField(coll, el, k, `${p}.${k}`, ctx)));
@@ -1963,7 +1980,65 @@
 
   // ------------------------------------------------------------------ preview (what students will see)
 
+  // ------------------------------------------------------------------ study guide → WhatsApp text
+
+  function studyGuideText(d) {
+    const L = [];
+    const clean = (x) => String(x || '').trim();
+    const paren = (x) => { const t = clean(x).replace(/^\((.*)\)$/s, '$1').trim(); return t ? `(${t})` : ''; };
+    const title = clean(d.title);
+    if (title) L.push(`*${title}*`, '');
+    const sec = (label, o, linkFirst) => {
+      if (!o) return;
+      const url = clean(o.url), note = paren(o.note);
+      if (!url && !note) return;
+      L.push(`*${label}*:`);
+      if (linkFirst) { if (url) L.push(url); if (note) L.push(note); } else { if (note) L.push(note); if (url) L.push(url); }
+      L.push('');
+    };
+    sec('Lecture slides', d.slides, true);
+    sec('Reference', d.reference);
+    sec(clean(d.sheet && d.sheet.name) || 'Sheet', d.sheet);
+    sec('Reference questions', d.refQuestions);
+    const lists = (d.playlists || []).filter((x) => x && (clean(x.name) || clean(x.url)));
+    if (lists.length) {
+      L.push('*Playlists*:', '');
+      for (const x of lists) {
+        const note = paren(x.note);
+        L.push(`•${clean(x.name)}${note ? ' ' + note : ''}`);
+        if (clean(x.url)) L.push(clean(x.url));
+        L.push('');
+      }
+    }
+    if (clean(d.closing)) L.push(`*${clean(d.closing)}*${clean(d.closingEmoji)}`);
+    while (L.length && L[L.length - 1] === '') L.pop();
+    return L.join('\n');
+  }
+  function copyGuideBtn(get) {
+    return h('button', { type: 'button', class: 'btn btn-tinted copy-guide', onClick: async () => {
+      await copyText(studyGuideText(get()));
+    } }, icon('copy', 'icon-sm'), h('span', { class: 'label' }, 'انسخ للواتساب'));
+  }
+  // WhatsApp-style rendering: *bold*, links in blue, line breaks kept.
+  function whatsappBubble(text) {
+    const bubble = h('div', { class: 'wa-bubble', dir: 'auto' });
+    text.split('\n').forEach((line, i) => {
+      if (i) bubble.append(h('br'));
+      line.split(/(\*[^*\n]+\*|https?:\/\/\S+)/).forEach((part) => {
+        if (!part) return;
+        if (/^\*[^*]+\*$/.test(part)) bubble.append(h('b', null, part.slice(1, -1)));
+        else if (/^https?:\/\//.test(part)) bubble.append(h('span', { class: 'wa-link', dir: 'ltr' }, part));
+        else bubble.append(document.createTextNode(part));
+      });
+    });
+    return bubble;
+  }
+
   function renderPreview(coll, code, d) {
+    if (coll === 'studyguides') {
+      return h('div', { class: 'wa' }, whatsappBubble(studyGuideText(d) || 'الجايد لسه فاضي'),
+        h('div', { class: 'wa-actions' }, copyGuideBtn(() => d)));
+    }
     const c = COURSES[code] || { color: '#FF2D55', name: 'إعلان' };
     const accent = `color-mix(in srgb, ${c.color} 45%, #FFFFFF)`;
     const k = (t) => h('span', { class: 'k', style: { color: accent } }, t);

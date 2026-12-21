@@ -648,6 +648,16 @@ button.tt-cell:hover { background: var(--hover); color: var(--ink-4); }
 .tt-li .bar { width: 3px; align-self: stretch; border-radius: 2px; margin: 10px 0; }
 .tt-li.dim { opacity: .4; }
 
+/* study guide: WhatsApp preview */
+.wa { display: flex; flex-direction: column; gap: 12px; }
+.wa-bubble { background: #D9FDD3; color: #111B21; border-radius: 10px 0 10px 10px; padding: 10px 12px; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; box-shadow: 0 1px .5px rgba(11, 20, 26, .13); }
+.wa-bubble b { font-weight: 700; }
+.wa-bubble[dir="auto"] { text-align: start; }
+.wa-link { color: #027EB5; text-decoration: underline; }
+:root[data-theme="dark"] .wa-bubble { background: #005C4B; color: #E9EDEF; }
+:root[data-theme="dark"] .wa-link { color: #53BDEB; }
+.wa-actions { display: flex; justify-content: flex-start; }
+
 /* the lecture-time sheet */
 .sheet { gap: 12px; display: flex; flex-direction: column; }
 .ss-head { display: flex; align-items: flex-start; gap: 12px; }
@@ -754,6 +764,8 @@ button.tt-cell:hover { background: var(--hover); color: var(--ink-4); }
   .lp-list .lp-row .chev-m { display: inline-flex !important; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-4); }
   .lp-group { position: static; background: none; padding: 16px 14px 6px; }
   .lp-new { display: none; }
+  .topbar .copy-guide .label { display: none; }
+  .topbar .copy-guide { padding: 0 10px; }
   .shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .shortcut { flex-direction: column; align-items: flex-start; border: 0; gap: 8px; }
   .shortcut .text span { display: none; }
