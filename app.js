@@ -26,11 +26,11 @@ let activeSubjectFilter = localStorage.getItem("cufe_tasks_subject") || "all";
 if (activeSubjectFilter !== "all" && !(typeof COURSES !== 'undefined' && COURSES[activeSubjectFilter])) activeSubjectFilter = "all";
 let quizChecklistState = JSON.parse(localStorage.getItem("cufe_quiz_checklists") || "{}");
 let activeQuizGuideId = null;
-let calViewDate = new Date(2026, 9, 1); // October 2026
+let calViewDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1); // current month
 
 // Weekly Guide State
 let WEEKLY_GUIDE_DATA = typeof DEFAULT_WEEKLY_GUIDES !== 'undefined' ? [...DEFAULT_WEEKLY_GUIDES] : [];
-let selectedGuideWeek = "Week 4";
+let selectedGuideWeek = null; // null = pick the current academic week (see pickGuideWeek)
 let selectedGuideCourse = "EMC G101";
 
 // خيار إظهار الأيام السابقة
@@ -448,19 +448,41 @@ function openCourseCapsule(code) {
 function closeCapsuleModal() { document.getElementById("capsuleModal").classList.remove("open"); }
 document.getElementById("capsuleModal").addEventListener("click", e => { if (e.target.id === "capsuleModal") closeCapsuleModal(); });
 
+// RFC 4180 CSV parser: handles empty cells, commas and line breaks inside
+// quoted cells, and escaped quotes ("").
 function parseCSV(text) {
-  const lines = text.trim().split(/\r\n|\n/);
-  if (lines.length < 2) return [];
-  const headers = lines[0].split(',').map(h => h.replace(/^"(.*)"$/, '$1').trim());
-  return lines.slice(1).map(line => {
-    const values = line.match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g) || [];
-    const row = {};
-    headers.forEach((h, i) => {
-      let val = values[i] || '';
-      val = val.replace(/^"(.*)"$/, '$1').replace(/""/g, '"').trim();
-      row[h] = val;
-    });
-    return row;
+  const rows = [];
+  let row = [], cell = '', inQuotes = false;
+  const src = text.replace(/^\uFEFF/, '');
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (src[i + 1] === '"') { cell += '"'; i++; }
+        else inQuotes = false;
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(cell); cell = '';
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && src[i + 1] === '\n') i++;
+      row.push(cell); rows.push(row); row = []; cell = '';
+    } else {
+      cell += ch;
+    }
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+
+  const nonEmpty = rows.filter(r => r.some(v => v.trim() !== ''));
+  if (nonEmpty.length < 2) return [];
+  const headers = nonEmpty[0].map(h => h.trim());
+  return nonEmpty.slice(1).map(values => {
+    const obj = {};
+    headers.forEach((h, i) => { obj[h] = (values[i] || '').trim(); });
+    return obj;
   });
 }
 
@@ -469,11 +491,10 @@ async function syncFromGoogleSheets() {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 4500);
 
-    const [qRes, aRes, bRes, dynRes] = await Promise.all([
+    const [qRes, aRes, bRes] = await Promise.all([
       fetch(QUIZZES_CSV_URL, { signal: controller.signal }).catch(() => null),
       fetch(ALERTS_CSV_URL, { signal: controller.signal }).catch(() => null),
-      fetch(BUILDINGS_CSV_URL, { signal: controller.signal }).catch(() => null),
-      fetch(DYNAMICS_SCHEDULE_CSV_URL, { signal: controller.signal }).catch(() => null)
+      fetch(BUILDINGS_CSV_URL, { signal: controller.signal }).catch(() => null)
     ]);
     clearTimeout(timeoutId);
 
@@ -3312,7 +3333,7 @@ function selectGuideCourse(courseCode) {
   selectedGuideCourse = courseCode;
   const cWeeks = [...new Set(WEEKLY_GUIDE_DATA.filter(d => d.code === courseCode).map(d => d.week || "Week 1"))];
   if (cWeeks.length > 0) {
-    selectedGuideWeek = cWeeks[cWeeks.length - 1];
+    selectedGuideWeek = pickGuideWeek(cWeeks);
   }
   renderGuideScreen();
 }
@@ -3323,7 +3344,18 @@ function selectGuideWeek(week) {
   renderGuideScreen();
 }
 
-function openGuideWeek(week = "Week 4", course = null) {
+// Of the weeks a course has guides for, pick the current academic week,
+// else the latest one before it, else the earliest one.
+function pickGuideWeek(weeks) {
+  if (!weeks || !weeks.length) return null;
+  const num = w => parseInt(String(w).replace(/\D+/g, ''), 10) || 0;
+  const current = calculateActualAcademicWeek();
+  const sorted = [...weeks].sort((a, b) => num(a) - num(b));
+  const past = sorted.filter(w => num(w) <= current);
+  return past.length ? past[past.length - 1] : sorted[0];
+}
+
+function openGuideWeek(week = null, course = null) {
   triggerHaptic("light");
   selectedGuideWeek = week;
   if (course) selectedGuideCourse = course;
@@ -3748,7 +3780,7 @@ function renderGuideScreen() {
   const courseItems = WEEKLY_GUIDE_DATA.filter(d => d.code === selectedGuideCourse);
   const availableWeeks = [...new Set(courseItems.map(d => d.week || "Week 1"))];
   if (!availableWeeks.includes(selectedGuideWeek) && availableWeeks.length > 0) {
-    selectedGuideWeek = availableWeeks[availableWeeks.length - 1];
+    selectedGuideWeek = pickGuideWeek(availableWeeks);
   }
 
   const activeItem = courseItems.find(d => d.week === selectedGuideWeek);
@@ -4573,7 +4605,7 @@ window.addEventListener("appinstalled", () => {
 initDeviceMode();
 initTheme();
 if (window.location.hash.startsWith("#guide")) {
-  selectedGuideWeek = "Week 4";
+  selectedGuideWeek = null; // current week, picked in renderGuideScreen
   selectedGuideCourse = "EMC G101";
   activeView = "guide";
 } else if (window.location.hash.startsWith("#cad")) {
@@ -4582,7 +4614,7 @@ if (window.location.hash.startsWith("#guide")) {
 render();
 window.addEventListener("hashchange", () => {
   if (window.location.hash.startsWith("#guide")) {
-    setView("guide", selectedGuideWeek || "Week 4", selectedGuideCourse || "EMC G101");
+    setView("guide", selectedGuideWeek, selectedGuideCourse || "EMC G101");
   } else if (window.location.hash.startsWith("#cad")) {
     setView("cad");
   }

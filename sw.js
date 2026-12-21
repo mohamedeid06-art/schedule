@@ -1,6 +1,12 @@
-importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
+// OneSignal push support. Wrapped so that if its CDN can't be reached the
+// service worker still installs and the site keeps working offline.
+try {
+  importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
+} catch (e) {
+  // push notifications unavailable; caching below still works
+}
 // في ملف sw.js غير اسم الكاش لـ v2 أو v3
-const CACHE_NAME = 'cufe-me1-v34';
+const CACHE_NAME = 'cufe-me1-v35';
 const ASSETS = [
   './',
   './index.html',
