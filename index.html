@@ -29,7 +29,7 @@
   <!-- Design refresh layer: accessibility floor, tokens, touch targets (loads last) -->
   <link rel="stylesheet" href="design-refresh.css?v=2">
   <!-- 2026 restructure: Apple-style shell and tokens (loads last) -->
-  <link rel="stylesheet" href="ui.css?v=6">
+  <link rel="stylesheet" href="ui.css?v=11">
 
 </head>
 
@@ -117,17 +117,17 @@
         <!-- Dynamics Monday Slot Switcher -->
         <div class="dynamics-switcher-banner" id="dynamicsSwitcherBanner" style="display:none;">
           <div class="dyn-banner-top">
-            <span><i data-icon="zap"></i> Dynamics section · Monday</span>
+            <span><i data-icon="zap"></i> <span class="dyn-long">Dynamics section · Monday</span><span class="dyn-short">Dynamics · Mon</span></span>
             <span class="dyn-hint">اختار ميعادك</span>
           </div>
           <div class="dyn-pills-row">
             <button class="dyn-pill-btn" id="dynSlot1Btn" onclick="toggleDynamicsSlot('1')">
-              <span class="time">8:00 – 10:50</span>
-              <span class="room-tag">Room 16211</span>
+              <span class="time">8:00<span class="dyn-long"> – 10:50</span></span>
+              <span class="room-tag"><span class="dyn-long">Room </span>16211</span>
             </button>
             <button class="dyn-pill-btn" id="dynSlot2Btn" onclick="toggleDynamicsSlot('2')">
-              <span class="time">11:00 – 1:50</span>
-              <span class="room-tag">Room 9201</span>
+              <span class="time">11:00<span class="dyn-long"> – 1:50</span></span>
+              <span class="room-tag"><span class="dyn-long">Room </span>9201</span>
             </button>
           </div>
         </div>
@@ -330,8 +330,8 @@
   <script src="./data.js?v=145"></script>
   <!-- Content the course teams edit at admin.mecha30.com; if it can't load, data.js is used as is -->
   <script src="/api/content.js"></script>
-  <script src="./app.js?v=148"></script>
-  <script src="./ui.js?v=4"></script>
+  <script src="./app.js?v=149"></script>
+  <script src="./ui.js?v=6"></script>
 </body>
 
 </html>

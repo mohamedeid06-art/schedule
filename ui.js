@@ -27,7 +27,9 @@ const ICONS = {
   coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2M10 2v2M14 2v2"/>',
   sparkle: '<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/>',
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
-  check: '<path d="M20 6 9 17l-5-5"/>'
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  grid: '<rect x="3" y="3" width="18" height="18" rx="3.5"/><path d="M3 9h18M9 9v12M15 9v12"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'
 };
 
 function icon(name, cls) {
@@ -261,9 +263,111 @@ function renderTodayDeck() {
    -------------------------------------------------------------------------- */
 const phoneWeekMq = window.matchMedia("(max-width: 699px)");
 const renderWeekGrid = renderWeekMatrix;
+let weekMode = localStorage.getItem("cufe_week_mode") === "list" ? "list" : "grid";
 renderWeekMatrix = function () {
-  if (phoneWeekMq.matches) renderWeekList(); else renderWeekGrid();
+  if (!phoneWeekMq.matches) return renderWeekGrid();
+  if (weekMode === "list") renderWeekList(); else renderWeekTable();
 };
+function setWeekMode(m) {
+  triggerHaptic("light");
+  weekMode = m === "list" ? "list" : "grid";
+  localStorage.setItem("cufe_week_mode", weekMode);
+  renderWeekMatrix();
+}
+function weekModeSeg() {
+  return `<div class="wk-mode">${segHtml([["grid", icon("grid") + "Timetable"], ["list", icon("list") + "List"]], weekMode, "setWeekMode")}</div>`;
+}
+
+/* A real timetable that fits a phone: five day columns, hours down the side */
+function sessionOpenAction(s) {
+  return (s.hasNotice || s.note || s.noticeData)
+    ? `openSessionNoticeModal('${s.day}', ${s.start}, '${escHtml(s.code)}')`
+    : `openCourseCapsule('${escHtml(s.code)}')`;
+}
+function layoutLanes(list) {
+  // Side-by-side lanes for sessions that overlap in time
+  const out = [];
+  let cluster = [], clusterEnd = -1;
+  const flush = () => {
+    const lanes = [];
+    cluster.forEach(s => {
+      let i = lanes.findIndex(end => end <= s.start);
+      if (i < 0) { i = lanes.length; lanes.push(0); }
+      lanes[i] = s.start + s.span;
+      out.push({ s, lane: i });
+    });
+    out.slice(-cluster.length).forEach(o => { o.lanes = lanes.length; });
+    cluster = []; clusterEnd = -1;
+  };
+  list.forEach(s => {
+    if (cluster.length && s.start >= clusterEnd) flush();
+    cluster.push(s); clusterEnd = Math.max(clusterEnd, s.start + s.span);
+  });
+  if (cluster.length) flush();
+  return out;
+}
+function renderWeekTable() {
+  const container = document.getElementById("viewContainer");
+  if (!container) return;
+  const all = getActiveEffectiveSessions();
+  const sunday = getSundayOfActiveWeek();
+  const rows = Math.min(TIME_STARTS.length, Math.max(6, ...all.map(s => s.start + s.span)));
+  const ROW = 60;
+  const now = new Date();
+  const mins = now.getHours() * 60 + now.getMinutes();
+  const hourLabel = i => { const h = 8 + i; return `${h > 12 ? h - 12 : h}<small>${h >= 12 ? "PM" : "AM"}</small>`; };
+
+  const head = DAYS.map(d => {
+    const date = new Date(sunday); date.setDate(sunday.getDate() + d.dayIdx);
+    const today = d.full === todayDayName;
+    return `<span class="tt-day ${today ? "is-today" : ""}"><small>${d.short}</small><b>${date.getDate()}</b></span>`;
+  }).join("");
+
+  const cols = DAYS.map(d => {
+    const today = d.full === todayDayName;
+    const past = isDayInPast(d.dayIdx) && !showPastDays;
+    const list = all.filter(s => s.day === d.full).sort((a, b) => a.start - b.start || b.span - a.span);
+    const blocks = layoutLanes(list).map(({ s, lane, lanes }) => {
+      const c = courseOf(s.code);
+      const w = sessionWindow(s);
+      const live = today && mins >= w.start && mins < w.end && !s.cancelled;
+      const dim = highlightedCourse && highlightedCourse !== s.code;
+      const [pre, ...rest] = String(s.code).split(" ");
+      const kind = s.isDynSec ? "Tut" : (s.group === "ALL" ? "Lec" : "Sec");
+      const flags = [
+        s.quizBadge && isSessionBadgeVisible(s, "quiz") ? '<i class="tt-dot is-quiz"></i>' : "",
+        (s.hasNotice || s.note) && !s.cancelled ? '<i class="tt-dot is-note"></i>' : ""
+      ].join("");
+      const style = `--c:${c.hex};top:${s.start * ROW + 2}px;height:${s.span * ROW - 4}px;` +
+        `left:calc(${(100 / lanes) * lane}% + 1px);width:calc(${100 / lanes}% - 2px);`;
+      return `
+        <button class="tt-block ${s.group === "ALL" ? "is-lec" : "is-sec"} ${s.cancelled ? "is-cancelled" : ""} ${live ? "is-live" : ""} ${dim ? "is-dim" : ""} ${s.span === 1 ? "is-short" : ""} ${lanes > 1 ? "is-narrow" : ""}"
+          style="${style}" onclick="${sessionOpenAction(s)}" aria-label="${escHtml(s.code)} ${escHtml(c.name)}, ${TIME_STARTS[s.start]}, room ${escHtml(s.room || "")}">
+          ${flags ? `<span class="tt-flags">${flags}</span>` : ""}
+          <b>${escHtml(pre)}</b>
+          <span class="tt-num">${escHtml(rest.join(" "))}</span>
+          <span class="tt-kind">${kind}</span>
+          ${s.room ? `<small class="tt-room">${escHtml(s.room)}</small>` : ""}
+        </button>`;
+    }).join("");
+    let nowLine = "";
+    if (today && mins >= 480 && mins < 480 + rows * 60) {
+      nowLine = `<span class="tt-now" style="top:${((mins - 480) / 60) * ROW}px"></span>`;
+    }
+    return `<div class="tt-col ${today ? "is-today" : ""} ${past ? "is-past" : ""}">${blocks}${nowLine}</div>`;
+  }).join("");
+
+  container.innerHTML = `
+    ${weekModeSeg()}
+    <div class="tt" style="--row:${ROW}px;--rows:${rows}">
+      <div class="tt-head"><span class="tt-corner"></span>${head}</div>
+      <div class="tt-body">
+        <div class="tt-times">${Array.from({ length: rows }, (_, i) => `<span>${hourLabel(i)}</span>`).join("")}</div>
+        ${cols}
+      </div>
+    </div>
+    <p class="tt-hint">Tap a class for details, rooms and links</p>`;
+}
 if (phoneWeekMq.addEventListener) phoneWeekMq.addEventListener("change", () => { if (activeView === "week") renderWeekMatrix(); });
 
 function weekRowHtml(s) {
@@ -273,9 +377,7 @@ function weekRowHtml(s) {
   const w = sessionWindow(s);
   const live = s.day === todayDayName && mins >= w.start && mins < w.end && !s.cancelled;
   const dim = highlightedCourse && highlightedCourse !== s.code;
-  const open = (s.hasNotice || s.note || s.noticeData)
-    ? `openSessionNoticeModal('${s.day}', ${s.start}, '${escHtml(s.code)}')`
-    : `openCourseCapsule('${escHtml(s.code)}')`;
+  const open = sessionOpenAction(s);
   const tags = [
     s.cancelled ? '<span class="wk-tag is-red">Cancelled</span>' : '',
     live ? '<span class="wk-tag is-live">Now</span>' : '',
@@ -302,7 +404,7 @@ function renderWeekList() {
   if (!container) return;
   const all = getActiveEffectiveSessions();
   const sunday = getSundayOfActiveWeek();
-  container.innerHTML = `<div class="wk-list">${DAYS.map(d => {
+  container.innerHTML = weekModeSeg() + `<div class="wk-list">${DAYS.map(d => {
     const list = all.filter(s => s.day === d.full).sort((a, b) => a.start - b.start);
     const date = new Date(sunday); date.setDate(sunday.getDate() + d.dayIdx);
     const isToday = d.full === todayDayName;

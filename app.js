@@ -385,60 +385,45 @@ function openCourseCapsule(code) {
   const course = COURSES[code] || { name: code, color: "var(--accent)" };
   const cap = COURSE_CAPSULES[code];
 
-  modalTitle.innerHTML = `<span style="color:${course.color};font-family:'JetBrains Mono';font-size:16px;">${code}</span> — Course Capsule`;
+  const hex = course.hex || course.color;
+  modalTitle.innerHTML = `<span class="cap-code" style="--c:${hex}">${escHtml(code)}</span><span class="cap-title">${escHtml(course.name || code)}</span>`;
 
   if (!cap) {
     modalBody.innerHTML = `
-      <div style="text-align:center;padding:36px 16px;color:var(--text-muted);display:flex;flex-direction:column;align-items:center;gap:10px;">
-        <span style="font-size:36px">⏳</span>
-        <b style="color:var(--text-main);font-size:14px;">قريباً جداً...</b>
-        <p style="font-size:12px;line-height:1.5;">جاري تجهيز دليل النجاة وتقسيمة درجات مادة ${course.name}.</p>
-      </div>
-    `;
+      <div class="cap-empty" dir="rtl">
+        <b>قريباً جداً</b>
+        <p>جاري تجهيز دليل النجاة وتقسيمة درجات مادة ${escHtml(course.name || code)}.</p>
+      </div>`;
   } else {
+    const linkRow = (l, kind) => `
+      <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="cap-link ${kind}">
+        <span class="cap-link-ic">${kind === 'is-video' ? '▶' : '↗'}</span>
+        <span class="cap-link-t">${l.title}</span>
+      </a>`;
     modalBody.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--border);">
-        <span style="font-size:13px;font-weight:800;color:var(--text-main);">${cap.name}</span>
-        <span style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--accent-glow);color:var(--accent);border:1px solid var(--accent);">${cap.hours}</span>
-      </div>
+      <div class="cap-meta">${cap.hours ? `<span>${cap.hours}</span>` : ''}${cap.name && cap.name !== course.name ? `<span>${cap.name}</span>` : ''}</div>
 
-      <div class="capsule-box" style="border-left: 4px solid var(--accent);">
-        <div class="capsule-box-head" style="color:var(--accent);">
-          <span>📊</span><span>تقسيمة الدرجات والميدتيرم</span>
-        </div>
-        <div class="capsule-text">${cap.grading}</div>
-      </div>
+      <section class="cap-sec">
+        <h4 class="cap-h" dir="rtl">تقسيمة الدرجات</h4>
+        <div class="cap-card capsule-text" dir="auto">${cap.grading}</div>
+      </section>
 
-      <div class="capsule-box" style="border-left: 4px solid #f97316;">
-        <div class="capsule-box-head" style="color:#f97316;">
-          <span>💡</span><span>خلاصة المادة وسر الـ A+ (نصيحة الدفعة)</span>
-        </div>
-        <div class="capsule-text">${cap.tips}</div>
-      </div>
+      <section class="cap-sec">
+        <h4 class="cap-h" dir="rtl">نصيحة الدفعة</h4>
+        <div class="cap-card capsule-text" dir="auto">${cap.tips}</div>
+      </section>
 
-      ${cap.links && cap.links.length > 0 ? `
-        <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
-          <span style="font-size:11px;font-weight:700;color:var(--text-muted);">المصادر والكتب المباشرة:</span>
-          ${cap.links.map(l => `
-            <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="capsule-link-btn">
-              <span>${l.title}</span>
-              <span>↗</span>
-            </a>
-          `).join("")}
-        </div>
-      ` : ''}
+      ${cap.links && cap.links.length ? `
+        <section class="cap-sec">
+          <h4 class="cap-h" dir="rtl">المصادر والكتب</h4>
+          <div class="cap-card cap-list">${cap.links.map(l => linkRow(l, 'is-doc')).join('')}</div>
+        </section>` : ''}
 
-      ${cap.playlists && cap.playlists.length > 0 ? `
-        <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">
-          <span style="font-size:11px;font-weight:700;color:var(--text-muted);">قوائم يوتيوب المعتمدة للشرح:</span>
-          ${cap.playlists.map(p => `
-            <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="capsule-link-btn" style="border-left:3px solid #f43f5e;">
-              <span style="color:var(--text-main);">${p.title}</span>
-              <span style="color:#f43f5e;">▶</span>
-            </a>
-          `).join("")}
-        </div>
-      ` : ''}
+      ${cap.playlists && cap.playlists.length ? `
+        <section class="cap-sec">
+          <h4 class="cap-h" dir="rtl">شرح على يوتيوب</h4>
+          <div class="cap-card cap-list">${cap.playlists.map(p => linkRow(p, 'is-video')).join('')}</div>
+        </section>` : ''}
     `;
   }
 
