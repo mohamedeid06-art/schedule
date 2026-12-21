@@ -262,6 +262,12 @@ body.is-scrolled .mini-bar { opacity: 1; transform: none; }
   font-size: 32px; line-height: 1.1; font-weight: 800; letter-spacing: -0.035em;
   margin-top: 4px; color: var(--text-main);
 }
+@media (max-width: 699px) {
+  .page-head { position: relative; display: block; padding-top: calc(16px + var(--safe-top)); }
+  .ph-eyebrow { padding-right: 150px; line-height: 44px; }
+  .ph-actions { position: absolute; top: calc(16px + var(--safe-top)); right: 2px; padding: 0; }
+  .ph-title { margin-top: 2px; }
+}
 @media (min-width: 1024px) {
   .page-head { padding: 44px 2px 24px; }
   .ph-title { font-size: 42px; }
@@ -605,6 +611,33 @@ button.deck-card:active { transform: scale(0.97); }
 }
 .wk-empty { padding: 16px; font-size: 14px; color: var(--text-muted); }
 
+/* Inside a class card: quieter notes and one style for every link pill */
+#mainContainer .card-note-alert {
+  background: rgba(255, 204, 0, 0.14) !important; border: 0 !important; color: var(--text-main) !important;
+  border-radius: 14px !important; font-size: 13px !important; font-weight: 500 !important; padding: 10px 12px !important;
+}
+#mainContainer .card-cancel-alert {
+  background: rgba(255, 59, 48, 0.1) !important; border: 0 !important; color: var(--danger) !important;
+  border-radius: 14px !important; font-size: 13.5px !important;
+}
+#mainContainer .capsule-pill-btn, #mainContainer .card-room-pill {
+  background: var(--fill) !important; border: 0 !important; color: var(--text-main) !important;
+  box-shadow: none !important; font-size: 12.5px !important; font-weight: 600 !important; padding: 0 12px !important;
+  display: inline-flex; align-items: center;
+}
+#mainContainer .card-room-pill { color: var(--accent-text) !important; }
+#mainContainer .badge-attendance {
+  background: rgba(255, 149, 0, 0.14) !important; color: #C25E00 !important; border: 0 !important;
+  border-radius: 8px !important; font-size: 10.5px !important; font-weight: 700 !important; box-shadow: none !important;
+}
+[data-theme="dark"] #mainContainer .badge-attendance { color: #FFB340 !important; }
+#mainContainer .badge-notice-bell { border-radius: 10px !important; box-shadow: none !important; }
+#mainContainer .timeline-card.is-live-card { box-shadow: 0 0 0 2px #FF3B30, var(--shadow-1) !important; }
+#mainContainer .timeline-card.has-attendance-check:not(.is-live-card) { box-shadow: var(--shadow-1) !important; }
+.realtime-laser-badge { background: #FF3B30 !important; color: #fff !important; border: 0 !important; border-radius: 10px !important; font-family: var(--font-ui) !important; }
+.realtime-laser-line { background: #FF3B30 !important; box-shadow: none !important; height: 2px !important; }
+.rail-line { background: var(--sep) !important; }
+
 /* --------------------------------------------------------------------------
    10. Study / Tasks surfaces
    -------------------------------------------------------------------------- */
@@ -637,7 +670,22 @@ button.deck-card:active { transform: scale(0.97); }
 }
 .btn-official-details { background: var(--fill) !important; border: 0 !important; color: var(--text-main) !important; }
 .btn-open-guide { background: var(--accent) !important; box-shadow: none !important; color: #fff !important; }
-.subj-pill-btn.active { background: var(--text-main) !important; color: var(--bg) !important; border-color: transparent !important; }
+.tasks-sec-h {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 8px;
+  font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin: 8px 4px 0;
+}
+.tasks-sec-h span { font-size: 13px; font-weight: 700; color: var(--text-muted); background: var(--fill); padding: 2px 8px; border-radius: 10px; }
+.tasks-sec-h.is-past { margin-top: 22px; color: var(--text-muted); }
+.tasks-clear {
+  grid-column: 1 / -1; background: var(--card); border-radius: 22px; box-shadow: var(--shadow-1);
+  padding: 28px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.tasks-clear-ic { width: 52px; height: 52px; border-radius: 26px; display: grid; place-items: center; font-size: 26px; font-weight: 800; color: #fff; background: linear-gradient(140deg, #34C759, #0B8FA8); margin-bottom: 6px; }
+.tasks-clear strong { font-size: 18px; }
+.tasks-clear span { font-size: 14px; color: var(--text-muted); }
+.bento-task-card.is-expired { opacity: 0.6; }
+.bento-task-card.is-expired:hover { opacity: 1; }
+[data-theme] .subj-pill-btn.active, .subj-pill-btn.active { background: var(--text-main) !important; color: var(--bg) !important; border-color: transparent !important; }
 
 /* Quiz study guide */
 .qg-standalone-view { padding: 0 !important; }
@@ -743,3 +791,10 @@ button.deck-card:active { transform: scale(0.97); }
   .page-head { padding: 0 0 12px !important; }
   body { background: #fff !important; }
 }
+
+/* Tasks filter row */
+.subj-pill-btn { background: var(--card) !important; border: 0 !important; box-shadow: var(--shadow-1); color: var(--text-main) !important; font-weight: 600 !important; }
+[data-theme="dark"] .subj-pill-btn:not(.active) { background: var(--surface-alt) !important; }
+.dash-sort-box { background: var(--card) !important; border: 0 !important; border-radius: 12px !important; box-shadow: var(--shadow-1); min-height: 40px; }
+[data-theme="dark"] .dash-sort-box { background: var(--surface-alt) !important; }
+.bento-task-card.is-expired { border-color: var(--border) !important; box-shadow: none !important; }
