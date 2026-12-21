@@ -4332,7 +4332,7 @@ function updateStatusBarColor(theme) {
 // Appearance: 'light' (default), 'dark' or 'auto' (follows the phone)
 const darkMq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 function getThemePref() {
-  const t = localStorage.getItem("cufe_theme");
+  const t = localStorage.getItem("cufe_appearance");
   return (t === "dark" || t === "auto") ? t : "light";
 }
 function applyTheme() {
@@ -4345,7 +4345,7 @@ function applyTheme() {
 }
 function setThemePref(pref) {
   triggerHaptic("light");
-  localStorage.setItem("cufe_theme", pref);
+  localStorage.setItem("cufe_appearance", pref);
   applyTheme();
   if (activeView === "more") renderMoreScreen();
 }
