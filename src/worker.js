@@ -26,7 +26,9 @@ const SITE_GLOBALS = {
   courses: ['COURSES', 'object', 'keep'],
   rooms: ['ROOM_INFO', 'object', 'keep'],
   buildings: ['BUILDING_MAP_URLS', 'urlmap', 'keep'],
-  settings: [null, 'settings', 'keep']
+  settings: [null, 'settings', 'keep'],
+  // Study guides live only in the dashboard: teams copy them to WhatsApp, the site never loads them.
+  studyguides: [null, 'private']
 };
 const COLLECTIONS = Object.keys(SITE_GLOBALS);
 // Collections that belong to one course no matter what's inside them.
@@ -129,7 +131,10 @@ async function contentScript(request, env) {
   ).all();
   const out = {};
   const counts = {};
-  for (const c of COLLECTIONS) out[c] = ['object', 'urlmap', 'settings'].includes(SITE_GLOBALS[c][1]) ? {} : [];
+  for (const c of COLLECTIONS) {
+    if (SITE_GLOBALS[c][1] === 'private') continue;
+    out[c] = ['object', 'urlmap', 'settings'].includes(SITE_GLOBALS[c][1]) ? {} : [];
+  }
   for (const r of results) {
     if (!out[r.collection]) continue;
     const data = JSON.parse(r.data);
@@ -140,7 +145,7 @@ async function contentScript(request, env) {
   }
   const apply = (c) => {
     const [name, kind, keep] = SITE_GLOBALS[c];
-    if (keep && !counts[c]) return '';
+    if (kind === 'private' || (keep && !counts[c])) return '';
     let code;
     if (kind === 'array') code = `if (typeof ${name} !== "undefined") arr(${name}, d.${c});`;
     else if (kind === 'object' || kind === 'urlmap') code = `if (typeof ${name} !== "undefined") obj(${name}, d.${c});`;
@@ -529,7 +534,7 @@ function validateItem(collection, id, data) {
     if (!/^Week \d{1,2}$/.test(data.week || '')) fail(400, 'bad_week', 'الأسبوع لازم يبقى بالشكل ده: Week 5');
     if (!String(data.lectures || '').trim()) fail(400, 'required', 'اكتب اسم المحاضرة.');
   }
-  if (['quizzes', 'assignments', 'announcements', 'banners', 'cad'].includes(collection) && !String(data.title || '').trim()) {
+  if (['quizzes', 'assignments', 'announcements', 'banners', 'cad', 'studyguides'].includes(collection) && !String(data.title || '').trim()) {
     fail(400, 'required', 'اكتب العنوان.');
   }
   const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
