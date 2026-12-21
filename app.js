@@ -2304,8 +2304,8 @@ function renderDailyAgenda() {
               ${s.quizBadge && isSessionBadgeVisible(s, 'quiz') ? `<span class="badge-quiz-glow" onclick="${s.code === 'GEN G119' ? "openMarketingQuiz4Modal()" : (s.code === 'MDP G121' ? `openSessionNoticeModal('${s.day}', ${s.start}, '${s.code}')` : `openQuizPrepGuide('${s.quizTaskId || 'gen-quiz-4'}')`)}" style="cursor:pointer;" title="${escHtml(s.quizBadge)}">${escHtml(s.quizBadge)}</span>` : ''}
               ${s.assignmentBadge && isSessionBadgeVisible(s, 'assignment') ? `<span class="badge-assignment-glow" onclick="event.stopPropagation(); openSessionNoticeModal('${s.day}', ${s.start}, '${s.code}')" style="cursor:pointer;" title="${escHtml(s.assignmentBadge)}">${escHtml(s.assignmentBadge)}</span>` : ''}
               ${isCurrentActive && !isCancelled ? '<span class="badge-live-now">🔴 LIVE NOW</span>' : ''}
-              ${hasTask ? `<span class="badge" style="background:var(--quiz-color);color:#fff;font-weight:800;cursor:pointer" onclick="setView('tasks')">⚡ QUIZ</span>` : ''}
-              ${s.attendance && !isCancelled ? '<span class="badge-attendance" title="⚠️ ATTENDANCE: الحضور إلزامي ومحسوب">⚠️ ATTENDANCE</span>' : ''}
+              ${hasTask ? `<span class="badge" style="background:var(--quiz-color);color:#fff;font-weight:800;cursor:pointer" onclick="setView('tasks')">Quiz</span>` : ''}
+              ${s.attendance && !isCancelled ? '<span class="badge-attendance" title="⚠️ ATTENDANCE: الحضور إلزامي ومحسوب">Attendance</span>' : ''}
               ${(s.hasNotice || s.note) && !isCancelled ? `<span class="badge-notice-bell" data-day="${s.day}" data-start="${s.start}" data-code="${s.code}" title="📢 اضغط لعرض تفاصيل ومواعيد التسليم">🔔</span>` : ''}
               <span style="font-size:9px;font-weight:700;padding:2px 6px;border-radius:5px;background:var(--surface-alt);color:var(--text-muted)">${s.isDynSec ? 'SEC' : (isShared ? 'LEC' : 'SEC')}</span>
             </div>
@@ -3141,13 +3141,13 @@ function renderWeekMatrix() {
           <div class="card-head-row">
             <span class="code" style="${isCancelled ? 'color:#ef4444;' : `color:${course.hex};`}">${sess.code}</span>
             <div class="card-badges">
-              ${isCancelled ? '<span class="type" style="background:#ef4444;color:#fff;font-weight:800;">🚫 ملغية</span>' : ''}
+              ${isCancelled ? '<span class="type" style="background:#ef4444;color:#fff;font-weight:800;">ملغية</span>' : ''}
               ${sess.quizBadge && isSessionBadgeVisible(sess, 'quiz') ? `<span class="badge-quiz-glow matrix-quiz-badge" onclick="event.stopPropagation(); ${sess.code === 'GEN G119' ? "openMarketingQuiz4Modal()" : (sess.code === 'MDP G121' ? `openSessionNoticeModal(${dIdx}, ${sess.start}, '${sess.code}')` : `openQuizPrepGuide('${sess.quizTaskId || 'gen-quiz-4'}')`)}" style="cursor:pointer;" title="${escHtml(sess.quizBadge)}">${escHtml(sess.quizBadge)}</span>` : ''}
               ${sess.assignmentBadge && isSessionBadgeVisible(sess, 'assignment') ? `<span class="badge-assignment-glow matrix-assignment-badge" onclick="event.stopPropagation(); openSessionNoticeModal(${dIdx}, ${sess.start}, '${sess.code}')" style="cursor:pointer;" title="${escHtml(sess.assignmentBadge)}">${escHtml(sess.assignmentBadge)}</span>` : ''}
-              ${sess.attendance && !isCancelled ? '<span class="badge-attendance" title="⚠️ ATTENDANCE: الحضور إلزامي ومحسوب">⚠️ ATTENDANCE</span>' : ''}
-              ${isLiveNow && !isCancelled ? '<span class="badge-live-now">🔴 LIVE</span>' : ''}
+              ${sess.attendance && !isCancelled ? '<span class="badge-attendance" title="⚠️ ATTENDANCE: الحضور إلزامي ومحسوب">Attendance</span>' : ''}
+              ${isLiveNow && !isCancelled ? '<span class="badge-live-now">Live</span>' : ''}
               ${hasNoticeOrNote && !isCancelled ? `<span class="badge-notice-bell" data-day="${dIdx}" data-start="${sess.start}" data-code="${sess.code}" title="📢 اضغط لعرض تفاصيل ومواعيد التسليم">🔔</span>` : ''}
-              ${hasTask ? `<span class="type" style="background:var(--quiz-color);color:#fff;cursor:pointer;font-weight:800;" onclick="event.stopPropagation(); setView('tasks')">⚡ QUIZ</span>` : ''}
+              ${hasTask ? `<span class="type" style="background:var(--quiz-color);color:#fff;cursor:pointer;font-weight:800;" onclick="event.stopPropagation(); setView('tasks')">Quiz</span>` : ''}
               <span class="type">${typeBadge}</span>
             </div>
           </div>
@@ -3162,16 +3162,16 @@ function renderWeekMatrix() {
           <!-- Card Footer: Polished Location Pin -->
           <div class="footer">
             <div class="room-pin-badge" title="عرض تفاصيل وموقع القاعة: ${escHtml(sess.room)}" onclick="event.stopPropagation(); showRoomDetails('${sess.room}')">
-              <span class="pin-icon">📍</span>
+              <span class="pin-icon">${icon('pin')}</span>
               <span>${escHtml(cleanRoom)}</span>
             </div>
 
             <div class="card-action-chips">
-              ${isSolidWorks ? `<span class="card-chip-btn" style="color:#10b981;" onclick="event.stopPropagation(); setView('cad')" title="CAD Studio">⚡ CAD</span>` : ''}
-              ${isDynamics ? `<span class="card-chip-btn" style="color:#a78bfa;" onclick="event.stopPropagation(); openDynamicsRoadmapModal()" title="خريطة المنهج">🗺️ Map</span>` : ''}
-              ${isMaterials ? `<span class="card-chip-btn" style="color:#f59e0b;" onclick="event.stopPropagation(); openMaterialsRoadmapModal()" title="خريطة المنهج">🗺️ Map</span>` : ''}
-              ${hasCustomLinks ? `<span class="card-chip-btn" onclick="event.stopPropagation(); openCourseLinksModal('${sess.code}')" title="روابط المادة">🔗 Links</span>` : ''}
-              <span class="card-chip-btn" onclick="event.stopPropagation(); openCourseCapsule('${sess.code}')" title="دليل المادة">💡 Guide</span>
+              ${isSolidWorks ? `<span class="card-chip-btn" style="color:#10b981;" onclick="event.stopPropagation(); setView('cad')" title="CAD Studio">CAD</span>` : ''}
+              ${isDynamics ? `<span class="card-chip-btn" style="color:#a78bfa;" onclick="event.stopPropagation(); openDynamicsRoadmapModal()" title="خريطة المنهج">Map</span>` : ''}
+              ${isMaterials ? `<span class="card-chip-btn" style="color:#f59e0b;" onclick="event.stopPropagation(); openMaterialsRoadmapModal()" title="خريطة المنهج">Map</span>` : ''}
+              ${hasCustomLinks ? `<span class="card-chip-btn" onclick="event.stopPropagation(); openCourseLinksModal('${sess.code}')" title="روابط المادة">Links</span>` : ''}
+              <span class="card-chip-btn" onclick="event.stopPropagation(); openCourseCapsule('${sess.code}')" title="دليل المادة">Guide</span>
             </div>
           </div>
 
@@ -3418,12 +3418,12 @@ const WG_ICON = {
   bars: `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>`
 };
 
-function renderGuideSection(id, type, icon, label, badge, body) {
+function renderGuideSection(id, type, ico, label, badge, body) {
   const collapsed = !!guideCollapsed[id];
   return `
     <section class="wg-sec wg-${type} ${collapsed ? 'collapsed' : ''}">
       <div class="wg-sec-head">
-        <span class="wg-sec-icon">${icon}</span>
+        <span class="wg-sec-icon">${(typeof ICONS !== 'undefined' && ICONS[ico]) ? icon(ico) : ico}</span>
         <span class="wg-sec-label">${label}</span>
         <div class="wg-sec-actions">
           ${badge}
@@ -3461,42 +3461,38 @@ function renderGuideCard(activeItem, course, availableWeeks, courseItems = []) {
   const lectureBody = `
     <div class="wg-sec-title" dir="auto">${activeItem.lectures}</div>
     ${activeItem.slides_note ? `
-      <div class="wg-sec-sub" style="display:flex;align-items:flex-start;gap:6px;color:#38bdf8;font-weight:600;margin-top:2px;" dir="auto">
-        <span>📌</span><span>${activeItem.slides_note}</span>
-      </div>` : ''}
+      <div class="wg-callout is-info" dir="auto">${activeItem.slides_note}</div>` : ''}
     ${(activeItem.slides_url || activeItem.recordings_url || activeItem.attendance_notes_url || activeItem.summary_url || lectureExtraPills.length > 0) ? `
       <div class="wg-pills">
         ${activeItem.slides_url ? `
           <a href="${activeItem.slides_url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
-            <span class="wg-pill-ico">📘</span><span class="wg-pill-text" dir="auto">السلايدات (Slides)</span>${WG_ICON.ext}
+            <span class="wg-pill-ico">${icon('doc')}</span><span class="wg-pill-text" dir="auto">السلايدات (Slides)</span>${WG_ICON.ext}
           </a>` : ''}
         ${activeItem.recordings_url ? `
           <a href="${activeItem.recordings_url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
-            <span class="wg-pill-ico">🎙️</span><span class="wg-pill-text" dir="auto">تسجيل المحاضرة</span>${WG_ICON.ext}
+            <span class="wg-pill-ico">${icon('mic')}</span><span class="wg-pill-text" dir="auto">تسجيل المحاضرة</span>${WG_ICON.ext}
           </a>` : ''}
         ${activeItem.attendance_notes_url ? `
           <a href="${activeItem.attendance_notes_url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
-            <span class="wg-pill-ico">✍️</span><span class="wg-pill-text" dir="auto">نوتس الحضور (Notes)</span>${WG_ICON.ext}
+            <span class="wg-pill-ico">${icon('pencil')}</span><span class="wg-pill-text" dir="auto">نوتس الحضور (Notes)</span>${WG_ICON.ext}
           </a>` : ''}
         ${lectureExtraPills.map(ep => `
           <a href="${ep.url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
-            <span class="wg-pill-ico">${ep.ico || '📄'}</span><span class="wg-pill-text" dir="auto">${ep.text}</span>${WG_ICON.ext}
+            <span class="wg-pill-ico">${icon('link')}</span><span class="wg-pill-text" dir="auto">${ep.text}</span>${WG_ICON.ext}
           </a>`).join('')}
         ${(!activeItem.summaries && lectureExtraPills.length === 0 && activeItem.summary_url) ? `
           <a href="${activeItem.summary_url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
-            <span class="wg-pill-ico">📕</span><span class="wg-pill-text">Notes</span>${WG_ICON.ext}
+            <span class="wg-pill-ico">${icon('book')}</span><span class="wg-pill-text">Notes</span>${WG_ICON.ext}
           </a>` : ''}
       </div>` : ''}
     ${lectureVideos.length > 0 ? `
       <div style="margin-top:6px;">
-        <div style="font-size:12px;font-weight:700;color:var(--wg-cyan);margin-bottom:6px;display:flex;align-items:center;gap:6px;">
-          <span>🎥</span><span>فيديوهات المحاضرة الرسمية (Lecture Videos):</span>
-        </div>
+        <div class="wg-sub-h" dir="rtl">فيديوهات المحاضرة</div>
         <div class="wg-videos">
           ${lectureVideos.map((lv) => `
             <div class="wg-video-row">
               <a href="${lv.url}" target="_blank" rel="noopener noreferrer" class="wg-video-link">
-                <span class="wg-clap">🎬</span>
+                <span class="wg-clap">${icon('play')}</span>
                 <span class="wg-video-title" dir="auto">${lv.title}</span>
               </a>
               <a href="${lv.url}" target="_blank" rel="noopener noreferrer" class="wg-video-go" aria-label="Open video">${WG_ICON.right}</a>
@@ -3509,26 +3505,24 @@ function renderGuideCard(activeItem, course, availableWeeks, courseItems = []) {
   const sheetBody = `
     <div class="wg-sec-title" dir="auto">${activeItem.sheet}</div>
     ${activeItem.sheet_note ? `
-      <div class="wg-sec-sub" style="color:#fbbf24;font-weight:600;display:flex;align-items:flex-start;gap:6px;margin-bottom:2px;" dir="auto">
-        <span>⚠️</span><span>${activeItem.sheet_note}</span>
-      </div>` : ''}
+      <div class="wg-callout is-warn" dir="auto">${activeItem.sheet_note}</div>` : ''}
     ${(activeItem.sheet_url || activeItem.solution_url || activeItem.reference_url || sheetExtraPills.length > 0) ? `
       <div class="wg-pills">
         ${activeItem.sheet_url ? `
           <a href="${activeItem.sheet_url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
-            <span class="wg-pill-ico">📝</span><span class="wg-pill-text" dir="auto">${activeItem.sheet_label || 'ملف الشيت (Sheet)'}</span>${WG_ICON.ext}
+            <span class="wg-pill-ico">${icon('pencil')}</span><span class="wg-pill-text" dir="auto">${activeItem.sheet_label || 'ملف الشيت (Sheet)'}</span>${WG_ICON.ext}
           </a>` : ''}
         ${activeItem.reference_url ? `
           <a href="${activeItem.reference_url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
-            <span class="wg-pill-ico">📖</span><span class="wg-pill-text" dir="auto">المرجع المعتمد (Reference)</span>${WG_ICON.ext}
+            <span class="wg-pill-ico">${icon('book')}</span><span class="wg-pill-text" dir="auto">المرجع المعتمد (Reference)</span>${WG_ICON.ext}
           </a>` : ''}
         ${activeItem.solution_url ? `
           <a href="${activeItem.solution_url}" target="_blank" rel="noopener noreferrer" class="wg-pill wg-pill-solution">
-            <span class="wg-pill-ico">✅</span><span class="wg-pill-text" dir="auto">${activeItem.solution_label || 'الحلول والمسائل المحلولة'}</span>${WG_ICON.ext}
+            <span class="wg-pill-ico">${icon('check')}</span><span class="wg-pill-text" dir="auto">${activeItem.solution_label || 'الحلول والمسائل المحلولة'}</span>${WG_ICON.ext}
           </a>` : ''}
         ${sheetExtraPills.map(ep => `
           <a href="${ep.url}" target="_blank" rel="noopener noreferrer" class="wg-pill ${ep.isSolution ? 'wg-pill-solution' : ''}">
-            <span class="wg-pill-ico">${ep.ico || '📄'}</span><span class="wg-pill-text" dir="auto">${ep.text}</span>${WG_ICON.ext}
+            <span class="wg-pill-ico">${icon('link')}</span><span class="wg-pill-text" dir="auto">${ep.text}</span>${WG_ICON.ext}
           </a>`).join('')}
       </div>` : ''}
   `;
@@ -3549,11 +3543,11 @@ function renderGuideCard(activeItem, course, availableWeeks, courseItems = []) {
             <div class="wg-video-row ${watched ? 'watched' : ''}">
               <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;">
                 <a href="${pl.url}" target="_blank" rel="noopener noreferrer" class="wg-video-link" onclick="markGuideVideoWatched(${i})">
-                  <span class="wg-clap">🎬</span>
+                  <span class="wg-clap">${icon('play')}</span>
                   <span class="wg-video-title" dir="auto">${pl.title}</span>
                 </a>
                 ${pl.note ? `
-                  <div class="wg-video-note-badge" style="font-size:11.5px;color:#fde047;background:rgba(234,179,8,0.12);border:1px solid rgba(234,179,8,0.3);border-radius:6px;padding:3px 8px;margin-right:24px;font-weight:600;line-height:1.45;display:inline-flex;align-items:center;gap:4px;" dir="auto">
+                  <div class="wg-video-note-badge" dir="auto">
                     <span>${pl.note}</span>
                   </div>` : ''}
               </div>
@@ -3565,19 +3559,12 @@ function renderGuideCard(activeItem, course, availableWeeks, courseItems = []) {
   `;
 
   const minutesBody = activeItem.minutes ? `
-    <div style="display:flex;flex-direction:column;gap:8px;">
-      ${activeItem.minutes.the ? `
-        <div style="display:flex;align-items:center;gap:8px;background:rgba(245, 158, 11, 0.12);border:1px solid rgba(245, 158, 11, 0.35);border-radius:10px;padding:10px 13px;font-size:13px;color:#fef3c7;font-weight:700;" dir="auto">
-          <span>📅</span><span>${activeItem.minutes.the}</span>
-        </div>` : ''}
+    <div class="wg-min">
+      ${activeItem.minutes.the ? `<div class="wg-callout is-warn" dir="auto">${activeItem.minutes.the}</div>` : ''}
       ${activeItem.minutes.covered ? `
-        <div style="background:rgba(34, 197, 94, 0.08);border:1px solid rgba(34, 197, 94, 0.25);border-radius:10px;padding:10px 13px;font-size:13px;line-height:1.6;color:var(--wg-text);" dir="auto">
-          <strong style="color:#4ade80;">✅ ما تم شرحه:</strong> ${activeItem.minutes.covered}
-        </div>` : ''}
+        <div class="wg-min-row is-done" dir="auto"><b>ما تم شرحه</b><span>${activeItem.minutes.covered}</span></div>` : ''}
       ${activeItem.minutes.remaining ? `
-        <div style="background:rgba(244, 63, 94, 0.08);border:1px solid rgba(244, 63, 94, 0.25);border-radius:10px;padding:10px 13px;font-size:13px;line-height:1.6;color:var(--wg-text);" dir="auto">
-          <strong style="color:#fb7185;">⏳ المتبقي ولم يُشرح بعد:</strong> ${activeItem.minutes.remaining}
-        </div>` : ''}
+        <div class="wg-min-row is-left" dir="auto"><b>المتبقي</b><span>${activeItem.minutes.remaining}</span></div>` : ''}
     </div>
   ` : '';
 
@@ -3585,20 +3572,18 @@ function renderGuideCard(activeItem, course, availableWeeks, courseItems = []) {
     ${(activeItem.important_notes && activeItem.important_notes.length > 0) ? `
       <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;">
         ${activeItem.important_notes.map(note => `
-          <div style="background:linear-gradient(135deg, rgba(167, 139, 250, 0.1) 0%, rgba(15, 23, 42, 0.6) 100%);border:1px solid rgba(167, 139, 250, 0.28);border-radius:12px;padding:11px 14px;font-size:13px;line-height:1.65;color:#f8fafc;unicode-bidi:plaintext;" dir="auto">
+          <div class="wg-note" dir="auto">
             ${note}
           </div>
         `).join("")}
       </div>` : ''}
     ${(activeItem.summaries && activeItem.summaries.length > 0) ? `
       <div style="display:flex;flex-direction:column;gap:6px;margin-top:2px;">
-        <div style="font-size:12px;font-weight:700;color:var(--wg-purple);margin-bottom:2px;display:flex;align-items:center;gap:6px;">
-          <span>📑</span><span>التلخيصات المعتمدة (Summaries):</span>
-        </div>
+        <div class="wg-sub-h" dir="rtl">التلخيصات</div>
         <div class="wg-pills">
           ${activeItem.summaries.map(s => `
             <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
-              <span class="wg-pill-ico">📕</span><span class="wg-pill-text" dir="auto">${s.title}</span>${WG_ICON.ext}
+              <span class="wg-pill-ico">${icon('book')}</span><span class="wg-pill-text" dir="auto">${s.title}</span>${WG_ICON.ext}
             </a>
           `).join('')}
         </div>
@@ -3617,7 +3602,7 @@ function renderGuideCard(activeItem, course, availableWeeks, courseItems = []) {
           <div class="wg-name" dir="auto">${course.name}</div>
           ${activeItem.status_badge ? `
             <div style="margin-top:5px;">
-              <span style="font-size:11px;font-weight:700;color:#f59e0b;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);padding:2px 9px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;">
+              <span class="wg-badge">
                 ${activeItem.status_badge}
               </span>
             </div>` : ''}
@@ -3635,19 +3620,19 @@ function renderGuideCard(activeItem, course, availableWeeks, courseItems = []) {
             ${WG_ICON.down}
           </label>
           ${activeItem.code === 'MDP G111' ? `
-            <button class="capsule-pill-btn cad-hub-pill" style="font-size:11px !important;" onclick="setView('cad')">⚡ SolidWorks Hub Pro</button>
+            <button class="wg-hub-btn" onclick="setView('cad')">SolidWorks hub ${icon('chevron')}</button>
           ` : ''}
         </div>
       </div>
 
       ${availableWeeks.length > 1 ? `
-        <div style="display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;">
+        <div class="wg-weeks">
           ${availableWeeks.map(w => {
             const wObj = courseItems.find(ci => ci.week === w);
             const wLbl = (wObj && wObj.week_label) ? wObj.week_label : formatGuideWeekLabel(w);
             const isSel = w === selectedGuideWeek;
             return `
-              <button onclick="selectGuideWeek('${w}')" style="flex-shrink:0;padding:6px 12px;border-radius:999px;font-size:11.5px;font-weight:800;cursor:pointer;border:1px solid ${isSel ? course.color : 'var(--border)'};background:${isSel ? course.color : 'var(--surface-alt)'};color:${isSel ? '#08121e' : 'var(--text-muted)'};transition:all 0.18s ease;">
+              <button class="wg-week-pill ${isSel ? 'active' : ''}" onclick="selectGuideWeek('${w}')" aria-pressed="${isSel}">
                 ${wLbl}
               </button>
             `;
@@ -3674,77 +3659,61 @@ function renderGuideCard(activeItem, course, availableWeeks, courseItems = []) {
       </div>
 
       ${activeItem.code === 'MDP G121' ? `
-        <div class="wg-quiz-hub-box" style="margin-bottom:16px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg, rgba(56,189,248,0.16) 0%, rgba(2,132,199,0.06) 100%);border:1.5px solid rgba(56,189,248,0.45);box-shadow:0 8px 24px rgba(0,0,0,0.15);">
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span style="font-size:22px;">⚡</span>
-              <h3 style="margin:0;font-size:15px;font-weight:800;color:#38bdf8;">Quiz 1 Guide | Crystal Structure (5 Marks)</h3>
-            </div>
-            <span style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(56,189,248,0.2);color:#38bdf8;border:1px solid rgba(56,189,248,0.4);">🎯 5 درجات • مدرج 7104</span>
+        <div class="wg-feature">
+          <div class="wg-feature-top">
+            <span class="wg-feature-kicker">Quiz 1 guide</span>
+            <span class="wg-feature-tag" dir="rtl">5 درجات · مدرج 7104</span>
           </div>
-          <div style="font-size:12.5px;color:var(--text-main);margin:0 0 10px 0;line-height:1.6;background:rgba(255,255,255,0.04);padding:10px 12px;border-radius:10px;border-left:3px solid #f59e0b;">
-            <div style="color:#fde047;font-weight:700;margin-bottom:4px;">🎯 ملاحظات المعيد ونظام الامتحان:</div>
-            <div>• مفيش أسئلة نظري إن شاء الله — الأسئلة مسائل وتطبيقات شبه اللي اتحلت في السكشن بالظبط.</div>
-            <div>• الشيت فيه حاجات مش بتيجي في الامتحان، فالمذاكرة الأساسية تكون من سلايدات السكشن مع حل الأسئلة اللي فيها + كويز وأسينمنت السنة اللي فاتت.</div>
+          <h3 class="wg-feature-title">Crystal Structure</h3>
+          <div class="wg-feature-block" dir="rtl">
+            <b>ملاحظات المعيد</b>
+            <p>مفيش أسئلة نظري إن شاء الله — الأسئلة مسائل وتطبيقات شبه اللي اتحلت في السكشن بالظبط.</p>
+            <p>الشيت فيه حاجات مش بتيجي في الامتحان، فالمذاكرة الأساسية تكون من سلايدات السكشن مع حل الأسئلة اللي فيها + كويز وأسينمنت السنة اللي فاتت.</p>
           </div>
-          <div style="font-size:12px;color:#cbd5e1;margin-bottom:12px;line-height:1.6;">
-            <strong style="color:#38bdf8;">📋 خطة المذاكرة بالترتيب (3 خطوات):</strong><br>
-            1. مذاكرة سلايدات السكشن وحل الأسئلة اللي جواها (الأساس).<br>
-            2. حل كويز السنة اللي فاتت 2025/2026 (محلول ديجيتال وخط إيد).<br>
-            3. للتدريب الزيادة: حل أسينمنت السنة اللي فاتت (شبه الأسئلة اللي معانا جداً).
+          <div class="wg-feature-block" dir="rtl">
+            <b>خطة المذاكرة</b>
+            <ol>
+              <li>مذاكرة سلايدات السكشن وحل الأسئلة اللي جواها (الأساس).</li>
+              <li>حل كويز السنة اللي فاتت 2025/2026 (محلول ديجيتال وخط إيد).</li>
+              <li>للتدريب الزيادة: حل أسينمنت السنة اللي فاتت (شبه الأسئلة اللي معانا جداً).</li>
+            </ol>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <a href="https://drive.google.com/file/d/1Y5_Qf5AIDxCfrk-3xMhINI9qyEO-IDTc/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" class="wg-pill" style="background:#0284c7;color:#fff;font-weight:800;border:none;">
-              <span>📘</span><span>1. Tutorial Slides (سلايدات السكشن - أساسي) ↗</span>
+          <div class="wg-pills">
+            <a href="https://drive.google.com/file/d/1Y5_Qf5AIDxCfrk-3xMhINI9qyEO-IDTc/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" class="wg-pill is-primary">
+              <span class="wg-pill-ico">${icon('doc')}</span><span class="wg-pill-text">Tutorial slides — سلايدات السكشن</span>${WG_ICON.ext}
             </a>
             <a href="https://drive.google.com/drive/folders/1-yeXybwOFT1tQPo8-oVQXAfYAlcpnprr" target="_blank" rel="noopener noreferrer" class="wg-pill">
-              <span>📝</span><span>2. Quiz 2025/2026 + الحلول ↗</span>
+              <span class="wg-pill-ico">${icon('pencil')}</span><span class="wg-pill-text">Quiz 2025/2026 + الحلول</span>${WG_ICON.ext}
             </a>
             <a href="https://drive.google.com/drive/folders/1qmlZ4WhUtwsi6PkgXexuX_5jPVpy0UkP" target="_blank" rel="noopener noreferrer" class="wg-pill">
-              <span>📂</span><span>3. Assignment 2025/2026 + الحلول ↗</span>
+              <span class="wg-pill-ico">${icon('folder')}</span><span class="wg-pill-text">Assignment 2025/2026 + الحلول</span>${WG_ICON.ext}
             </a>
           </div>
         </div>
       ` : ''}
 
       ${activeItem.tool ? `
-        <div class="wg-tool-neon-card" style="margin-bottom:14px;background:linear-gradient(135deg,rgba(54,70,201,0.2) 0%,rgba(210,56,45,0.12) 50%,rgba(15,23,42,0.92) 100%);border:1.5px solid rgba(147,163,255,0.5);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden;box-shadow:0 0 25px rgba(54,70,201,0.25),inset 0 1px 0 rgba(255,255,255,0.15);">
-          <div style="position:absolute;top:-20px;left:-20px;width:110px;height:110px;background:radial-gradient(circle,rgba(210,56,45,0.3) 0%,transparent 70%);pointer-events:none;"></div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-            <span style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(210,56,45,0.25),rgba(54,70,201,0.25));color:#ff8a80;border:1px solid rgba(255,112,100,0.55);border-radius:20px;padding:3px 12px;font-size:11.5px;font-weight:700;letter-spacing:0.4px;box-shadow:0 0 12px rgba(210,56,45,0.25);">
-              ${activeItem.tool.badge || 'Interactive Tool 🛠️'}
-            </span>
-            <span style="font-size:11px;color:#38bdf8;font-family:'JetBrains Mono',monospace;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.3);padding:2px 8px;border-radius:6px;font-weight:600;">SVG Live Simulation 📐</span>
+        <div class="wg-feature">
+          <div class="wg-feature-top">
+            <span class="wg-feature-kicker">${activeItem.tool.badge || 'Interactive tool'}</span>
+            <span class="wg-feature-tag">Live simulation</span>
           </div>
-          <div style="font-size:16px;font-weight:800;color:#ffffff;line-height:1.45;margin-bottom:6px;text-shadow:0 0 12px rgba(147,163,255,0.4);" dir="auto">
-            ${activeItem.tool.title}
-          </div>
-          <div style="font-size:13px;line-height:1.65;color:#cbd5e1;margin-bottom:14px;" dir="auto">
-            ${activeItem.tool.desc || activeItem.tool.description}
-          </div>
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-            <a href="${activeItem.tool.url || activeItem.tool.link}" class="wg-tool-launch-btn" style="display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#3646c9 0%,#d2382d 100%);color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;padding:9px 20px;border-radius:8px;box-shadow:0 4px 16px rgba(210,56,45,0.4),0 0 12px rgba(54,70,201,0.3);transition:all .2s ease;">
-              <span>فتح الأداة التفاعلية</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-            </a>
-          </div>
+          <h3 class="wg-feature-title" dir="auto">${activeItem.tool.title}</h3>
+          <p class="wg-feature-desc" dir="auto">${activeItem.tool.desc || activeItem.tool.description || ''}</p>
+          <a href="${activeItem.tool.url || activeItem.tool.link}" class="wg-feature-btn" dir="rtl">فتح الأداة التفاعلية ${WG_ICON.ext}</a>
         </div>
       ` : ''}
 
       ${activeItem.status_note ? `
-        <div class="wg-status-banner" style="margin-bottom:14px;background:linear-gradient(135deg,rgba(245,158,11,0.14) 0%,rgba(15,23,42,0.85) 100%);border:1.5px solid rgba(245,158,11,0.4);border-radius:12px;padding:12px 16px;color:#fef3c7;font-size:13px;line-height:1.6;font-weight:700;display:flex;align-items:center;gap:10px;box-shadow:0 0 16px rgba(245,158,11,0.15);" dir="auto">
-          <span style="font-size:19px;flex-shrink:0;">⏳</span>
-          <span>${activeItem.status_note}</span>
-        </div>
+        <div class="wg-callout is-warn" dir="auto">${activeItem.status_note}</div>
       ` : ''}
 
-      ${activeItem.minutes ? renderGuideSection("minutes", "lecture", "📋", activeItem.minutes.the ? "ملخص المحاضرة وتحديثات التيك هوم (Lecture Minutes)" : "ملخص المحاضرة (Lecture Minutes)", `
-        <span class="wg-status wg-status-tone wg-static">⚡ <span>Official</span></span>`, minutesBody) : ''}
-      ${activeItem.lectures ? renderGuideSection("lecture", "lecture", "📘", "Lecture", statusBtn("lecture", !!st.lecture), lectureBody) : ''}
-      ${activeItem.sheet ? renderGuideSection("sheet", "sheet", "📝", "Sheet", statusBtn("sheet", !!st.sheet), sheetBody) : ''}
-      ${hasPractice ? renderGuideSection("practice", "practice", "🎯", "Practice", practiceBadge, practiceBody) : ''}
-      ${(activeItem.important_notes || activeItem.summary_url || activeItem.summaries) ? renderGuideSection("notes", "notes", "💡", (activeItem.summaries && activeItem.summaries.length > 0) ? "التلخيصات والملاحظات (Summaries & Notes)" : (activeItem.important_notes ? "الملاحظات والتنبيهات العامة (Important Notes)" : "Quick Notes"), `
-        <span class="wg-status wg-status-tone wg-static">${activeItem.important_notes ? '📢 <span>Announcements</span>' : '📎 <span>1 file</span>'}</span>`, notesBody) : ''}
+      ${activeItem.minutes ? renderGuideSection("minutes", "minutes", "clipboard", "Lecture minutes", `
+        <span class="wg-status wg-static"><span>Official</span></span>`, minutesBody) : ''}
+      ${activeItem.lectures ? renderGuideSection("lecture", "lecture", "doc", "Lecture", statusBtn("lecture", !!st.lecture), lectureBody) : ''}
+      ${activeItem.sheet ? renderGuideSection("sheet", "sheet", "pencil", "Sheet", statusBtn("sheet", !!st.sheet), sheetBody) : ''}
+      ${hasPractice ? renderGuideSection("practice", "practice", "target", "Practice", practiceBadge, practiceBody) : ''}
+      ${(activeItem.important_notes || activeItem.summary_url || activeItem.summaries) ? renderGuideSection("notes", "notes", "sparkle", (activeItem.summaries && activeItem.summaries.length > 0) ? "Summaries & notes" : (activeItem.important_notes ? "Important notes" : "Quick notes"), "", notesBody) : ''}
     </div>
   `;
 }
@@ -3804,85 +3773,72 @@ function renderGuideScreen() {
   `;
 }
 
-function renderDriveScreen() {
-  const container = document.getElementById("viewContainer");
-  const searchQuery = window._driveSearchQuery || "";
-  const filteredCourses = Object.entries(COURSES).filter(([code, c]) => code.toLowerCase().includes(searchQuery.toLowerCase()) || c.name.toLowerCase().includes(searchQuery.toLowerCase()));
-
-  container.innerHTML = `
-    <div class="vault-container">
-      <div class="view-back-bar">
-        <button class="view-back-btn" onclick="setView('week')">
-          <span>◀</span><span>الرجوع للجدول</span>
-        </button>
-        <span style="font-size:12px;font-weight:800;color:var(--text-muted);">ACADEMIC VAULT</span>
+function driveCourseCardHtml(code, c) {
+  const d = DRIVE_DATA[code] || { folder: MAIN_SEMESTER_DRIVE, lectures: MAIN_SEMESTER_DRIVE, sheets: MAIN_SEMESTER_DRIVE, exams: MAIN_SEMESTER_DRIVE };
+  const tile = (url, ico, label) => `
+    <button type="button" class="mat-tile" onclick="openSafeDriveLink('${url || MAIN_SEMESTER_DRIVE}')">${icon(ico)}<span>${label}</span></button>`;
+  const row = (onclick, ico, color, label) => `
+    <button type="button" class="mat-row" onclick="${onclick}">
+      <span class="mat-row-ic" style="--ic:${color}">${icon(ico)}</span><span class="mat-row-t">${label}</span>${icon('chevron', 'chev')}
+    </button>`;
+  return `
+    <div class="course-card mat-card" style="--c:${c.hex || c.color}">
+      <div class="mat-head">
+        <span class="cap-code" style="--c:${c.hex || c.color}">${code}</span>
+        <span class="mat-name">${c.name}</span>
       </div>
-
-      <div class="vault-hero">
-        <div class="vault-hero-top">
-          <div class="vault-title"><span>📂</span><span>Academic Vault</span></div>
-          <span style="font-size:11px;font-family:'JetBrains Mono';color:var(--accent)">BATCH 30</span>
-        </div>
-        <div class="vault-search-box">
-          <svg style="width:16px;height:16px;fill:var(--text-muted)" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-          <input type="text" id="driveSearchInput" placeholder="ابحث عن المادة..." value="${searchQuery}" oninput="handleDriveSearch(this.value)">
-        </div>
-        <div class="vault-main-links">
-          <div class="vault-btn-primary" onclick="openSafeDriveLink('${MAIN_SEMESTER_DRIVE}')"><span>📁 Batch 30 Drive</span><span>↗</span></div>
-          <div class="vault-btn-archive" onclick="openSafeDriveLink('${ARCHIVE_BATCH29_DRIVE}')"><span>🗄 Batch 29 Archive</span><span>↗</span></div>
-        </div>
+      <div class="mat-tiles">
+        ${tile(d.lectures, 'slides', 'Slides')}
+        ${tile(d.sheets, 'pencil', 'Sheets')}
+        ${tile(d.exams, 'exam', 'Exams')}
+        ${tile(d.folder, 'folder', 'Folder')}
       </div>
-      <div class="courses-grid">
-        ${filteredCourses.map(([code, c]) => {
-          const d = DRIVE_DATA[code] || { folder: MAIN_SEMESTER_DRIVE, lectures: MAIN_SEMESTER_DRIVE, sheets: MAIN_SEMESTER_DRIVE, exams: MAIN_SEMESTER_DRIVE };
-          const isDynamics = (code === "EMC G101");
-          const isMaterials = (code === "MDP G121");
-          const isSolidWorks = (code === "MDP G111");
-          const isMarketing = (code === "GEN G119");
-          const hasCustomLinks = !!COURSE_CUSTOM_LINKS[code];
-
-          return `
-            <div class="course-card" style="--c: ${c.color}">
-              <div style="font-family:'JetBrains Mono';font-size:14px;font-weight:800;color:${c.color}">${code}</div>
-              <div style="font-size:12px;color:var(--text-muted);font-weight:700">${c.name}</div>
-              <div class="category-icons-grid">
-                <div class="cat-icon-btn" onclick="openSafeDriveLink('${d.lectures || MAIN_SEMESTER_DRIVE}')"><span>📑</span><span>Slides</span></div>
-                <div class="cat-icon-btn" onclick="openSafeDriveLink('${d.sheets || MAIN_SEMESTER_DRIVE}')"><span>📝</span><span>Sheets</span></div>
-                <div class="cat-icon-btn" onclick="openSafeDriveLink('${d.exams || MAIN_SEMESTER_DRIVE}')"><span>🎯</span><span>Exams</span></div>
-                <div class="cat-icon-btn" onclick="openSafeDriveLink('${d.folder || MAIN_SEMESTER_DRIVE}')"><span>📂</span><span>Folder</span></div>
-              </div>
-              <div style="display:flex;flex-direction:column;gap:6px;margin-top:auto;">
-                ${isSolidWorks ? `
-                  <div class="capsule-open-btn" style="color:#10b981;border-color:rgba(16,185,129,0.3);" onclick="setView('cad')">
-                    <span>⚡ SolidWorks Hub Pro</span><span>↗</span>
-                  </div>
-                ` : ''}
-                ${isDynamics ? `
-                  <div class="capsule-roadmap-open-btn" onclick="openDynamicsRoadmapModal()">
-                    <span>🗺️️ Dynamics Roadmap</span><span>↗</span>
-                  </div>
-                ` : ''}
-                ${isMaterials ? `
-                  <div class="capsule-mat-roadmap-open-btn" onclick="openMaterialsRoadmapModal()">
-                    <span>🗺️ Materials Science Roadmap</span><span>↗</span>
-                  </div>
-                ` : ''}
-                ${hasCustomLinks ? `
-                  <div class="capsule-links-open-btn" onclick="openCourseLinksModal('${code}')">
-                    <span>🔗 Course Links & Hub</span><span>↗</span>
-                  </div>
-                ` : ''}
-                <div class="capsule-open-btn" onclick="openCourseCapsule('${code}')">
-                  <span>💡 Survival Capsule & Tips</span><span>↗</span>
-                </div>
-              </div>
-            </div>`;
-        }).join("")}
+      <div class="mat-rows">
+        ${code === "MDP G111" ? row("setView('cad')", 'sparkle', '#34C759', 'SolidWorks hub') : ''}
+        ${code === "EMC G101" ? row('openDynamicsRoadmapModal()', 'target', '#5856D6', 'Dynamics roadmap') : ''}
+        ${code === "MDP G121" ? row('openMaterialsRoadmapModal()', 'target', '#FF9500', 'Materials roadmap') : ''}
+        ${COURSE_CUSTOM_LINKS[code] ? row(`openCourseLinksModal('${code}')`, 'link', '#AF52DE', 'Course links') : ''}
+        ${row(`openCourseCapsule('${code}')`, 'book', 'var(--accent)', 'Course capsule & tips')}
       </div>
     </div>`;
 }
 
-function handleDriveSearch(val) { window._driveSearchQuery = val; renderDriveScreen(); }
+function driveGridHtml() {
+  const q = (window._driveSearchQuery || "").toLowerCase();
+  const list = Object.entries(COURSES).filter(([code, c]) => code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q));
+  return list.length
+    ? list.map(([code, c]) => driveCourseCardHtml(code, c)).join("")
+    : `<div class="mat-empty">No course matches “${escHtml(window._driveSearchQuery || "")}”</div>`;
+}
+
+function renderDriveScreen() {
+  const container = document.getElementById("viewContainer");
+  const searchQuery = window._driveSearchQuery || "";
+  container.innerHTML = `
+    <div class="vault-container">
+      <div class="mat-top">
+        <label class="mat-search">
+          ${icon('search')}
+          <input type="search" id="driveSearchInput" placeholder="Search courses" value="${escHtml(searchQuery)}" oninput="handleDriveSearch(this.value)" autocomplete="off">
+        </label>
+        <div class="mat-drives">
+          <button type="button" class="mat-drive is-main" onclick="openSafeDriveLink('${MAIN_SEMESTER_DRIVE}')">
+            <span class="mat-drive-ic">${icon('folder')}</span><span class="mat-drive-t"><b>Batch 30 Drive</b><small>Everything this term</small></span>${icon('chevron', 'chev')}
+          </button>
+          <button type="button" class="mat-drive" onclick="openSafeDriveLink('${ARCHIVE_BATCH29_DRIVE}')">
+            <span class="mat-drive-ic">${icon('archive')}</span><span class="mat-drive-t"><b>Batch 29 archive</b><small>Last year's files</small></span>${icon('chevron', 'chev')}
+          </button>
+        </div>
+      </div>
+      <div class="courses-grid mat-grid" id="driveGrid">${driveGridHtml()}</div>
+    </div>`;
+}
+
+function handleDriveSearch(val) {
+  window._driveSearchQuery = val;
+  const grid = document.getElementById("driveGrid");
+  if (grid) grid.innerHTML = driveGridHtml(); else renderDriveScreen();
+}
 
 // ==========================================================================
 // SolidWorks CAD Master Pro - Streamlined & Actionable UI
@@ -3953,7 +3909,7 @@ function renderCadHubScreen() {
         </button>
         <div class="cad-top-actions">
           <button class="cad-wake-lock-btn ${screenWakeLock ? 'active' : ''}" id="cadWakeLockBtn" onclick="toggleScreenWakeLock()" title="تثبيت إضاءة الشاشة في المعمل">
-            <span>💡</span><span>${screenWakeLock ? 'Screen ON' : 'Lab Mode'}</span>
+            ${icon('today')}<span>${screenWakeLock ? 'Screen stays on' : 'Lab mode'}</span>
           </button>
         </div>
       </div>
@@ -3962,9 +3918,9 @@ function renderCadHubScreen() {
       <header class="cad-header-box">
         <div class="cad-kicker">
           <span class="cad-pulse-dot"></span>
-          <span>MDP G111 • SOLIDWORKS STUDIO</span>
+          <span>MDP G111 · CAD</span>
         </div>
-        <h1 class="cad-title">SolidWorks Studio & CAD Hub ⚙️</h1>
+        <h1 class="cad-title">SolidWorks studio</h1>
         <p class="cad-subtitle">كل شيتات الكاد، رسومات البارتات، التجميعة، ولوحات الرسم من مكان واحد.</p>
 
         <!-- Fast Filter Tabs -->
@@ -3974,7 +3930,7 @@ function renderCadHubScreen() {
                     onclick="setCadFilter('${tab.id}')"
                     role="tab"
                     aria-selected="${cadActiveFilter === tab.id}">
-              ${tab.id === 'sheet-4' ? '🎯 ' : ''}${tab.label}
+              ${tab.id === 'all' ? 'All' : tab.label}
             </button>
           `).join('')}
         </div>
@@ -3995,7 +3951,7 @@ function renderCadHubScreen() {
                   <div class="cad-badges-row">
                     <span class="cad-sheet-badge" style="--c-accent: ${sheet.color || '#10b981'};">${sheet.sheetNum}</span>
                     <span class="cad-type-badge">${sheet.badge}</span>
-                    ${isFeatured ? '<span class="cad-exam-badge">⭐ Exam Project</span>' : ''}
+                    ${isFeatured ? '<span class="cad-exam-badge">Exam project</span>' : ''}
                   </div>
                   <h2 class="cad-piece-name" dir="auto">${sheet.title}</h2>
                   ${sheet.tagline ? `<div class="cad-piece-sub" dir="auto">${sheet.tagline}</div>` : ''}
@@ -4005,9 +3961,9 @@ function renderCadHubScreen() {
               <!-- PDF Drawings Section -->
               <div class="cad-section-box">
                 <div class="cad-sec-heading">
-                  <span class="cad-sec-icon">📐</span>
-                  <span>ملفات الرسم والشيتات (PDF Drawings)</span>
-                  <span class="cad-count-tag">${(sheet.pdfs || []).length} ملف</span>
+                  <span class="cad-sec-icon">${icon('doc')}</span>
+                  <span>Drawings</span>
+                  <span class="cad-count-tag">${(sheet.pdfs || []).length}</span>
                 </div>
                 <div class="cad-pdfs-list">
                   ${(sheet.pdfs || []).map(pdf => `
@@ -4035,8 +3991,7 @@ function renderCadHubScreen() {
               ${specialVideo ? `
                 <div class="cad-special-midterm-wrap">
                   <div class="cad-special-header">
-                    <span class="cad-fire-icon">🔥</span>
-                    <span>فيديو مراجعة الميدتيرم وطريقة الامتحان 🎯</span>
+                    <span>مراجعة الميدتيرم وطريقة الامتحان</span>
                   </div>
                   <a href="${specialVideo.url}" target="_blank" rel="noopener noreferrer" class="cad-special-video-box">
                     <div class="cad-special-content">
@@ -4054,9 +4009,9 @@ function renderCadHubScreen() {
               <!-- Video Tutorials Section -->
               <div class="cad-section-box">
                 <div class="cad-sec-heading">
-                  <span class="cad-sec-icon">🎬</span>
-                  <span>فيديوهات الشرح والتطبيق (Video Tutorials)</span>
-                  ${regularVideos.length > 0 ? `<span class="cad-count-tag">${regularVideos.length} فيديو</span>` : ''}
+                  <span class="cad-sec-icon is-video">${icon('play')}</span>
+                  <span>Videos</span>
+                  ${regularVideos.length > 0 ? `<span class="cad-count-tag">${regularVideos.length}</span>` : ''}
                 </div>
                 ${regularVideos.length > 0 ? `
                   <div class="cad-videos-list">
@@ -4077,7 +4032,6 @@ function renderCadHubScreen() {
                   </div>
                 ` : `
                   <div class="cad-empty-practice-box" dir="auto">
-                    <span>📐</span>
                     <div>ملفات التمارين والمساقط أعلاه كافية ومصممة للتدريب الذاتي في السكشن والمعمل.</div>
                   </div>
                 `}
@@ -4090,11 +4044,11 @@ function renderCadHubScreen() {
       <!-- Quick Shortcuts Drawer / Cheatsheet Box -->
       <div class="cad-shortcuts-drawer">
         <div class="cad-drawer-head" onclick="toggleCadShortcutsDrawer()">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <span style="font-size:18px;">⚡</span>
+          <div class="cad-dh">
+            <span class="cad-dh-ic">${icon('zap')}</span>
             <div>
-              <div style="font-weight:800;font-size:13.5px;color:#f8fafc;">إسعافات واختصارات سريعة في المعمل (Shortcuts Cheat Sheet)</div>
-              <div style="font-size:11px;color:#94a3b8;">أهم الأوامر المنقذة: قوس مماس (A)، في وشك (Ctrl+8)، الموديل تاه (F)...</div>
+              <div class="cad-dh-t">Shortcuts cheat sheet</div>
+              <div class="cad-dh-s" dir="rtl">قوس مماس (A)، في وشك (Ctrl+8)، الموديل تاه (F)…</div>
             </div>
           </div>
           <button class="cad-drawer-toggle-btn" id="cadDrawerToggleBtn" aria-expanded="false" type="button">
@@ -4119,14 +4073,9 @@ function renderCadHubScreen() {
           </div>
           <div style="margin-top:12px;">
             <a href="https://drive.google.com/file/d/1L3sQoOHH1M2o57PDNMIqmAp0c1gEEOrD/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" class="cad-download-pdf-btn">
-              <div style="display:flex;align-items:center;gap:8px;">
-                <span style="font-size:16px;">📥</span>
-                <div>
-                  <div style="font-weight:800;">ملخص الاختصارات المعتمد (PDF)</div>
-                  <div style="font-size:9.5px;color:var(--text-muted);">تحميل مباشر من درايف الدفعة</div>
-                </div>
-              </div>
-              <span style="font-size:13px;color:var(--c-mdp1);font-weight:800;">تحميل ↗</span>
+              <span class="cad-dl-ic">${icon('doc')}</span>
+              <span class="cad-dl-t"><b>Shortcuts summary (PDF)</b><small dir="rtl">تحميل مباشر من درايف الدفعة</small></span>
+              ${icon('chevron', 'chev')}
             </a>
           </div>
         </div>
@@ -4159,7 +4108,7 @@ function renderCadStreamGrid() {
   if (list.length === 0) {
     grid.innerHTML = `
       <div style="grid-column: 1/-1;text-align:center;padding:24px;color:var(--text-muted);font-size:12px;">
-        اكتب كلمة تانية، زي: قوس، عمودي، بعد، تجميع 🔍
+        اكتب كلمة تانية، زي: قوس، عمودي، بعد، تجميع
       </div>
     `;
     return;
