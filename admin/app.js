@@ -50,7 +50,11 @@
     lock: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',
     cal: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14h2M14 14h2M8 17h2',
     key: 'M14.5 4a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM10.6 13.4L3 21M6 18l2 2M8 16l2 2',
-    hourglass: 'M6 3h12M6 21h12M7 3v4l5 5-5 5v4M17 3v4l-5 5 5 5v4'
+    hourglass: 'M6 3h12M6 21h12M7 3v4l5 5-5 5v4M17 3v4l-5 5 5 5v4',
+    sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+    moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
+    auto: 'M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18',
+    gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'
   };
 
   const COURSE_LIST = [
@@ -294,6 +298,32 @@
     return (cap && cap.data.name) || courseName(code);
   }
 
+  // ------------------------------------------------------------------ theme (auto / light / dark)
+
+  const THEME_KEY = 'm30-theme';
+  const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  function getTheme() { try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch (e) { return 'auto'; } }
+  const isDark = () => { const t = getTheme(); return t === 'dark' || (t === 'auto' && darkQuery.matches); };
+  function applyTheme(t) {
+    try { if (t === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, t); } catch (e) { /* private mode */ }
+    if (t === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', t);
+    syncThemeColor();
+  }
+  function syncThemeColor() {
+    const color = isDark() ? '#000000' : '#F5F5F7';
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', color));
+    document.querySelectorAll('.theme-btn').forEach((b) => {
+      b.replaceChildren(icon(isDark() ? 'sun' : 'moon'));
+      b.setAttribute('aria-label', isDark() ? 'خلّيه فاتح' : 'خلّيه غامق');
+      b.title = b.getAttribute('aria-label');
+    });
+    const t = getTheme();
+    document.querySelectorAll('.seg-lg [data-theme-value]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.themeValue === t)));
+  }
+  darkQuery.addEventListener('change', () => { if (getTheme() === 'auto') syncThemeColor(); });
+  const themeButton = () => h('button', { type: 'button', class: 'icon-btn theme-btn', onClick: () => applyTheme(isDark() ? 'light' : 'dark') });
+
   // ------------------------------------------------------------------ API
 
   async function api(method, path, body) {
@@ -431,7 +461,8 @@
       return { name: 'course', code, coll, id: d || null };
     }
     if (a === 'announcements') return { name: 'course', code: null, coll: 'announcements', id: b || null };
-    if (['activity', 'members', 'me', 'courses'].includes(a)) return { name: a };
+    if (a === 'me' || a === 'settings') return { name: 'settings' };
+    if (['activity', 'members', 'courses'].includes(a)) return { name: a };
     return { name: 'home' };
   }
   const go = (hash) => { if (location.hash !== hash) location.hash = hash; else render(); };
@@ -684,10 +715,11 @@
     if (route.name === 'members' && !isAdmin() && !leadCourses().length && !activeCourses().length) route.name = 'home';
     if (route.name === 'course' && route.coll === 'announcements' && !isAdmin() && !itemsOf('announcements').length) route.name = 'home';
     S.route = route;
-    const views = { home: viewHome, courses: viewCourses, course: viewCourse, activity: viewActivity, members: viewMembers, me: viewMe };
+    const views = { home: viewHome, courses: viewCourses, course: viewCourse, activity: viewActivity, members: viewMembers, settings: viewSettings };
     const main = h('main', { id: 'main', class: 'main', tabindex: '-1' });
     $('#app').replaceChildren(h('div', { class: 'shell' }, sidebar(route), main, tabbar(route), h('div', { class: 'fade-bottom', 'aria-hidden': 'true' })));
     views[route.name](main, route);
+    syncThemeColor();
     const keepScroll = route.name === 'course' && S.lastRouteKey === routeKey(route);
     if (!keepScroll) window.scrollTo(0, 0);
     S.lastRouteKey = routeKey(route);
@@ -712,7 +744,7 @@
     const showMembers = isAdmin() || leadCourses().length || activeCourses().length;
     return h('aside', { class: 'sidebar', 'aria-label': 'القائمة' },
       h('div', { class: 'brand' }, h('span', { class: 'brand-mark' }, icon('brand')),
-        h('div', { class: 'brand-text' }, h('b', null, 'mecha30'), h('span', null, 'لوحة تحكم التيمات'))),
+        h('div', { class: 'brand-text' }, h('b', null, 'mecha30'), h('span', null, 'لوحة تحكم التيمات')), themeButton()),
       h('nav', { class: 'nav', 'aria-label': 'الأقسام' },
         navLink('#/', 'محتاج يتعمل', 'home', route.name === 'home'),
         navLink('#/activity', 'سجل التعديلات', 'clock', route.name === 'activity'),
@@ -726,10 +758,10 @@
         h('span', { class: 'nav-label' }, 'مواد تانية · مشاهدة بس'),
         others.map((code) => h('a', { href: courseHash(code), class: 'readonly', 'aria-current': route.code === code ? 'page' : null },
           swatch(code), h('span', { class: 'grow ellipsis', dir: 'auto' }, courseName(code)), icon('eye', 'icon-sm'), sr(' — مشاهدة بس')))) : null,
-      h('a', { class: 'me-card', href: '#/me', 'aria-current': route.name === 'me' ? 'page' : null },
+      h('a', { class: 'me-card', href: '#/settings', 'aria-current': route.name === 'settings' ? 'page' : null, 'aria-label': 'الإعدادات — ' + S.me.name },
         avatar(S.me.name),
         h('span', { class: 'who' }, h('b', { class: 'ellipsis' }, S.me.name), h('span', { class: 'ellipsis' }, roleLine())),
-        icon('fwd', 'icon-sm')));
+        icon('gear')));
   }
 
   function tabbar(route) {
@@ -740,7 +772,7 @@
       tab('#/', 'الرئيسية', 'home', route.name === 'home'),
       tab('#/courses', 'المواد', 'book', route.name === 'courses' || route.name === 'course'),
       tab('#/activity', 'السجل', 'clock', route.name === 'activity'),
-      showMembers ? tab('#/members', 'الأعضاء', 'people', route.name === 'members', S.pendingRequests) : tab('#/me', 'حسابي', 'user', route.name === 'me'));
+      showMembers ? tab('#/members', 'الأعضاء', 'people', route.name === 'members', S.pendingRequests) : tab('#/settings', 'الإعدادات', 'gear', route.name === 'settings'));
   }
 
   function topbar(o) {
@@ -822,7 +854,7 @@
             h('span', { class: 'eyebrow tiles-only' }, todayLine(), ' · ', ltr('Week ' + week)),
             h('h1', null, 'محتاج يتعمل'),
             h('p', null, list.length ? `${plural(list.length, 'حاجة واحدة', 'حاجتين', 'حاجات', 'حاجة')} في موادك ${list.length === 1 ? 'مستنياك' : 'مستنيينك'}. الأهم الأول.` : 'كله تمام في موادك. مفيش حاجة متأخرة.')),
-          h('a', { class: 'm-avatar', href: '#/me', 'aria-label': 'حسابك' }, avatar(S.me.name))),
+          h('a', { class: 'm-avatar', href: '#/settings', 'aria-label': 'الإعدادات وحسابك' }, avatar(S.me.name))),
         h('div', { class: 'tiles' },
           tile('دليل متأخر', lateGuides.length, '#FF9500', 'hourglass', lateGuides[0] ? lateGuides[0].href : '#/courses'),
           tile('طلبات انضمام', S.pendingRequests, '#007AFF', 'userplus', '#/members'),
@@ -1710,16 +1742,54 @@
 
   // ------------------------------------------------------------------ me
 
-  function viewMe(main) {
-    main.append(topbar({ backHref: '#/', crumbs: [h('b', null, 'حسابك')] }),
+  function viewSettings(main) {
+    const theme = getTheme();
+    const opts = [['auto', 'تلقائي', 'auto'], ['light', 'فاتح', 'sun'], ['dark', 'غامق', 'moon']];
+    const seg = h('div', { class: 'seg-lg', role: 'radiogroup', 'aria-labelledby': 'h-theme' }, opts.map(([v, label, ic]) =>
+      h('button', { type: 'button', role: 'radio', 'data-theme-value': v, 'aria-checked': String(theme === v), onClick: () => {
+        applyTheme(v);
+        themeNote.textContent = v === 'auto' ? 'بيمشي مع إعدادات جهازك: فاتح بالنهار وغامق بالليل لو جهازك مظبوط كده.' : `اللوحة هتفضل ${label} على الجهاز ده.`;
+      } }, icon(ic), label)));
+    const themeNote = h('p', { class: 'group-note' }, theme === 'auto' ? 'بيمشي مع إعدادات جهازك: فاتح بالنهار وغامق بالليل لو جهازك مظبوط كده.' : `اللوحة هتفضل ${theme === 'dark' ? 'غامق' : 'فاتح'} على الجهاز ده.`);
+
+    const pwErr = errorNote('pw-err');
+    const pwBtn = h('button', { type: 'submit', class: 'btn btn-tinted' }, 'غيّر الباسورد');
+    const pwForm = h('form', { novalidate: true, class: 'group', onSubmit: async (e) => {
+      e.preventDefault();
+      pwErr.hidden = true;
+      const f = new FormData(pwForm);
+      const cur = String(f.get('current') || ''), p1 = String(f.get('new') || ''), p2 = String(f.get('new2') || '');
+      if (!cur) return showError(pwErr, 'اكتب الباسورد الحالي.');
+      if (p1.length < 8) return showError(pwErr, 'الباسورد الجديد لازم يكون 8 حروف على الأقل.');
+      if (p1 !== p2) return showError(pwErr, 'الباسوردين الجداد مش زي بعض.');
+      busyButton(pwBtn, true, 'بيغيّر…');
+      try {
+        await api('POST', 'password', { current: cur, password: p1 });
+        pwForm.reset();
+        toast('اتغيّر الباسورد ✓ والأجهزة التانية خرجت');
+      } catch (ex) { showError(pwErr, ex.message); }
+      busyButton(pwBtn, false, 'غيّر الباسورد');
+    } },
+    h('h2', { class: 'group-title' }, 'الباسورد'),
+    h('div', { class: 'group-box' },
+      h('input', { type: 'email', name: 'username', autocomplete: 'username', value: S.me.email, hidden: true }),
+      textField({ name: 'current', label: 'الحالي', type: 'password', autocomplete: 'current-password', dir: 'ltr' }),
+      textField({ name: 'new', label: 'الجديد', type: 'password', autocomplete: 'new-password', dir: 'ltr', placeholder: '8 حروف على الأقل' }),
+      textField({ name: 'new2', label: 'الجديد تاني', type: 'password', autocomplete: 'new-password', dir: 'ltr' })),
+    pwErr,
+    h('div', { style: { display: 'flex', justifyContent: 'flex-start' } }, pwBtn));
+
+    main.append(topbar({ backHref: '#/', crumbs: [h('b', null, 'الإعدادات')] }),
       h('div', { class: 'content', style: { maxWidth: '640px' } },
-        h('div', { class: 'page-head-row' }, h('div', { class: 'page-head' }, h('h1', null, S.me.name), h('p', null, h('bdi', { dir: 'ltr' }, S.me.email))), avatar(S.me.name)),
-        h('div', { class: 'group' }, h('h2', { class: 'group-title' }, isAdmin() ? 'إنت الأدمن — تقدر تعدّل كل المواد' : 'تيماتك'), teamStatusList()),
-        requestTeamGroup(() => render()),
-        h('div', { class: 'group' }, h('h2', { class: 'group-title' }, 'ملاحظات'),
-          h('div', { class: 'group-box' },
-            h('div', { class: 'field' }, h('span', { class: 'readonly', style: { color: 'var(--ink)' } }, 'الشكل الفاتح والغامق بيمشي مع إعدادات جهازك')),
-            h('div', { class: 'field' }, h('span', { class: 'readonly', style: { color: 'var(--ink)' } }, 'ناسي الباسورد؟ الأدمن يقدر يبعتلك لينك تغيّره')))),
+        h('div', { class: 'page-head' }, h('h1', null, 'الإعدادات')),
+        h('div', { class: 'list settings-id', style: { padding: '16px' } }, avatar(S.me.name),
+          h('div', { style: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: '0' } },
+            h('b', { style: { fontSize: '17px' } }, S.me.name), h('bdi', { dir: 'ltr', class: 'muted', style: { textAlign: 'right' } }, S.me.email),
+            h('span', { class: 'muted', style: { fontSize: '13px' } }, roleLine()))),
+        h('div', { class: 'group' }, h('h2', { class: 'group-title', id: 'h-theme' }, 'المظهر'), seg, themeNote),
+        isAdmin() && !S.teams.length ? null : h('div', { class: 'group' }, h('h2', { class: 'group-title' }, 'تيماتك'), teamStatusList()),
+        isAdmin() ? null : requestTeamGroup(() => render()),
+        pwForm,
         h('button', { type: 'button', class: 'btn btn-danger btn-lg btn-block', onClick: logout }, icon('logout', 'icon-sm'), 'خروج')));
   }
 

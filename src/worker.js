@@ -181,6 +181,7 @@ async function api(request, env, url) {
   if (!c.me) fail(401, 'signed_out', 'سجّل دخول الأول.');
   if (method === 'GET' && parts[0] === 'me') return json(await meView(c));
   if (method === 'POST' && parts[0] === 'memberships' && parts[1] === 'request') return requestMembership(c);
+  if (method === 'POST' && parts[0] === 'password') return changePassword(c);
 
   if (!c.me.isAdmin && !c.me.activeCourses.length) fail(403, 'pending', 'حسابك لسه مستني موافقة ليدر التيم.');
 
@@ -348,6 +349,26 @@ async function requestMembership(c) {
   await c.env.DB.batch([
     c.env.DB.prepare("INSERT INTO memberships (member_id, course, role, status, requested_at) VALUES (?, ?, 'editor', 'pending', ?)").bind(c.me.id, course, Date.now()),
     historyStmt(c, { collection: 'members', item_id: String(c.me.id), course, action: 'request', title: c.me.name, before: null, after: { course } })
+  ]);
+  return json({ ok: true });
+}
+
+// Signed-in member changes their own password. Other devices are signed out.
+async function changePassword(c) {
+  const b = c.body || {};
+  const key = 'p:' + c.me.id;
+  if (await tooManyAttempts(c.env, key)) fail(429, 'slow_down', 'محاولات كتير غلط. استنى ربع ساعة وجرّب تاني.');
+  const m = await c.env.DB.prepare('SELECT pass_hash, pass_salt FROM members WHERE id = ?').bind(c.me.id).first();
+  if (!m || !safeEqual((await hashPassword(String(b.current || ''), m.pass_salt)).hash, m.pass_hash)) {
+    await noteFailure(c.env, key);
+    fail(400, 'bad_password', 'الباسورد الحالي غلط.');
+  }
+  checkPassword(b.password);
+  const { hash, salt } = await hashPassword(b.password);
+  await c.env.DB.batch([
+    c.env.DB.prepare('UPDATE members SET pass_hash = ?, pass_salt = ? WHERE id = ?').bind(hash, salt, c.me.id),
+    c.env.DB.prepare('DELETE FROM sessions WHERE member_id = ? AND token_hash != ?').bind(c.me.id, c.me.tokenHash),
+    c.env.DB.prepare('DELETE FROM attempts WHERE key = ?').bind(key)
   ]);
   return json({ ok: true });
 }
