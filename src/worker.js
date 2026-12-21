@@ -71,7 +71,9 @@ const ADMIN_HEADERS = {
 
 async function adminAsset(request, env, url) {
   let path = url.pathname;
-  if (path === '/' || !/\.[a-z0-9]+$/i.test(path)) path = '/index.html';
+  // The SPA lives in /admin/. Asking for /admin/ (not /admin/index.html)
+  // avoids the assets layer's index.html -> folder redirect.
+  if (path === '/' || path === '/index.html' || !/\.[a-z0-9]+$/i.test(path)) path = '/';
   const target = new URL('/admin' + path, url.origin);
   const res = await env.ASSETS.fetch(new Request(target, request));
   if (res.status === 404) return new Response('Not found', { status: 404 });
@@ -418,8 +420,13 @@ function courseOf(collection, id, data) {
   return data.code;
 }
 
-const URL_KEY = /(^url$|_url$|Url$|^link$)/;
+const URL_KEY = /(^url$|_url$|Url$|^link$|^slides$|^pdf$|^sol$)/;
 const OK_URL = /^(https?:\/\/[^\s<>"]+|[a-z0-9-]+\.html(#[\w-]*)?|javascript:open[A-Za-z0-9]+Modal\(\))$/;
+// Announcement buttons run their `action` on the student site, so only two
+// shapes are allowed: one of the site's open…() functions with plain arguments,
+// or window.open of an https link in a new tab.
+const ARG = "\\s*(?:'[^'\\\\<>`]{0,80}'|\\d{1,4})\\s*";
+const OK_ACTION = new RegExp(`^(?:open[A-Za-z0-9]{1,40}\\((?:${ARG}(?:,${ARG}){0,3})?\\)|window\\.open\\('https:\\/\\/[^'\\\\\\s<>\`]+', ?'_blank'\\))$`);
 
 // Rejects HTML anywhere and unsafe links, so nothing typed in the dashboard can
 // run as code on the student site.
@@ -429,6 +436,7 @@ function checkData(collection, value, path = '') {
     const key = path.split('.').pop().replace(/\[\d+\]$/, '');
     const isUrlField = URL_KEY.test(key) || collection === 'drive';
     if (isUrlField && value && !OK_URL.test(value.trim())) fail(400, 'bad_url', `اللينك في ${path} لازم يبدأ بـ https://`);
+    if (key === 'action' && value && !OK_ACTION.test(value.trim())) fail(400, 'bad_action', `الأكشن في ${path} مش مسموح. استخدم لينك بدل منه.`);
     return;
   }
   if (Array.isArray(value)) return value.forEach((v, i) => checkData(collection, v, `${path}[${i}]`));
@@ -489,8 +497,12 @@ async function saveItem(c, collection, id) {
   const now = Date.now();
   let position = old ? old.position : null;
   if (position === null) {
-    const row = await c.env.DB.prepare('SELECT MAX(position) AS p FROM items WHERE collection = ?').bind(collection).first();
-    position = (row && row.p !== null ? row.p : -1) + 1;
+    // The site shows announcements newest first, so a new one goes on top;
+    // everything else is appended.
+    const top = collection === 'announcements';
+    const row = await c.env.DB.prepare(`SELECT ${top ? 'MIN' : 'MAX'}(position) AS p FROM items WHERE collection = ?`).bind(collection).first();
+    const edge = row && row.p !== null ? row.p : 0;
+    position = top ? edge - 1 : edge + 1;
   }
   const action = !old || old.deleted ? 'create' : 'update';
   await c.env.DB.batch([

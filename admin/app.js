@@ -1,0 +1,1727 @@
+// mecha30 — لوحة تحكم التيمات (admin.mecha30.com)
+// Vanilla JS, no build step. Everything user-typed goes into the DOM as text,
+// never as HTML.
+'use strict';
+
+(function () {
+  // ------------------------------------------------------------------ constants
+
+  const ACADEMIC_YEAR_START = new Date(2026, 8, 19); // same as data.js on the student site
+  const SITE_URL = 'https://mecha30.com';
+
+  const P = {
+    brand: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4',
+    home: 'M3 11l9-8 9 8M5 10v10h14V10',
+    homeFill: 'M12 3.2l8.5 7.2V20.5h-5.5v-6h-6v6H3.5V10.4z',
+    clock: 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',
+    people: 'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8',
+    grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+    book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 5v16',
+    userplus: 'M15 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M8.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 8v6M22 11h-6',
+    user: 'M20 21v-1a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v1M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+    dyn: 'M12 12m-8 0a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 12l5-3',
+    mat: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5',
+    math: 'M5 6h14M5 12h14M5 18h9M17 16l4 4M21 16l-4 4',
+    elec: 'M13 2L4 14h7l-1 8 9-12h-7z',
+    gen: 'M3 17l6-6 4 4 8-8M15 7h6v6',
+    cad: 'M4 20h16M6 16l10-10 2 2-10 10H6z',
+    eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+    external: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+    fwd: 'M15 6l-6 6 6 6',
+    back: 'M9 6l6 6-6 6',
+    down: 'M6 9l6 6 6-6',
+    up: 'M6 15l6-6 6 6',
+    x: 'M6 6l12 12M18 6L6 18',
+    check: 'M5 12.5l4.5 4.5L19 7.5',
+    trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+    plus: 'M12 5v14M5 12h14',
+    play: 'M8 5v14l11-7z',
+    link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+    file: 'M14 3H6v18h12V7zM14 3v4h4',
+    quiz: 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11',
+    megaphone: 'M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12',
+    phone: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',
+    laptop: 'M4 6h16v10H4zM2 19h20',
+    restore: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',
+    copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
+    logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11',
+    alert: 'M12 8v5M12 16.5v.5M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
+    edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
+    lock: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',
+    cal: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14h2M14 14h2M8 17h2',
+    key: 'M14.5 4a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM10.6 13.4L3 21M6 18l2 2M8 16l2 2',
+    hourglass: 'M6 3h12M6 21h12M7 3v4l5 5-5 5v4M17 3v4l-5 5 5 5v4'
+  };
+
+  const COURSE_LIST = [
+    { code: 'EMC G101', name: 'Dynamics', color: '#7C3AED', icon: 'dyn' },
+    { code: 'MDP G121', name: 'Materials Science', color: '#D97706', icon: 'mat' },
+    { code: 'MTH G102', name: 'Linear Algebra', color: '#0284C7', icon: 'math' },
+    { code: 'EPE G113', name: 'Electrical Eng', color: '#EA580C', icon: 'elec' },
+    { code: 'GEN G119', name: 'Marketing', color: '#0891B2', icon: 'gen' },
+    { code: 'MDP G111', name: 'Mech. Drafting', color: '#059669', icon: 'cad' }
+  ];
+  const COURSES = Object.fromEntries(COURSE_LIST.map((c) => [c.code, c]));
+  const slugOf = (code) => code.toLowerCase().replace(/\s+/g, '-');
+  const codeFromSlug = (s) => (COURSE_LIST.find((c) => slugOf(c.code) === s) || {}).code;
+
+  const COLLECTIONS = {
+    guides: { label: 'الدليل الأسبوعي', short: 'الأسابيع', one: 'أسبوع', icon: 'book' },
+    quizzes: { label: 'الكويزات والامتحانات', short: 'الكويزات', one: 'كويز', icon: 'quiz' },
+    assignments: { label: 'الأسايمنتات', short: 'الأسايمنتات', one: 'أسايمنت', icon: 'file' },
+    links: { label: 'اللينكات', short: 'اللينكات', one: 'اللينكات', icon: 'link', single: true },
+    capsules: { label: 'معلومات المادة', short: 'المعلومات', one: 'معلومات المادة', icon: 'grid', single: true },
+    drive: { label: 'الدرايف', short: 'الدرايف', one: 'لينكات الدرايف', icon: 'external', single: true },
+    announcements: { label: 'الإعلانات', short: 'الإعلانات', one: 'إعلان', icon: 'megaphone' }
+  };
+  const COURSE_TABS = ['guides', 'quizzes', 'assignments', 'links', 'capsules', 'drive'];
+
+  // Arabic labels for the fields used across the student site's data.
+  const LABELS = {
+    week: 'الأسبوع', code: 'المادة', id: 'المعرّف', lectures: 'المحاضرات', week_label: 'عنوان الأسبوع',
+    status_badge: 'شارة الحالة', status_note: 'ملاحظة الحالة', slides_url: 'لينك السلايدات', slides_note: 'ملاحظة السلايدات',
+    sheet: 'اسم الشيت', sheet_label: 'زرار الشيت', sheet_url: 'لينك الشيت', sheet_note: 'ملاحظة الشيت',
+    solution_url: 'لينك الحل', solution_label: 'زرار الحل', practice: 'التدريب', playlists: 'فيديوهات الشرح',
+    summaries: 'الملخصات', important_notes: 'ملاحظات مهمة', summary_title: 'عنوان الملخص', summary_url: 'لينك الملخص',
+    lecture_extra_pills: 'أزرار زيادة للمحاضرة', sheet_extra_pills: 'أزرار زيادة للشيت', lecture_videos: 'فيديوهات المحاضرة الرسمية',
+    minutes: 'ملخص اللي حصل في المحاضرة', the: 'الـ Take-home', covered: 'اللي اتشرح', remaining: 'اللي فاضل',
+    tool: 'أداة تفاعلية', reference_url: 'لينك المرجع', recordings_url: 'لينك التسجيلات', attendance_notes_url: 'نوتس الحضور',
+    title: 'العنوان', url: 'اللينك', note: 'ملاحظة', ico: 'أيقونة', text: 'النص', isSolution: 'ده حل؟', desc: 'الوصف',
+    description: 'الوصف', badge: 'شارة', link: 'اللينك', type: 'النوع', instructor: 'الدكتور', dateDisplay: 'التاريخ زي ما يظهر',
+    countdownBadge: 'شارة العد', date: 'التاريخ', start: 'يظهر من', deadline: 'الميعاد', dueDate: 'آخر ميعاد', room: 'المكان',
+    accent: 'اللون', accentName: 'اسم اللون', submissionUrl: 'لينك التسليم', instructions: 'التعليمات', slides: 'لينك السلايدات',
+    pdf: 'لينك الملف', sol: 'لينك الحل', formula: 'القوانين', content: 'المحتوى', solutionUrl: 'لينك الحل', duration: 'المدة',
+    marks: 'الدرجات', officialLinks: 'لينكات رسمية', icon: 'أيقونة', deadlinesByGroup: 'المواعيد حسب السكشن', day: 'اليوم',
+    folderUrl: 'لينك الفولدر', tag: 'التاج', body: 'النص', actions: 'الأزرار', label: 'كلام الزرار', action: 'أكشن',
+    sheets: 'الملفات والشيتات', social: 'السوشيال', videos: 'الفيديوهات', sheetsTitle: 'عنوان قسم الملفات',
+    name: 'اسم المادة', hours: 'الساعات', grading: 'توزيع الدرجات', tips: 'نصايح', links: 'اللينكات',
+    folder: 'فولدر المادة', exams: 'الامتحانات'
+  };
+  const LABELS_BY_COLL = {
+    drive: { lectures: 'المحاضرات', sheets: 'الشيتات' },
+    quizzes: { lectures: 'محاضرات الكويز', sheets: 'شيتات الكويز', practice: 'تدريب' },
+    capsules: { playlists: 'بلاي ليستس' }
+  };
+
+  const LAYOUT = {
+    guides: [
+      { title: 'الأسبوع', keys: ['week', 'week_label', 'status_badge', 'status_note'] },
+      { title: 'المحاضرة', keys: ['lectures', 'slides_url', 'slides_note', 'recordings_url', 'attendance_notes_url', 'lecture_videos', 'lecture_extra_pills', 'minutes'] },
+      { title: 'الشيت والحل', keys: ['sheet', 'sheet_label', 'sheet_url', 'sheet_note', 'solution_url', 'solution_label', 'practice', 'reference_url', 'sheet_extra_pills'] },
+      { title: 'الشرح والملخصات', keys: ['playlists', 'summary_title', 'summary_url', 'summaries', 'tool'] },
+      { title: 'ملاحظات', keys: ['important_notes'] }
+    ],
+    quizzes: [
+      { title: 'الأساسيات', keys: ['title', 'type', 'instructor', 'content', 'marks', 'duration'] },
+      { title: 'الميعاد والمكان', keys: ['date', 'dateDisplay', 'countdownBadge', 'start', 'deadline', 'dueDate', 'room', 'deadlinesByGroup'] },
+      { title: 'الحل والتسليم', keys: ['solutionUrl', 'submissionUrl'] },
+      { title: 'المذاكرة', keys: ['lectures', 'sheets', 'practice', 'formula', 'officialLinks', 'instructions'] },
+      { title: 'الشكل', keys: ['accent', 'accentName'] }
+    ],
+    assignments: [
+      { title: 'الأساسيات', keys: ['title', 'type', 'desc', 'note'] },
+      { title: 'المواعيد', keys: ['day', 'start', 'deadline', 'dueDate', 'deadlinesByGroup'] },
+      { title: 'اللينكات', keys: ['folderUrl', 'solutionUrl'] }
+    ],
+    announcements: [
+      { title: 'الإعلان', keys: ['title', 'tag', 'date', 'body'] },
+      { title: 'الأزرار', keys: ['actions'] }
+    ],
+    links: [
+      { title: 'العنوان', keys: ['title', 'desc', 'sheetsTitle'] },
+      { title: '', keys: ['sheets', 'videos', 'social'] }
+    ],
+    capsules: [
+      { title: 'المادة', keys: ['name', 'hours', 'grading', 'tips'] },
+      { title: '', keys: ['links', 'playlists'] }
+    ],
+    drive: [{ title: 'فولدرات الدرايف', keys: ['folder', 'lectures', 'sheets', 'exams'] }]
+  };
+  const HIDDEN_KEYS = { guides: ['code'], quizzes: ['id', 'code'], assignments: ['id', 'code'], announcements: ['id'], capsules: ['code'] };
+  const REQUIRED = { guides: ['week', 'lectures'], quizzes: ['title'], assignments: ['title'], announcements: ['title'] };
+  const LONG_KEYS = ['lectures', 'body', 'desc', 'tips', 'grading', 'content', 'note', 'status_note', 'sheet_note', 'slides_note', 'covered', 'remaining', 'the', 'description', 'practice'];
+  const DATE_KEYS = ['start', 'deadline', 'dueDate'];
+  const ARRAY_TEMPLATES = {
+    'guides.playlists': { title: '', url: '' }, 'guides.summaries': { title: '', url: '' }, 'guides.lecture_videos': { title: '', url: '' },
+    'guides.lecture_extra_pills': { ico: '📄', text: '', url: '' }, 'guides.sheet_extra_pills': { ico: '📄', text: '', url: '' },
+    'guides.important_notes': '', 'quizzes.instructions': '', 'quizzes.lectures': { id: '', title: '', slides: '' },
+    'quizzes.sheets': { id: '', title: '', pdf: '', sol: '' }, 'quizzes.practice': { id: '', title: '', url: '' },
+    'quizzes.formula': { id: '', title: '' }, 'quizzes.officialLinks': { title: '', url: '', icon: '🔗' },
+    'announcements.actions': { label: '', url: '' }
+  };
+  const BLANK_ITEMS = {
+    guides: { week: '', code: '', lectures: '', slides_url: '', sheet: '', sheet_url: '', solution_url: '', practice: '', playlists: [], summaries: [], important_notes: [], summary_title: '', summary_url: '' },
+    quizzes: { id: '', code: '', title: '', type: 'Quiz', instructor: '', dateDisplay: '', countdownBadge: '', start: '', deadline: '', room: '', submissionUrl: '', instructions: [], lectures: [], sheets: [], practice: [], formula: [] },
+    assignments: { id: '', code: '', title: '', type: 'Assignment', day: '', start: '', deadline: '', folderUrl: '', solutionUrl: '', desc: '', note: '' },
+    announcements: { id: '', date: '', tag: '', title: '', body: '', actions: [] },
+    links: { title: '', desc: '', sheetsTitle: '', sheets: [], videos: [], social: [] },
+    capsules: { code: '', name: '', hours: '', grading: '', tips: '', links: [], playlists: [] },
+    drive: { folder: '', lectures: '', sheets: '', exams: '' }
+  };
+
+  const URL_KEY = /(^url$|_url$|Url$|^link$|^slides$|^pdf$|^sol$)/;
+  const OK_URL = /^(https?:\/\/[^\s<>"]+|[a-z0-9-]+\.html(#[\w-]*)?|javascript:open[A-Za-z0-9]+Modal\(\))$/;
+
+  const VERBS = {
+    create: 'أضاف', update: 'عدّل', delete: 'مسح', restore: 'رجّع',
+    signup: 'عمل حساب جديد', admin: 'عمل حساب الأدمن', approve: 'وافق على انضمام', decline: 'رفض طلب', remove: 'شال من التيم',
+    role: 'غيّر دور', reset: 'عمل لينك باسورد جديد لـ', disable: 'قفل حساب', enable: 'فتح حساب', request: 'طلب ينضم لتيم'
+  };
+
+  // ------------------------------------------------------------------ state
+
+  const S = {
+    me: null, teams: [], courses: [], pendingRequests: 0,
+    items: [], rev: '0', loadedAt: 0,
+    drafts: new Map(),       // "collection/id" -> { data, baseUpdatedAt, isNew, collection, course }
+    route: { name: 'home' },
+    previewOpen: false
+  };
+
+  // ------------------------------------------------------------------ DOM helpers
+
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v == null || v === false) continue;
+        if (k === 'class') el.className = v;
+        else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+        else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
+        else if (k === 'value') el.value = v;
+        else if (k === 'checked' || k === 'disabled' || k === 'selected' || k === 'required') el[k] = !!v;
+        else el.setAttribute(k, v === true ? '' : String(v));
+      }
+    }
+    append(el, kids);
+    return el;
+  }
+  function append(el, kids) {
+    for (const k of kids) {
+      if (k == null || k === false) continue;
+      if (Array.isArray(k)) append(el, k);
+      else el.appendChild(k instanceof Node ? k : document.createTextNode(String(k)));
+    }
+    return el;
+  }
+  const NS = 'http://www.w3.org/2000/svg';
+  function icon(name, cls) {
+    const s = document.createElementNS(NS, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('class', 'icon' + (cls ? ' ' + cls : ''));
+    s.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', P[name] || name);
+    if (name === 'homeFill' || name === 'play') { p.setAttribute('fill', 'currentColor'); p.setAttribute('stroke', 'none'); }
+    s.appendChild(p);
+    return s;
+  }
+  const ltr = (text, tag) => h(tag || 'bdi', { dir: 'ltr' }, text);
+  const sr = (text) => h('span', { class: 'sr' }, text);
+  const $ = (sel, root) => (root || document).querySelector(sel);
+
+  function swatch(code, size) {
+    const c = COURSES[code] || { color: '#8E8E93', icon: 'megaphone' };
+    return h('span', { class: 'swatch' + (size ? ' ' + size : ''), style: { background: c.color } }, icon(c.icon));
+  }
+  function codeChip(code) {
+    const c = COURSES[code];
+    if (!c) return null;
+    return h('span', { class: 'code-chip', style: { color: c.color, background: `color-mix(in srgb, ${c.color} 13%, transparent)` } }, code);
+  }
+  function avatar(name, cls) {
+    const colors = COURSE_LIST.map((c) => c.color).concat(['#0071E3', '#FF2D55']);
+    let n = 0;
+    for (const ch of String(name || '?')) n = (n * 31 + ch.codePointAt(0)) >>> 0;
+    return h('span', { class: 'avatar' + (cls ? ' ' + cls : ''), style: { background: colors[n % colors.length] }, 'aria-hidden': 'true' },
+      (String(name || '؟').trim()[0] || '؟').toUpperCase());
+  }
+
+  // ------------------------------------------------------------------ formatting
+
+  const AR_DAYS = ['الأحد', 'الإتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+  const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+  function academicWeek(d) {
+    const now = d || new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diff = Math.round((today - ACADEMIC_YEAR_START) / 864e5);
+    return diff < 0 ? 1 : Math.floor(diff / 7) + 1;
+  }
+  function todayLine() {
+    const d = new Date();
+    return `${AR_DAYS[d.getDay()]} ${d.getDate()} ${AR_MONTHS[d.getMonth()]}`;
+  }
+  function clockTime(d) {
+    let hh = d.getHours();
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const pm = hh >= 12;
+    hh = hh % 12 || 12;
+    return `${hh}:${mm} ${pm ? 'م' : 'ص'}`;
+  }
+  function when(ms) {
+    if (!ms) return '';
+    const d = new Date(ms);
+    const diff = (Date.now() - ms) / 1000;
+    if (diff < 60) return 'دلوقتي';
+    if (diff < 3600) { const m = Math.round(diff / 60); return m === 1 ? 'من دقيقة' : m === 2 ? 'من دقيقتين' : `من ${m} دقايق`; }
+    const now = new Date();
+    const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    if (ms >= startToday) return clockTime(d);
+    if (ms >= startToday - 864e5) return 'امبارح ' + clockTime(d);
+    return `${d.getDate()} ${AR_MONTHS[d.getMonth()]}` + (d.getFullYear() !== now.getFullYear() ? ' ' + d.getFullYear() : '');
+  }
+  function plural(n, one, two, few, many) {
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (n >= 3 && n <= 10) return `${n} ${few}`;
+    return `${n} ${many}`;
+  }
+  const weekNum = (w) => { const m = /(\d+)/.exec(w || ''); return m ? Number(m[1]) : 0; };
+  const clone = (v) => JSON.parse(JSON.stringify(v));
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+  function labelFor(coll, key) {
+    return (LABELS_BY_COLL[coll] && LABELS_BY_COLL[coll][key]) || LABELS[key] || key;
+  }
+  const nameNode = (code) => h('bdi', null, courseName(code));
+  function courseName(code) {
+    return code ? (COURSES[code] ? COURSES[code].name : code) : 'كل الدفعة';
+  }
+  function fullCourseName(code) {
+    const cap = S.items.find((i) => i.collection === 'capsules' && i.id === code);
+    return (cap && cap.data.name) || courseName(code);
+  }
+
+  // ------------------------------------------------------------------ API
+
+  async function api(method, path, body) {
+    const opts = { method, credentials: 'same-origin', headers: {} };
+    if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+    let res;
+    try { res = await fetch('/api/' + path, opts); } catch (e) {
+      throw Object.assign(new Error('مفيش اتصال بالإنترنت. اتأكد من النت وجرّب تاني.'), { code: 'offline' });
+    }
+    let data = {};
+    try { data = await res.json(); } catch (e) { /* empty body */ }
+    if (!res.ok) {
+      const err = new Error(data.message || 'حصلت مشكلة. جرّب تاني.');
+      err.status = res.status; err.code = data.error; err.data = data;
+      if (res.status === 401 && path !== 'me' && path !== 'login') { setTimeout(() => boot(), 0); }
+      throw err;
+    }
+    return data;
+  }
+
+  // ------------------------------------------------------------------ toasts & dialogs
+
+  function toast(msg, opts) {
+    const o = opts || {};
+    const host = $('#toast');
+    const btn = o.action ? h('button', { type: 'button', onClick: () => { remove(); o.onAction(); } }, o.action) : null;
+    const el = h('div', { class: 'toast' + (o.error ? ' error' : '') + (btn ? ' has-action' : ''), role: o.error ? 'alert' : 'status' }, h('span', null, msg), btn);
+    host.replaceChildren(el);
+    const t = setTimeout(remove, o.ms || (btn ? 6500 : 3500));
+    function remove() { clearTimeout(t); el.remove(); }
+    return remove;
+  }
+
+  function dialog(build) {
+    return new Promise((resolve) => {
+      const host = $('#dialog-host');
+      const prev = document.activeElement;
+      let done = false;
+      const close = (v) => {
+        if (done) return; done = true;
+        scrim.remove();
+        document.removeEventListener('keydown', onKey, true);
+        if (prev && prev.focus) prev.focus();
+        resolve(v);
+      };
+      const box = build(close);
+      const scrim = h('div', { class: 'scrim', onClick: (e) => { if (e.target === scrim) close(null); } }, box);
+      function onKey(e) {
+        if (e.key === 'Escape') { e.preventDefault(); close(null); }
+        if (e.key === 'Tab') {
+          const f = [...box.querySelectorAll('button, input, select, textarea, a[href]')].filter((x) => !x.disabled);
+          if (!f.length) return;
+          const first = f[0], last = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      }
+      document.addEventListener('keydown', onKey, true);
+      host.appendChild(scrim);
+      const af = box.querySelector('[data-autofocus]') || box.querySelector('button');
+      if (af) af.focus();
+    });
+  }
+
+  function confirmDialog(o) {
+    return dialog((close) => h('div', { class: 'dialog', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'dlg-t', 'aria-describedby': 'dlg-d' },
+      h('h2', { id: 'dlg-t' }, o.title),
+      h('p', { id: 'dlg-d' }, o.text),
+      h('div', { class: 'stack' },
+        h('button', { type: 'button', class: 'btn ' + (o.danger ? 'btn-danger' : 'btn-primary'), onClick: () => close(true) }, o.confirm),
+        h('button', { type: 'button', class: 'btn btn-plain', 'data-autofocus': '', onClick: () => close(false) }, o.cancel || 'رجوع'))
+    )).then(Boolean);
+  }
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); toast('اتنسخ ✓'); }
+    catch (e) {
+      const ta = h('textarea', { style: { position: 'fixed', opacity: '0' } }, text);
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast('اتنسخ ✓'); } catch (e2) { toast('مقدرتش أنسخ. انسخه بإيدك.', { error: true }); }
+      ta.remove();
+    }
+  }
+
+  // ------------------------------------------------------------------ permissions & data access
+
+  const isAdmin = () => !!(S.me && S.me.isAdmin);
+  const activeCourses = () => S.teams.filter((t) => t.status === 'active').map((t) => t.course);
+  const leadCourses = () => S.teams.filter((t) => t.status === 'active' && t.role === 'leader').map((t) => t.course);
+  const canEditCourse = (code) => isAdmin() || (code != null && activeCourses().includes(code));
+  const myCourses = () => (isAdmin() ? COURSE_LIST.map((c) => c.code) : COURSE_LIST.map((c) => c.code).filter((c) => activeCourses().includes(c)));
+  const otherCourses = () => COURSE_LIST.map((c) => c.code).filter((c) => !myCourses().includes(c));
+  const itemsOf = (coll, course) => S.items.filter((i) => i.collection === coll && (course === undefined || i.course === course));
+  const findItem = (coll, id) => S.items.find((i) => i.collection === coll && i.id === id);
+  const draftKey = (coll, id) => coll + '/' + id;
+  const anyDirty = () => [...S.drafts.values()].some((d) => d.dirty);
+
+  function sortItems(coll, list) {
+    if (coll === 'guides') return list.slice().sort((a, b) => weekNum(a.data.week) - weekNum(b.data.week));
+    return list.slice().sort((a, b) => a.position - b.position);
+  }
+  function itemLabel(coll, item) {
+    const d = item.data || {};
+    if (coll === 'guides') return d.week || 'أسبوع جديد';
+    if (COLLECTIONS[coll].single) return COLLECTIONS[coll].label;
+    const t = String(d.title || 'من غير عنوان');
+    return t.length > 34 ? t.slice(0, 32) + '…' : t;
+  }
+
+  async function loadContent() {
+    const r = await api('GET', 'content');
+    S.items = r.items;
+    S.rev = r.rev;
+    S.loadedAt = Date.now();
+  }
+  async function loadMe() {
+    const r = await api('GET', 'me');
+    S.me = r.member; S.teams = r.teams; S.courses = r.courses; S.pendingRequests = r.pendingRequests;
+    return r;
+  }
+
+  // ------------------------------------------------------------------ routing
+
+  function parseRoute() {
+    const raw = location.hash.replace(/^#/, '');
+    if (raw.startsWith('reset=')) return { name: 'reset', token: raw.slice(6) };
+    const parts = raw.replace(/^\//, '').split('/').filter(Boolean).map(decodeURIComponent);
+    const [a, b, c, d] = parts;
+    if (!a) return { name: 'home' };
+    if (a === 'login' || a === 'signup') return { name: a };
+    if (a === 'c') {
+      const code = codeFromSlug(b);
+      if (!code) return { name: 'courses' };
+      const coll = COURSE_TABS.includes(c) ? c : 'guides';
+      return { name: 'course', code, coll, id: d || null };
+    }
+    if (a === 'announcements') return { name: 'course', code: null, coll: 'announcements', id: b || null };
+    if (['activity', 'members', 'me', 'courses'].includes(a)) return { name: a };
+    return { name: 'home' };
+  }
+  const go = (hash) => { if (location.hash !== hash) location.hash = hash; else render(); };
+  const courseHash = (code, coll, id) => code
+    ? `#/c/${slugOf(code)}/${coll || 'guides'}${id ? '/' + encodeURIComponent(id) : ''}`
+    : `#/announcements${id ? '/' + encodeURIComponent(id) : ''}`;
+
+  window.addEventListener('hashchange', () => { render(); });
+  window.addEventListener('beforeunload', (e) => { if (anyDirty()) { e.preventDefault(); e.returnValue = ''; } });
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState !== 'visible' || !S.me || anyDirty() || Date.now() - S.loadedAt < 60e3) return;
+    try { await Promise.all([loadMe(), loadContent()]); if (S.route.name !== 'course') render(); } catch (e) { /* stay on what we have */ }
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's' && S.route.name === 'course') {
+      e.preventDefault();
+      const btn = $('#save-btn');
+      if (btn && !btn.disabled) btn.click();
+    }
+  });
+
+  // ------------------------------------------------------------------ boot
+
+  async function boot() {
+    const app = $('#app');
+    const route = parseRoute();
+    if (route.name === 'reset') { app.setAttribute('aria-busy', 'false'); return renderReset(route.token); }
+    try {
+      await loadMe();
+    } catch (e) {
+      S.me = null;
+      app.setAttribute('aria-busy', 'false');
+      if (e.code === 'offline') return renderOffline();
+      let needsAdmin = false;
+      try { needsAdmin = (await api('GET', 'setup')).needsAdmin; } catch (e2) { /* ignore */ }
+      return renderAuth(route.name === 'signup' || needsAdmin ? 'signup' : 'login', needsAdmin);
+    }
+    if (!isAdmin() && !activeCourses().length) { app.setAttribute('aria-busy', 'false'); return renderPending(); }
+    try { await loadContent(); } catch (e) {
+      if (e.code === 'pending') return renderPending();
+      return renderOffline(e.message);
+    }
+    app.setAttribute('aria-busy', 'false');
+    if (route.name === 'login' || route.name === 'signup') history.replaceState(null, '', '#/');
+    render();
+  }
+
+  function renderOffline(msg) {
+    $('#app').replaceChildren(h('div', { class: 'auth' }, h('div', { class: 'auth-card' },
+      h('div', { class: 'auth-head' },
+        h('div', { class: 'auth-logo', style: { background: '#8E8E93', boxShadow: 'none' } }, icon('alert')),
+        h('h1', null, 'مش قادرين نوصل للسيرفر'),
+        h('p', { class: 'auth-sub' }, msg || 'اتأكد من النت وجرّب تاني.')),
+      h('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block', onClick: () => boot() }, 'جرّب تاني'))));
+  }
+
+  // ------------------------------------------------------------------ auth screens
+
+  function authShell(title, sub, body, foot) {
+    return h('div', { class: 'auth' }, h('main', { id: 'main', class: 'auth-card', tabindex: '-1' },
+      h('div', { class: 'auth-head' },
+        h('div', { class: 'auth-logo' }, icon('brand')),
+        h('h1', null, title),
+        sub ? h('p', { class: 'auth-sub' }, sub) : null),
+      body, foot ? h('div', { class: 'auth-foot' }, foot) : null));
+  }
+  function textField(o) {
+    const id = 'f-' + o.name;
+    return h('div', { class: 'field' },
+      h('label', { for: id }, o.label),
+      h('input', { id, name: o.name, type: o.type || 'text', autocomplete: o.autocomplete, required: o.required, placeholder: o.placeholder,
+        dir: o.dir, inputmode: o.inputmode, minlength: o.minlength, value: o.value || '' }));
+  }
+  function errorNote(id) {
+    return h('p', { id, class: 'group-note error', role: 'alert', hidden: true });
+  }
+  function showError(el, msg) {
+    el.replaceChildren(icon('alert', 'icon-sm'), h('span', null, msg));
+    el.hidden = false;
+  }
+  function busyButton(btn, busy, label) {
+    btn.disabled = busy;
+    btn.setAttribute('aria-busy', busy ? 'true' : 'false');
+    btn.replaceChildren(busy ? h('span', { class: 'spinner', 'aria-hidden': 'true' }) : null, label);
+  }
+
+  function renderAuth(mode, needsAdmin) {
+    const app = $('#app');
+    if (mode === 'login') {
+      const err = errorNote('login-err');
+      const btn = h('button', { type: 'submit', class: 'btn btn-primary btn-lg btn-block' }, 'دخول');
+      const form = h('form', { novalidate: true, onSubmit: async (e) => {
+        e.preventDefault();
+        err.hidden = true;
+        const f = new FormData(form);
+        if (!f.get('email') || !f.get('password')) return showError(err, 'اكتب الإيميل والباسورد.');
+        busyButton(btn, true, 'بيدخل…');
+        try {
+          await api('POST', 'login', { email: f.get('email'), password: f.get('password') });
+          history.replaceState(null, '', '#/');
+          boot();
+        } catch (ex) { busyButton(btn, false, 'دخول'); showError(err, ex.message); }
+      } },
+      h('div', { class: 'group' },
+        h('div', { class: 'group-box' },
+          textField({ name: 'email', label: 'الإيميل', type: 'email', autocomplete: 'email', dir: 'ltr', inputmode: 'email', required: true, placeholder: 'name@example.com' }),
+          textField({ name: 'password', label: 'الباسورد', type: 'password', autocomplete: 'current-password', dir: 'ltr', required: true })),
+        err),
+      btn,
+      h('p', { class: 'group-note', style: { textAlign: 'center' } }, 'ناسي الباسورد؟ كلّم الأدمن يبعتلك لينك تغيّره بيه.'));
+      app.replaceChildren(authShell('دخول لوحة التيمات', 'لتيمات مواد Mechanical Batch 30', form,
+        ['أول مرة؟ ', h('button', { type: 'button', onClick: () => { history.replaceState(null, '', '#/signup'); renderAuth('signup', needsAdmin); } }, 'اعمل حساب')]));
+      $('#f-email').focus();
+      return;
+    }
+
+    // sign-up
+    const picked = new Set();
+    const err = errorNote('signup-err');
+    const teamErr = errorNote('team-err');
+    const chips = h('div', { class: 'chips', role: 'group', 'aria-labelledby': 'teams-t' },
+      COURSE_LIST.map((c) => {
+        const chip = h('button', { type: 'button', class: 'chip', role: 'checkbox', 'aria-checked': 'false', onClick: () => {
+          if (picked.has(c.code)) picked.delete(c.code); else picked.add(c.code);
+          chip.setAttribute('aria-checked', String(picked.has(c.code)));
+          teamErr.hidden = true;
+        } }, h('span', { class: 'dot', style: { background: c.color } }), c.name, h('span', { class: 'check' }, icon('check', 'icon-sm')));
+        return chip;
+      }));
+    const btn = h('button', { type: 'submit', class: 'btn btn-primary btn-lg btn-block' }, needsAdmin ? 'اعمل حساب الأدمن' : 'ابعت طلب الانضمام');
+    const form = h('form', { novalidate: true, onSubmit: async (e) => {
+      e.preventDefault();
+      err.hidden = true; teamErr.hidden = true;
+      const f = new FormData(form);
+      const body = { name: String(f.get('name') || '').trim(), email: String(f.get('email') || '').trim(), password: String(f.get('password') || ''), courses: [...picked] };
+      if (needsAdmin) body.setupCode = String(f.get('setup') || '').trim();
+      if (body.name.length < 2) return showError(err, 'اكتب اسمك بالكامل — هيظهر جنب كل تعديل تعمله.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email)) return showError(err, 'الإيميل مش مظبوط.');
+      if (body.password.length < 8) return showError(err, 'الباسورد لازم يكون 8 حروف على الأقل.');
+      if (!needsAdmin && !picked.size) return showError(teamErr, 'اختار تيم واحد على الأقل.');
+      if (needsAdmin && !body.setupCode) return showError(err, 'اكتب كود الإعداد.');
+      busyButton(btn, true, 'بيعمل الحساب…');
+      try {
+        await api('POST', 'signup', body);
+        history.replaceState(null, '', '#/');
+        boot();
+      } catch (ex) { busyButton(btn, false, needsAdmin ? 'اعمل حساب الأدمن' : 'ابعت طلب الانضمام'); showError(err, ex.message); }
+    } },
+    h('div', { class: 'group' },
+      h('div', { class: 'group-box' },
+        textField({ name: 'name', label: 'الاسم', autocomplete: 'name', required: true, placeholder: 'اسمك بالكامل' }),
+        textField({ name: 'email', label: 'الإيميل', type: 'email', autocomplete: 'email', dir: 'ltr', inputmode: 'email', required: true, placeholder: 'name@example.com' }),
+        textField({ name: 'password', label: 'الباسورد', type: 'password', autocomplete: 'new-password', dir: 'ltr', required: true, minlength: 8, placeholder: '8 حروف على الأقل' }),
+        needsAdmin ? textField({ name: 'setup', label: 'كود الإعداد', autocomplete: 'off', dir: 'ltr', required: true }) : null),
+      h('p', { class: 'group-note' }, 'اسمك هيظهر جنب كل تعديل تعمله في السجل.'),
+      err),
+    needsAdmin ? h('p', { class: 'group-note' }, 'ده أول حساب في اللوحة، فهيبقى الأدمن. كود الإعداد موجود في إعدادات Cloudflare.') :
+      h('div', { class: 'group' },
+        h('h2', { class: 'group-title', id: 'teams-t' }, 'إنت في تيم أنهي مادة؟ تقدر تختار أكتر من واحدة'),
+        chips, teamErr,
+        h('p', { class: 'group-note' }, 'ليدر التيم أو الأدمن هيوافق على طلبك، وبعدها تقدر تعدّل.')),
+    btn);
+    app.replaceChildren(authShell(needsAdmin ? 'إعداد لوحة التيمات' : 'حساب جديد', needsAdmin ? 'اعمل حساب الأدمن الأول' : 'انضم لتيم مادتك علشان تعدّل الماتيريال', form,
+      needsAdmin ? null : ['عندك حساب؟ ', h('button', { type: 'button', onClick: () => { history.replaceState(null, '', '#/login'); renderAuth('login'); } }, 'سجّل دخول')]));
+    $('#f-name').focus();
+  }
+
+  async function renderReset(token) {
+    const app = $('#app');
+    app.replaceChildren(h('div', { class: 'boot', role: 'status' }, h('span', { class: 'spinner' }), 'بيتأكد من اللينك…'));
+    let check = { ok: false };
+    try { check = await api('GET', 'reset/check?token=' + encodeURIComponent(token)); } catch (e) { /* treat as invalid */ }
+    if (!check.ok) {
+      app.replaceChildren(authShell('اللينك ده مش شغال', 'يا إما انتهى (بيفضل 48 ساعة بس) يا إما اتستخدم قبل كده. اطلب لينك جديد من الأدمن.',
+        h('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block', onClick: () => { location.hash = '#/login'; boot(); } }, 'روح لصفحة الدخول')));
+      return;
+    }
+    const err = errorNote('reset-err');
+    const btn = h('button', { type: 'submit', class: 'btn btn-primary btn-lg btn-block' }, 'احفظ الباسورد وادخل');
+    const form = h('form', { novalidate: true, onSubmit: async (e) => {
+      e.preventDefault();
+      const f = new FormData(form);
+      const p1 = String(f.get('password') || ''), p2 = String(f.get('password2') || '');
+      if (p1.length < 8) return showError(err, 'الباسورد لازم يكون 8 حروف على الأقل.');
+      if (p1 !== p2) return showError(err, 'الباسوردين مش زي بعض.');
+      busyButton(btn, true, 'بيحفظ…');
+      try {
+        await api('POST', 'reset/complete', { token, password: p1 });
+        history.replaceState(null, '', '#/');
+        toast('اتغيّر الباسورد ✓');
+        boot();
+      } catch (ex) { busyButton(btn, false, 'احفظ الباسورد وادخل'); showError(err, ex.message); }
+    } },
+    h('div', { class: 'group' },
+      h('div', { class: 'group-box' },
+        textField({ name: 'password', label: 'باسورد جديد', type: 'password', autocomplete: 'new-password', dir: 'ltr', required: true, placeholder: '8 حروف على الأقل' }),
+        textField({ name: 'password2', label: 'تاني', type: 'password', autocomplete: 'new-password', dir: 'ltr', required: true })),
+      err),
+    btn);
+    app.replaceChildren(authShell('باسورد جديد', `أهلاً ${check.name} — اختار باسورد جديد لحسابك.`, form));
+    $('#f-password').focus();
+  }
+
+  function teamStatusList() {
+    return h('div', { class: 'group-box' }, S.teams.length ? S.teams.map((t) => h('div', { class: 'field' },
+      swatch(t.course), h('span', { class: 'readonly', style: { color: 'var(--ink)' } }, courseName(t.course), ' ', h('span', { class: 'muted' }, ltr(t.course))),
+      t.status === 'pending' ? h('span', { class: 'pill warn' }, 'مستني الموافقة') : h('span', { class: 'pill ok' }, t.role === 'leader' ? 'ليدر' : 'عضو')
+    )) : h('div', { class: 'array-empty' }, 'مش في أي تيم لسه.'));
+  }
+  function requestTeamGroup(after) {
+    const free = COURSE_LIST.filter((c) => !S.teams.some((t) => t.course === c.code));
+    if (!free.length) return null;
+    return h('div', { class: 'group' },
+      h('h2', { class: 'group-title' }, 'اطلب تنضم لتيم تاني'),
+      h('div', { class: 'chips' }, free.map((c) => h('button', { type: 'button', class: 'chip add', onClick: async (e) => {
+        const b = e.currentTarget;
+        b.disabled = true;
+        try { await api('POST', 'memberships/request', { course: c.code }); await loadMe(); toast(`اتبعت طلبك لتيم ${c.name}`); after(); }
+        catch (ex) { toast(ex.message, { error: true }); b.disabled = false; }
+      } }, icon('plus', 'icon-sm'), c.name))));
+  }
+  async function logout() {
+    if (anyDirty() && !(await confirmDialog({ title: 'تخرج من غير ما تنشر؟', text: 'فيه تغييرات مانشرتهاش هتضيع.', confirm: 'اخرج', danger: true }))) return;
+    try { await api('POST', 'logout', {}); } catch (e) { /* ignore */ }
+    S.me = null; S.drafts.clear(); S.items = [];
+    history.replaceState(null, '', '#/login');
+    boot();
+  }
+
+  function renderPending() {
+    const app = $('#app');
+    const body = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '22px' } },
+      h('div', { class: 'group' }, h('h2', { class: 'group-title' }, 'التيمات اللي طلبتها'), teamStatusList()),
+      requestTeamGroup(renderPending),
+      h('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block', onClick: async (e) => {
+        busyButton(e.currentTarget, true, 'بيشوف…');
+        await boot();
+      } }, 'شوف لو اتوافق عليك'),
+      h('button', { type: 'button', class: 'btn btn-plain btn-block', onClick: logout }, 'خروج'));
+    app.replaceChildren(authShell('طلبك مستني الموافقة', `أهلاً ${S.me.name}. ليدر التيم أو الأدمن لازم يوافق الأول، وبعدها هتقدر تعدّل ماتيريال مادتك.`, body));
+  }
+
+  // ------------------------------------------------------------------ app shell
+
+  function render() {
+    if (!S.me) return boot();
+    const route = parseRoute();
+    if (route.name === 'reset') return renderReset(route.token);
+    if (route.name === 'login' || route.name === 'signup') { history.replaceState(null, '', '#/'); route.name = 'home'; }
+    if (route.name === 'members' && !isAdmin() && !leadCourses().length && !activeCourses().length) route.name = 'home';
+    if (route.name === 'course' && route.coll === 'announcements' && !isAdmin() && !itemsOf('announcements').length) route.name = 'home';
+    S.route = route;
+    const views = { home: viewHome, courses: viewCourses, course: viewCourse, activity: viewActivity, members: viewMembers, me: viewMe };
+    const main = h('main', { id: 'main', class: 'main', tabindex: '-1' });
+    $('#app').replaceChildren(h('div', { class: 'shell' }, sidebar(route), main, tabbar(route), h('div', { class: 'fade-bottom', 'aria-hidden': 'true' })));
+    views[route.name](main, route);
+    const keepScroll = route.name === 'course' && S.lastRouteKey === routeKey(route);
+    if (!keepScroll) window.scrollTo(0, 0);
+    S.lastRouteKey = routeKey(route);
+  }
+  const routeKey = (r) => [r.name, r.code, r.coll, r.id].join('|');
+
+  function navLink(href, label, iconName, current, badge) {
+    return h('a', { href, 'aria-current': current ? 'page' : null }, icon(iconName), h('span', { class: 'grow' }, label),
+      badge ? h('span', { class: 'badge' }, String(badge), sr(' طلبات انضمام مستنية')) : null);
+  }
+  function roleLine() {
+    if (isAdmin()) return 'الأدمن';
+    const lead = leadCourses();
+    if (lead.length) return 'ليدر تيم ' + lead.map(courseName).join(' و');
+    const act = activeCourses();
+    return act.length ? 'تيم ' + act.map(courseName).join(' و') : 'مستني الموافقة';
+  }
+
+  function sidebar(route) {
+    const mine = myCourses();
+    const others = otherCourses();
+    const showMembers = isAdmin() || leadCourses().length || activeCourses().length;
+    return h('aside', { class: 'sidebar', 'aria-label': 'القائمة' },
+      h('div', { class: 'brand' }, h('span', { class: 'brand-mark' }, icon('brand')),
+        h('div', { class: 'brand-text' }, h('b', null, 'mecha30'), h('span', null, 'لوحة تحكم التيمات'))),
+      h('nav', { class: 'nav', 'aria-label': 'الأقسام' },
+        navLink('#/', 'محتاج يتعمل', 'home', route.name === 'home'),
+        navLink('#/activity', 'سجل التعديلات', 'clock', route.name === 'activity'),
+        showMembers ? navLink('#/members', 'الأعضاء', 'people', route.name === 'members', S.pendingRequests) : null,
+        isAdmin() || itemsOf('announcements').length ? navLink('#/announcements', 'الإعلانات', 'megaphone', route.name === 'course' && route.coll === 'announcements') : null),
+      mine.length ? h('div', { class: 'nav' },
+        h('span', { class: 'nav-label' }, isAdmin() ? 'المواد' : 'موادي'),
+        mine.map((code) => h('a', { href: courseHash(code), 'aria-current': route.code === code ? 'page' : null },
+          swatch(code), h('span', { class: 'grow ellipsis', dir: 'auto' }, courseName(code)), h('span', { class: 'code', dir: 'ltr' }, code)))) : null,
+      others.length ? h('div', { class: 'nav' },
+        h('span', { class: 'nav-label' }, 'مواد تانية · مشاهدة بس'),
+        others.map((code) => h('a', { href: courseHash(code), class: 'readonly', 'aria-current': route.code === code ? 'page' : null },
+          swatch(code), h('span', { class: 'grow ellipsis', dir: 'auto' }, courseName(code)), icon('eye', 'icon-sm'), sr(' — مشاهدة بس')))) : null,
+      h('a', { class: 'me-card', href: '#/me', 'aria-current': route.name === 'me' ? 'page' : null },
+        avatar(S.me.name),
+        h('span', { class: 'who' }, h('b', { class: 'ellipsis' }, S.me.name), h('span', { class: 'ellipsis' }, roleLine())),
+        icon('fwd', 'icon-sm')));
+  }
+
+  function tabbar(route) {
+    const showMembers = isAdmin() || leadCourses().length || activeCourses().length;
+    const tab = (href, label, ic, on, badge) => h('a', { href, 'aria-current': on ? 'page' : null }, icon(ic), h('span', null, label),
+      badge ? h('span', { class: 'badge' }, String(badge), sr(' طلبات مستنية')) : null);
+    return h('nav', { class: 'tabbar', 'aria-label': 'التنقل' },
+      tab('#/', 'الرئيسية', 'home', route.name === 'home'),
+      tab('#/courses', 'المواد', 'book', route.name === 'courses' || route.name === 'course'),
+      tab('#/activity', 'السجل', 'clock', route.name === 'activity'),
+      showMembers ? tab('#/members', 'الأعضاء', 'people', route.name === 'members', S.pendingRequests) : tab('#/me', 'حسابي', 'user', route.name === 'me'));
+  }
+
+  function topbar(o) {
+    return h('header', { class: 'topbar' + (o.home ? ' home-bar' : '') },
+      o.backHref ? h('a', { class: 'icon-btn back', href: o.backHref, 'aria-label': 'رجوع' }, icon('back')) : null,
+      h('nav', { class: 'crumbs', 'aria-label': 'المسار' }, o.crumbs),
+      o.right);
+  }
+  function siteLink() {
+    return h('a', { href: SITE_URL, target: '_blank', rel: 'noopener', class: 'hide-phone', style: { fontSize: '13px', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '6px' } },
+      'افتح الموقع', icon('external', 'icon-sm'));
+  }
+
+  // ------------------------------------------------------------------ home
+
+  function todos() {
+    const list = [];
+    const week = academicWeek();
+    for (const code of myCourses()) {
+      const guides = itemsOf('guides', code);
+      const last = guides.reduce((m, g) => Math.max(m, weekNum(g.data.week)), 0);
+      if (last < week) {
+        const behind = week - last;
+        const pill = behind > 1 ? `متأخر ${plural(behind, 'أسبوع', 'أسبوعين', 'أسابيع', 'أسبوع')}` : null;
+        list.push({ kind: 'guide', code, weight: 100 + behind, icon: 'book', tone: 'warn',
+          title: ['دليل ', nameNode(code), ' واقف عند ', last ? ltr('Week ' + last) : 'أول أسبوع'],
+          sub: behind > 1 ? ['الطلبة في ', ltr('Week ' + week), ` ومفيش دليل للأسابيع من ${last + 1} لـ ${week}.`] : ['الطلبة في ', ltr('Week ' + week), ' — ضيف دليل الأسبوع ده.'],
+          short: nameNode(code), shortSub: ['الدليل واقف عند ', ltr('Week ' + last), pill ? ' · ' + pill : ''], pill,
+          action: `أضف Week ${last + 1}`, href: courseHash(code, 'guides', 'new') });
+      }
+      for (const q of itemsOf('quizzes', code)) {
+        const t = Date.parse(q.data.deadline || q.data.date || '');
+        if (!t) continue;
+        const days = Math.ceil((t - Date.now()) / 864e5);
+        if (days >= 0 && days <= 7) {
+          list.push({ kind: 'quiz', code, weight: 50 - days, icon: 'quiz', tone: 'info',
+            title: [h('bdi', null, q.data.title), ' ', days === 0 ? 'النهارده' : days === 1 ? 'بكرة' : 'بعد ' + plural(days, 'يوم', 'يومين', 'أيام', 'يوم')],
+            sub: 'راجع المكان والميعاد وشيتات المذاكرة قبل ما الطلبة يحتاجوها.',
+            short: h('bdi', null, q.data.title), shortSub: [nameNode(code), ' · ', days === 0 ? 'النهارده' : days === 1 ? 'بكرة' : 'بعد ' + plural(days, 'يوم', 'يومين', 'أيام', 'يوم')], action: 'راجع', href: courseHash(code, 'quizzes', q.id) });
+        }
+      }
+    }
+    if (S.pendingRequests) {
+      list.push({ kind: 'members', code: null, weight: 90, icon: 'userplus', tone: 'info',
+        title: S.pendingRequests === 1 ? 'طلب انضمام مستنيك' : `${S.pendingRequests} طلبات انضمام مستنياك`,
+        sub: 'محدش منهم يقدر يعدّل غير لما توافق.', action: 'راجع', href: '#/members' });
+    }
+    return list.sort((a, b) => b.weight - a.weight);
+  }
+
+  function courseStats(code) {
+    const linksItem = findItem('links', code);
+    const cap = findItem('capsules', code);
+    const linkCount = (linksItem ? ['sheets', 'videos', 'social'].reduce((n, k) => n + ((linksItem.data[k] || []).length), 0) : 0) +
+      (cap ? (cap.data.links || []).length + (cap.data.playlists || []).length : 0);
+    const all = S.items.filter((i) => i.course === code);
+    const latest = all.reduce((m, i) => (!m || i.updatedAt > m.updatedAt ? i : m), null);
+    const guides = itemsOf('guides', code);
+    return {
+      weeks: guides.length, lastWeek: guides.reduce((m, g) => Math.max(m, weekNum(g.data.week)), 0),
+      quizzes: itemsOf('quizzes', code).length, assignments: itemsOf('assignments', code).length, links: linkCount, latest
+    };
+  }
+
+  async function viewHome(main) {
+    const list = todos();
+    const week = academicWeek();
+    const lateGuides = list.filter((t) => t.kind === 'guide');
+    const missingWeeks = lateGuides.reduce((n, t) => n + (week - courseStats(t.code).lastWeek), 0);
+    const recentBox = h('div', { class: 'feed' }, h('div', { class: 'feed-row' }, h('span', { class: 'spinner', style: { color: 'var(--ink-4)' } })));
+    const editsToday = h('b', null, '–');
+
+    const tone = { warn: ['var(--warn-bg)', 'var(--warn-ink)'], info: ['var(--tint)', 'var(--link)'] };
+    main.append(
+      topbar({ home: true, crumbs: [todayLine(), ' · ', ltr('Week ' + week)], right: siteLink() }),
+      h('div', { class: 'content' },
+        h('div', { class: 'page-head-row' },
+          h('div', { class: 'page-head' },
+            h('span', { class: 'eyebrow tiles-only' }, todayLine(), ' · ', ltr('Week ' + week)),
+            h('h1', null, 'محتاج يتعمل'),
+            h('p', null, list.length ? `${plural(list.length, 'حاجة واحدة', 'حاجتين', 'حاجات', 'حاجة')} في موادك ${list.length === 1 ? 'مستنياك' : 'مستنيينك'}. الأهم الأول.` : 'كله تمام في موادك. مفيش حاجة متأخرة.')),
+          h('a', { class: 'm-avatar', href: '#/me', 'aria-label': 'حسابك' }, avatar(S.me.name))),
+        h('div', { class: 'tiles' },
+          tile('دليل متأخر', lateGuides.length, '#FF9500', 'hourglass', lateGuides[0] ? lateGuides[0].href : '#/courses'),
+          tile('طلبات انضمام', S.pendingRequests, '#007AFF', 'userplus', '#/members'),
+          tile('أسابيع ناقصة', missingWeeks, '#FF3B30', 'cal', lateGuides[0] ? lateGuides[0].href : '#/courses'),
+          h('a', { class: 'tile', href: '#/activity' }, h('span', { class: 'top' }, h('span', { class: 'circle', style: { background: '#34C759' } }, icon('edit')), editsToday), h('span', { class: 'l' }, 'تعديلات النهارده'))),
+        h('section', { class: 'group', 'aria-labelledby': 'h-todo' },
+          h('h2', { class: 'section sr-desktop', id: 'h-todo' }, h('span', { class: 'sr' }, 'المهام · '), 'الأهم الأول'),
+          h('div', { class: 'list' }, list.length ? list.map((t) => h('a', { class: 'row', href: t.href },
+            h('span', { class: 'ico', style: { background: tone[t.tone][0], color: tone[t.tone][1] } }, icon(t.icon)),
+            h('span', { class: 'text' },
+              h('span', { class: 't' }, h('span', { class: 'ellipsis d-only' }, t.title), h('span', { class: 'ellipsis p-only' }, t.short || t.title),
+                t.pill ? h('span', { class: 'pill warn d-only' }, t.pill) : null),
+              h('span', { class: 's d-only' }, t.sub), h('span', { class: 's p-only' }, t.shortSub || t.sub)),
+            t.code ? codeChip(t.code) : null,
+            h('span', { class: 'btn ' + (t === list[0] ? 'btn-primary' : 'btn-tinted') }, t.action),
+            h('span', { class: 'chev-m', hidden: true }, icon('fwd', 'icon-sm'))))
+          : h('div', { class: 'empty' }, h('span', { class: 'big' }, icon('check')), h('b', null, 'مفيش حاجة مستنياك'), h('span', null, 'كل الأدلة لحد Week ' + week + ' موجودة.')))),
+        h('section', { class: 'group', 'aria-labelledby': 'h-courses' },
+          h('h2', { class: 'section', id: 'h-courses' }, isAdmin() ? 'كل المواد' : 'موادك'),
+          h('div', { class: 'cards' }, myCourses().map((code) => {
+            const st = courseStats(code);
+            const pct = Math.min(100, Math.round((st.lastWeek / Math.max(week, 1)) * 100));
+            return h('a', { class: 'course-card', href: courseHash(code) },
+              h('div', { class: 'head' }, swatch(code, 'lg'),
+                h('div', { class: 'name' }, h('b', { class: 'ellipsis', dir: 'auto' }, fullCourseName(code)),
+                  h('span', { dir: 'ltr', style: { textAlign: 'right' } }, code),
+                  h('span', { class: 'm-progress', hidden: true, style: { alignItems: 'center', gap: '8px' } },
+                    h('span', { class: 'progress', role: 'img', 'aria-label': `الدليل لحد Week ${st.lastWeek} من ${week}` }, h('i', { style: { width: pct + '%', background: COURSES[code].color } })),
+                    h('span', { class: 'num', style: { fontSize: '12px', color: 'var(--ink-2)' } }, `${st.lastWeek}/${week}`))),
+                icon('fwd', 'icon-sm')),
+              h('div', { class: 'stats' },
+                stat(st.weeks, 'أسابيع'), stat(st.quizzes, 'كويز وامتحان'), stat(st.assignments, 'أسايمنت'), stat(st.links, 'لينك')),
+              h('span', { class: 'last' }, st.latest ? `آخر تعديل: ${itemLabel(st.latest.collection, st.latest)} · ${COLLECTIONS[st.latest.collection].label}${st.latest.updatedBy ? ' · ' + st.latest.updatedBy : ''}` : 'مفيش تعديلات لسه'));
+          }))),
+        h('section', { class: 'group', 'aria-labelledby': 'h-recent' },
+          h('div', { class: 'section-head' }, h('h2', { class: 'section', id: 'h-recent' }, isAdmin() ? 'آخر التعديلات' : 'آخر التعديلات في موادك'), h('a', { href: '#/activity' }, 'السجل كامل')),
+          recentBox)));
+
+    try {
+      const r = await api('GET', 'history?limit=40');
+      const content = r.entries.filter((e) => e.collection !== 'members');
+      const startToday = new Date().setHours(0, 0, 0, 0);
+      editsToday.textContent = String(content.filter((e) => e.at >= startToday).length);
+      recentBox.replaceChildren(...(content.length ? content.slice(0, 5).map((e) => h('div', { class: 'feed-row' },
+        avatar(e.member_name, 'sm'),
+        h('span', { class: 'what' }, h('b', null, e.member_name || 'حد'), ' ', describe(e)),
+        h('time', { datetime: new Date(e.at).toISOString() }, when(e.at))))
+        : [h('div', { class: 'feed-row' }, h('span', { class: 'what muted' }, 'مفيش تعديلات لسه.'))]));
+    } catch (e) {
+      recentBox.replaceChildren(h('div', { class: 'feed-row' }, h('span', { class: 'what muted' }, e.message)));
+    }
+  }
+  function tile(label, n, color, ic, href) {
+    return h('a', { class: 'tile', href }, h('span', { class: 'top' }, h('span', { class: 'circle', style: { background: color } }, icon(ic)), h('b', null, String(n))), h('span', { class: 'l' }, label));
+  }
+  function stat(v, k) { return h('div', { class: 'stat' }, h('b', null, String(v)), h('span', null, k)); }
+
+  function describe(e) {
+    const verb = VERBS[e.action] || e.action;
+    const t = (x) => h('bdi', null, x || '');
+    const course = e.course ? nameNode(e.course) : null;
+    if (e.collection === 'members') {
+      if (e.action === 'signup' || e.action === 'admin') return verb;
+      if (e.action === 'request') return [verb, ' ', course];
+      if (e.action === 'role') return [verb, ' ', t(e.title), ' في ', course, ' لـ ', e.after && e.after.role === 'leader' ? 'ليدر' : 'عضو'];
+      if (e.action === 'remove') return [verb, ' ', t(e.title), ' من تيم ', course];
+      if (e.action === 'approve' || e.action === 'decline') return [verb, ' ', t(e.title), ' في تيم ', course];
+      return [verb, ' ', t(e.title)];
+    }
+    const title = e.collection === 'guides' ? (e.title || '').split(' · ')[0] : (e.title || e.item_id);
+    return [verb, ' ', t(title), e.collection === 'guides' ? '' : ' · ' + COLLECTIONS[e.collection].short, course ? [' في ', course] : ''];
+  }
+
+  // ------------------------------------------------------------------ courses list (phone tab, also works on desktop)
+
+  function viewCourses(main) {
+    const row = (code, readonly) => {
+      const st = courseStats(code);
+      return h('a', { class: 'row', href: courseHash(code) }, swatch(code, 'md'),
+        h('span', { class: 'text' }, h('span', { class: 't' }, h('span', { class: 'ellipsis', dir: 'auto' }, courseName(code)), h('bdi', { dir: 'ltr', class: 'muted', style: { fontSize: '12px', fontWeight: '500' } }, code)),
+          h('span', { class: 's' }, readonly ? 'مشاهدة بس' : `${st.weeks} أسابيع · ${st.quizzes} كويز · ${st.links} لينك`)),
+        readonly ? icon('eye', 'icon-sm') : null, h('span', { class: 'chev-m', hidden: true }, icon('fwd', 'icon-sm')));
+    };
+    main.append(
+      topbar({ home: true, crumbs: [h('b', null, 'المواد')], right: siteLink() }),
+      h('div', { class: 'content' },
+        h('div', { class: 'page-head' }, h('h1', null, 'المواد')),
+        myCourses().length ? h('section', { class: 'group' }, h('h2', { class: 'section' }, isAdmin() ? 'كل المواد' : 'موادك'), h('div', { class: 'list' }, myCourses().map((c) => row(c)))) : null,
+        otherCourses().length ? h('section', { class: 'group' }, h('h2', { class: 'section' }, 'مواد تانية · مشاهدة بس'), h('div', { class: 'list' }, otherCourses().map((c) => row(c, true)))) : null,
+        isAdmin() || itemsOf('announcements').length ? h('section', { class: 'group' }, h('h2', { class: 'section' }, 'للدفعة كلها'),
+          h('div', { class: 'list' }, h('a', { class: 'row', href: '#/announcements' }, h('span', { class: 'swatch md', style: { background: '#FF2D55' } }, icon('megaphone')),
+            h('span', { class: 'text' }, h('span', { class: 't' }, 'الإعلانات'), h('span', { class: 's' }, `${itemsOf('announcements').length} إعلان`)),
+            h('span', { class: 'chev-m', hidden: true }, icon('fwd', 'icon-sm'))))) : null));
+  }
+
+  // ------------------------------------------------------------------ course & editor
+
+  function getDraft(coll, item) {
+    const key = draftKey(coll, item.id);
+    let d = S.drafts.get(key);
+    if (!d) {
+      d = { collection: coll, id: item.id, course: item.course, data: clone(item.data), original: clone(item.data), baseUpdatedAt: item.updatedAt, isNew: false, dirty: false };
+      S.drafts.set(key, d);
+    }
+    return d;
+  }
+
+  function blankLike(v) {
+    if (Array.isArray(v)) return [];
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, blankLike(x)]));
+    if (typeof v === 'boolean') return false;
+    if (typeof v === 'number') return 0;
+    return '';
+  }
+
+  function newDraft(coll, code) {
+    const existing = sortItems(coll, itemsOf(coll, code === null ? undefined : code));
+    let data = clone(BLANK_ITEMS[coll]);
+    if (coll === 'guides') {
+      const last = existing[existing.length - 1];
+      if (last) data = Object.assign(blankLike(last.data), { playlists: [], summaries: [], important_notes: [] });
+      data.week = 'Week ' + ((last ? weekNum(last.data.week) : 0) + 1);
+    }
+    if (coll === 'quizzes' || coll === 'assignments') {
+      const last = existing[existing.length - 1];
+      if (last) data = blankLike(last.data);
+      data.type = data.type || (coll === 'quizzes' ? 'Quiz' : 'Assignment');
+    }
+    if ('code' in data || coll === 'guides' || coll === 'quizzes' || coll === 'assignments' || coll === 'capsules') data.code = code;
+    if (coll === 'quizzes' && COURSES[code]) data.accent = COURSES[code].color;
+    if (coll === 'announcements') {
+      const d = new Date();
+      data.date = `${d.getDate()} ${d.toLocaleString('en-US', { month: 'short' })} ${d.getFullYear()}`;
+    }
+    const id = COLLECTIONS[coll].single ? code : 'new';
+    const key = draftKey(coll, id);
+    const draft = { collection: coll, id, course: code, data, original: clone(data), baseUpdatedAt: null, isNew: true, dirty: false };
+    S.drafts.set(key, draft);
+    return draft;
+  }
+
+  function newIdFor(coll, d) {
+    const base = d.data.code ? slugify(d.data.code) : 'notif';
+    if (coll === 'guides') return `${base}-${slugify(d.data.week)}`;
+    if (COLLECTIONS[coll].single) return d.course;
+    const kind = coll === 'quizzes' ? (/exam|mid|final/i.test(d.data.type || '') ? 'exam' : 'quiz') : coll === 'assignments' ? 'assign' : 'notif';
+    return `${coll === 'announcements' ? 'notif' : base + '-' + kind}-${Date.now().toString(36)}`;
+  }
+
+  function viewCourse(main, route) {
+    const { code, coll } = route;
+    const editable = coll === 'announcements' ? isAdmin() : canEditCourse(code);
+    const list = sortItems(coll, coll === 'announcements' ? itemsOf('announcements') : itemsOf(coll, code));
+    const single = COLLECTIONS[coll].single;
+
+    // which item is open
+    let draft = null;
+    if (route.id === 'new') {
+      if (!editable) return go(courseHash(code, coll));
+      draft = S.drafts.get(draftKey(coll, 'new')) || newDraft(coll, code);
+    } else {
+      const id = single ? code : route.id || (coll === 'guides' ? (list[list.length - 1] || {}).id : (list[0] || {}).id);
+      const item = id && findItem(coll, id);
+      if (item) draft = getDraft(coll, item);
+      else if (single && S.drafts.get(draftKey(coll, code))) draft = S.drafts.get(draftKey(coll, code));
+    }
+
+    const status = h('span', { class: 'status', role: 'status', 'aria-live': 'polite' });
+    const discardBtn = h('button', { type: 'button', class: 'btn btn-outline hide-phone', onClick: () => discard() }, 'إلغاء التغييرات');
+    const saveBtn = h('button', { type: 'button', id: 'save-btn', class: 'btn btn-primary round', onClick: () => save() },
+      icon('check', 'only-phone'), h('span', { class: 'label' }, 'حفظ ونشر'));
+    const previewBtn = h('button', { type: 'button', class: 'btn btn-outline show-preview', 'aria-expanded': 'false', onClick: () => togglePreview() }, icon('eye', 'icon-sm'), 'معاينة');
+    const crumbTitle = draft ? (draft.isNew ? (coll === 'guides' ? draft.data.week || 'أسبوع جديد' : COLLECTIONS[coll].one + ' جديد') : itemLabel(coll, findItem(coll, draft.id) || draft)) : COLLECTIONS[coll].label;
+
+    main.append(topbar({
+      backHref: '#/courses',
+      crumbs: [
+        h('span', { class: 'trail' }, code ? h('a', { href: courseHash(code) }, courseName(code)) : 'للدفعة كلها'), h('span', { class: 'trail', 'aria-hidden': 'true' }, '‹'),
+        h('span', { class: 'trail' }, COLLECTIONS[coll].label), h('span', { class: 'trail', 'aria-hidden': 'true' }, '‹'),
+        h('b', { class: 'ellipsis', dir: coll === 'guides' ? 'ltr' : null }, crumbTitle)],
+      right: editable && draft ? [h('span', { class: 'hide-phone' }, status), previewBtn, discardBtn, saveBtn] : (draft ? previewBtn : null)
+    }));
+    main.append(h('h1', { class: 'sr' }, `${COLLECTIONS[coll].label}${code ? ' — ' + courseName(code) : ''}`));
+
+    // collection tabs (per course) — announcements have none
+    if (code) {
+      main.append(h('div', { class: 'course-bar' },
+        h('nav', { class: 'segmented', 'aria-label': 'أقسام المادة' }, COURSE_TABS.map((c) => h('a', { href: courseHash(code, c), 'aria-current': c === coll ? 'page' : null }, COLLECTIONS[c].short))),
+        editable ? null : h('span', { class: 'readonly-note' }, icon('eye', 'icon-sm'), 'مشاهدة بس — إنت مش في تيم المادة دي')));
+    }
+
+    const workspace = h('div', { class: 'workspace' });
+    const editor = h('div', { class: 'editor' });
+    workspace.append(editor);
+    main.append(workspace);
+
+    // item chips
+    if (!single) {
+      editor.append(h('nav', { class: 'item-chips', 'aria-label': COLLECTIONS[coll].label },
+        list.map((it) => {
+          const dd = S.drafts.get(draftKey(coll, it.id));
+          return h('a', { class: 'item-chip', href: courseHash(code, coll, it.id), 'aria-current': draft && draft.id === it.id ? 'page' : null, dir: coll === 'guides' ? 'ltr' : null, title: it.data.title || null },
+            dd && dd.dirty ? h('span', { class: 'dirty-dot', title: 'فيه تغييرات مانشرتهاش' }) : null, h('span', { class: 'ellipsis' }, itemLabel(coll, it)));
+        }),
+        draft && draft.isNew ? h('a', { class: 'item-chip', href: courseHash(code, coll, 'new'), 'aria-current': 'page' }, COLLECTIONS[coll].one + ' جديد') : null,
+        editable && !(draft && draft.isNew) ? h('a', { class: 'item-chip add', href: courseHash(code, coll, 'new') }, '+ ' + (coll === 'guides' ? 'أسبوع جديد' : COLLECTIONS[coll].one + ' جديد')) : null));
+    }
+
+    if (!draft) {
+      editor.append(h('div', { class: 'list' }, h('div', { class: 'empty' },
+        h('span', { class: 'big', style: { background: 'var(--sunken)', color: 'var(--ink-2)' } }, icon(COLLECTIONS[coll].icon)),
+        h('b', null, single ? `مفيش ${COLLECTIONS[coll].label} للمادة دي لسه` : `مفيش ${COLLECTIONS[coll].label} لسه`),
+        editable ? h('button', { type: 'button', class: 'btn btn-primary', style: { marginTop: '8px' }, onClick: () => {
+          if (single) { newDraft(coll, code); render(); } else go(courseHash(code, coll, 'new'));
+        } }, single ? 'ابدأ' : '+ ' + COLLECTIONS[coll].one + ' جديد') : h('span', null, 'لما تيم المادة يضيف حاجة هتظهر هنا.'))));
+      return;
+    }
+
+    // phone-only status line under the title
+    const mStatus = h('span', { class: 'status' });
+    const item = findItem(coll, draft.id);
+    editor.append(h('div', { class: 'meta-line' },
+      editable ? h('span', { class: 'only-phone-inline' }, mStatus, ' · ') : null,
+      draft.isNew ? 'جديد — لسه ماتنشرش' : item && item.updatedBy ? `آخر تعديل ${when(item.updatedAt)} · ${item.updatedBy}` : item ? `آخر تعديل ${when(item.updatedAt)}` : ''));
+
+    const formHost = h('fieldset', { class: 'form-host', disabled: !editable, style: { border: '0', margin: '0', padding: '0', minWidth: '0', display: 'flex', flexDirection: 'column', gap: '22px' } });
+    editor.append(formHost);
+
+    const pvBody = h('div');
+    const preview = h('aside', { class: 'preview-pane' + (S.previewOpen ? ' open' : ''), 'aria-label': 'المعاينة' },
+      h('div', { class: 'ph' }, h('b', null, 'معاينة · كده هيظهر للطلبة'),
+        h('span', { class: 'pv-live' }, 'بيتحدث وإنت بتكتب'),
+        h('button', { type: 'button', class: 'icon-btn pv-close', 'aria-label': 'اقفل المعاينة', onClick: () => togglePreview() }, icon('x'))),
+      pvBody,
+      h('p', { class: 'pnote' }, editable ? 'التعديل هيظهر للطلبة أول ما تدوس "حفظ ونشر"، وهيتسجل في السجل باسمك.' : 'ده المحتوى اللي الطلبة شايفينه دلوقتي.'));
+    workspace.append(preview);
+    const inlinePv = h('section', { class: 'inline-preview', 'aria-label': 'المعاينة' }, h('h2', { class: 'group-title' }, 'معاينة · كده هيظهر للطلبة'), h('div'));
+    editor.append(inlinePv);
+
+    if (editable) {
+      const actions = h('div', { class: 'danger-zone' });
+      if (!draft.isNew && !single) {
+        actions.append(h('button', { type: 'button', class: 'btn btn-danger', onClick: () => removeItem() }, icon('trash', 'icon-sm'), 'امسح ' + (coll === 'guides' ? draft.data.week : 'ده')));
+      }
+      editor.append(advancedJson(), actions);
+    }
+
+    let pvTimer = 0;
+    function refreshPreview() {
+      clearTimeout(pvTimer);
+      pvTimer = setTimeout(() => {
+        pvBody.replaceChildren(renderPreview(coll, code, draft.data));
+        inlinePv.lastChild.replaceChildren(renderPreview(coll, code, draft.data));
+      }, 80);
+    }
+    function refreshStatus(state, text) {
+      const st = state || (draft.dirty ? 'dirty' : draft.isNew ? 'dirty' : 'saved');
+      const txt = text || (st === 'dirty' ? (draft.isNew ? 'لسه ماتنشرش' : 'فيه تغييرات مانشرتهاش') : 'منشور');
+      for (const el of [status, mStatus]) { el.className = 'status ' + st; el.replaceChildren(h('i'), txt); }
+      saveBtn.disabled = st === 'busy' || (!draft.dirty && !draft.isNew);
+      discardBtn.disabled = !draft.dirty;
+      const chip = $('.item-chip[aria-current="page"]');
+      if (chip && !draft.isNew) {
+        const dot = chip.querySelector('.dirty-dot');
+        if (draft.dirty && !dot) chip.prepend(h('span', { class: 'dirty-dot', title: 'فيه تغييرات مانشرتهاش' }));
+        if (!draft.dirty && dot) dot.remove();
+      }
+    }
+    function changed() {
+      draft.dirty = !same(draft.data, draft.original);
+      refreshStatus();
+      refreshPreview();
+    }
+    function rebuild() {
+      const y = window.scrollY;
+      formHost.replaceChildren(...buildForm(coll, draft, { changed, rebuild, editable }));
+      changed();
+      window.scrollTo(0, y);
+    }
+    function togglePreview() {
+      S.previewOpen = !S.previewOpen;
+      preview.classList.toggle('open', S.previewOpen);
+      previewBtn.setAttribute('aria-expanded', String(S.previewOpen));
+      if (S.previewOpen) preview.querySelector('.pv-close').focus(); else previewBtn.focus();
+    }
+
+    function advancedJson() {
+      const ta = h('textarea', { spellcheck: 'false', 'aria-label': 'البيانات كـ JSON' });
+      const err = errorNote('json-err');
+      const det = h('details', { class: 'advanced', onToggle: () => { if (det.open) { ta.value = JSON.stringify(draft.data, null, 2); err.hidden = true; } } },
+        h('summary', null, icon('edit', 'icon-sm'), 'متقدم · عدّل البيانات كـ JSON'),
+        ta, err,
+        h('div', { class: 'bar' }, h('button', { type: 'button', class: 'btn btn-tinted', onClick: () => {
+          let v;
+          try { v = JSON.parse(ta.value); } catch (e) { return showError(err, 'الـ JSON فيه غلطة: ' + e.message); }
+          if (!v || typeof v !== 'object' || Array.isArray(v)) return showError(err, 'لازم يبقى object.');
+          if (coll !== 'announcements' && 'code' in draft.data && v.code !== draft.data.code) return showError(err, 'مينفعش تغيّر المادة من هنا.');
+          draft.data = v;
+          err.hidden = true;
+          det.open = false;
+          rebuild();
+          toast('اتطبّق على الفورم — دوس حفظ ونشر لما تخلص');
+        } }, 'طبّق على الفورم')));
+      return det;
+    }
+
+    function discard() {
+      confirmDialog({ title: 'تلغي كل التغييرات؟', text: `هترجع ${draft.isNew ? 'فاضية' : 'زي ما كانت آخر مرة اتنشرت'}. التغييرات اللي مانشرتهاش هتضيع.`, confirm: 'إلغاء التغييرات', danger: true, cancel: 'كمّل تعديل' })
+        .then((ok) => { if (!ok) return; draft.data = clone(draft.original); rebuild(); });
+    }
+
+    async function save(force) {
+      const problem = validateDraft(coll, draft, list);
+      if (problem) {
+        toast(problem.msg, { error: true });
+        const el = problem.field && formHost.querySelector(`[data-path="${CSS.escape(problem.field)}"]`);
+        if (el) { el.focus(); el.closest('.field') && el.closest('.field').classList.add('invalid'); }
+        return;
+      }
+      const wasNew = draft.isNew;
+      const id = wasNew ? newIdFor(coll, draft) : draft.id;
+      refreshStatus('busy', 'بينشر…');
+      saveBtn.replaceChildren(h('span', { class: 'spinner', 'aria-hidden': 'true' }), h('span', { class: 'label' }, 'بينشر…'));
+      try {
+        const data = pruneNew(draft);
+        const r = await api('PUT', `items/${coll}/${encodeURIComponent(id)}`, { data, baseUpdatedAt: force ? force : wasNew ? null : draft.baseUpdatedAt, create: wasNew });
+        const now = r.updatedAt || Date.now();
+        let it = findItem(coll, id);
+        if (!it) {
+          const pos = S.items.filter((x) => x.collection === coll).map((x) => x.position);
+          const position = coll === 'announcements' ? Math.min(0, ...pos) - 1 : Math.max(0, ...pos) + 1;
+          it = { collection: coll, id, course: coll === 'announcements' ? null : code, position, canEdit: true };
+          S.items.push(it);
+        }
+        Object.assign(it, { data: clone(data), updatedAt: now, updatedBy: r.unchanged ? it.updatedBy : S.me.name });
+        S.drafts.delete(draftKey(coll, draft.id));
+        S.loadedAt = Date.now();
+        toast(r.unchanged ? 'مفيش تغيير يتنشر' : 'اتنشر ✓ الطلبة هيشوفوه دلوقتي');
+        if (wasNew && !single) go(courseHash(code, coll, id)); else render();
+      } catch (e) {
+        saveBtn.replaceChildren(icon('check', 'only-phone'), h('span', { class: 'label' }, 'حفظ ونشر'));
+        refreshStatus('err', 'ماتنشرش');
+        if (e.code === 'conflict' && e.data && e.data.item) return conflict(e.data.item);
+        toast(e.message, { error: true });
+        if (e.message && /الخانة|اللينك|الأكشن/.test(e.message)) {
+          const m = /(?:الخانة|اللينك في|الأكشن في) ([\w.[\]]+)/.exec(e.message);
+          const el = m && formHost.querySelector(`[data-path="${CSS.escape(m[1])}"]`);
+          if (el) { el.focus(); el.closest('.field') && el.closest('.field').classList.add('invalid'); }
+        }
+      }
+    }
+
+    async function conflict(theirs) {
+      const choice = await dialog((close) => h('div', { class: 'dialog', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'cf-t' },
+        h('h2', { id: 'cf-t' }, 'حد تاني عدّل نفس الحاجة'),
+        h('p', null, 'فيه حد من التيم نشر تعديل على الحاجة دي وإنت بتعدّل. تحب تعمل إيه؟'),
+        h('div', { class: 'stack' },
+          h('button', { type: 'button', class: 'btn btn-tinted', 'data-autofocus': '', onClick: () => close('theirs') }, 'هات نسختهم وسيب تعديلاتي'),
+          h('button', { type: 'button', class: 'btn btn-danger', onClick: () => close('mine') }, 'انشر نسختي فوق بتاعتهم'),
+          h('button', { type: 'button', class: 'btn btn-plain', onClick: () => close(null) }, 'رجوع'))));
+      if (choice === 'theirs') {
+        const it = findItem(coll, draft.id);
+        if (it) Object.assign(it, { data: clone(theirs.data), updatedAt: theirs.updatedAt });
+        S.drafts.delete(draftKey(coll, draft.id));
+        render();
+      } else if (choice === 'mine') {
+        draft.baseUpdatedAt = theirs.updatedAt;
+        save(theirs.updatedAt);
+      } else refreshStatus();
+    }
+
+    async function removeItem() {
+      const name = coll === 'guides' ? draft.data.week : `"${itemLabel(coll, draft)}"`;
+      const ok = await confirmDialog({ title: `تمسح ${name}؟`, text: 'هيختفي من الموقع عند الطلبة فوراً. تقدر ترجّعه من السجل بعدين.', confirm: 'امسح', danger: true });
+      if (!ok) return;
+      const it = findItem(coll, draft.id);
+      try {
+        await api('DELETE', `items/${coll}/${encodeURIComponent(draft.id)}`);
+        S.items = S.items.filter((x) => x !== it);
+        S.drafts.delete(draftKey(coll, draft.id));
+        go(courseHash(code, coll));
+        toast(`اتمسح ${name}`, { action: 'تراجع', onAction: async () => {
+          try {
+            const r = await api('PUT', `items/${coll}/${encodeURIComponent(it.id)}`, { data: it.data, create: true });
+            S.items.push(Object.assign(it, { updatedAt: r.updatedAt, updatedBy: S.me.name }));
+            go(courseHash(code, coll, it.id));
+            toast('رجع ✓');
+          } catch (e) { toast(e.message, { error: true }); }
+        } });
+      } catch (e) { toast(e.message, { error: true }); }
+    }
+
+    rebuild();
+    if (!editable) refreshStatus('saved', 'مشاهدة بس');
+  }
+
+  // Fields added through "إضافة خانة" and left empty are dropped on save so the
+  // site doesn't see empty keys it never had.
+  function pruneNew(draft) {
+    const out = clone(draft.data);
+    for (const k of Object.keys(out)) {
+      if (!(k in draft.original) && (out[k] === '' || (Array.isArray(out[k]) && !out[k].length))) delete out[k];
+    }
+    return out;
+  }
+
+  function validateDraft(coll, draft, list) {
+    const d = draft.data;
+    if (coll === 'guides') {
+      if (!/^Week \d{1,2}$/.test(d.week || '')) return { msg: 'اختار الأسبوع.', field: 'week' };
+      if (!String(d.lectures || '').trim()) return { msg: 'اكتب اسم المحاضرة — من غيرها الطلبة مش هيعرفوا الأسبوع ده عن إيه.', field: 'lectures' };
+      const dup = list.find((g) => g.data.week === d.week && g.id !== draft.id);
+      if (dup) return { msg: `${d.week} موجود بالفعل للمادة دي. افتحه وعدّل فيه.`, field: 'week' };
+    }
+    if ((REQUIRED[coll] || []).includes('title') && !String(d.title || '').trim()) return { msg: 'اكتب العنوان.', field: 'title' };
+    let bad = null;
+    (function walk(v, path) {
+      if (bad) return;
+      if (typeof v === 'string') {
+        if (/<[a-zA-Z!/?]/.test(v)) bad = { msg: 'فيه خانة فيها كود HTML. اكتبها نص عادي.', field: path };
+        const key = path.split('.').pop().replace(/\[\d+\]$/, '');
+        if ((URL_KEY.test(key) || coll === 'drive') && v.trim() && !OK_URL.test(v.trim())) bad = { msg: 'فيه لينك مش مظبوط — لازم يبدأ بـ https://', field: path };
+      } else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}[${i}]`));
+      else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, path ? `${path}.${k}` : k);
+    })(d, '');
+    return bad;
+  }
+
+  // ------------------------------------------------------------------ form builder
+
+  function isUrlKey(coll, key) { return URL_KEY.test(key) || coll === 'drive'; }
+  function isDateValue(key, v) { return DATE_KEYS.includes(key) || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v || ''); }
+
+  function buildForm(coll, draft, ctx) {
+    const data = draft.data;
+    const hidden = HIDDEN_KEYS[coll] || [];
+    const layout = LAYOUT[coll] || [];
+    const placed = new Set(hidden);
+    const out = [];
+    for (const sec of layout) {
+      const keys = sec.keys.filter((k) => k in data);
+      keys.forEach((k) => placed.add(k));
+      sec.keys.forEach((k) => placed.add(k));
+      if (!keys.length) continue;
+      out.push(...section(sec.title, keys));
+    }
+    const rest = Object.keys(data).filter((k) => !placed.has(k));
+    if (rest.length) out.push(...section('خانات تانية', rest));
+
+    // offer known fields that this item doesn't have yet
+    const missing = layout.flatMap((s) => s.keys).filter((k) => !(k in data));
+    if (ctx.editable && missing.length) {
+      const sel = h('select', { 'aria-label': 'إضافة خانة', onChange: () => {
+        const k = sel.value;
+        if (!k) return;
+        const tpl = ARRAY_TEMPLATES[coll + '.' + k];
+        data[k] = tpl !== undefined ? [] : k === 'minutes' ? { covered: '', remaining: '' } : k === 'deadlinesByGroup' ? { 'ME1-01': '', 'ME1-02': '', 'ME1-03': '', 'ME1-04': '' } : '';
+        ctx.rebuild();
+        const el = document.querySelector(`[data-path="${CSS.escape(k)}"]`);
+        if (el) el.focus();
+      } }, h('option', { value: '' }, '+ إضافة خانة…'), missing.map((k) => h('option', { value: k }, labelFor(coll, k))));
+      out.push(h('div', { class: 'add-field' }, sel));
+    }
+    return out;
+
+    function section(title, keys) {
+      const nodes = [];
+      const scalars = keys.filter((k) => !isComplex(data[k]));
+      if (scalars.length) {
+        nodes.push(h('section', { class: 'group' },
+          title ? h('h2', { class: 'group-title' }, title) : null,
+          h('div', { class: 'group-box' }, scalars.map((k) => scalarField(coll, data, k, k, ctx)))));
+      }
+      for (const k of keys.filter((x) => isComplex(data[x]))) {
+        nodes.push(Array.isArray(data[k]) ? arrayGroup(coll, data, k, k, ctx) : objectGroup(coll, data, k, k, ctx));
+      }
+      return nodes;
+    }
+  }
+  const isComplex = (v) => v !== null && typeof v === 'object';
+
+  function scalarField(coll, obj, key, path, ctx, opts) {
+    const o = opts || {};
+    const v = obj[key];
+    const id = 'f-' + path.replace(/[^\w-]/g, '_');
+    const label = o.noLabel ? null : h('label', { for: id }, labelFor(coll, key), (REQUIRED[coll] || []).includes(key) && !path.includes('.') ? h('span', { class: 'req', 'aria-hidden': 'true' }, ' *') : null);
+    const set = (val) => { obj[key] = val; ctx.changed(); };
+
+    if (typeof v === 'boolean') {
+      return h('div', { class: 'field' }, label, h('span', { style: { flex: '1' } }),
+        h('span', { class: 'switch' }, h('input', { id, type: 'checkbox', role: 'switch', checked: v, 'data-path': path, onChange: (e) => set(e.target.checked) }), h('span')));
+    }
+    if (typeof v === 'number') {
+      return h('div', { class: 'field' }, label, h('input', { id, type: 'number', value: String(v), dir: 'ltr', 'data-path': path, onInput: (e) => set(Number(e.target.value)) }));
+    }
+    const str = v == null ? '' : String(v);
+
+    if (coll === 'guides' && key === 'week' && path === 'week') {
+      const cur = weekNum(str);
+      const sel = h('select', { id, 'data-path': path, dir: 'ltr', onChange: (e) => set(e.target.value) },
+        str ? null : h('option', { value: '' }, 'اختار…'),
+        Array.from({ length: 20 }, (_, i) => h('option', { value: `Week ${i + 1}`, selected: cur === i + 1 }, `Week ${i + 1}`)));
+      return h('div', { class: 'field' }, label, sel, h('span', { class: 'chev' }, icon('down', 'icon-sm')));
+    }
+    if (isUrlKey(coll, key) && !/action/.test(key)) {
+      const input = h('input', { id, type: 'url', inputmode: 'url', dir: 'ltr', value: str, placeholder: 'https://', autocomplete: 'off', spellcheck: 'false', 'data-path': path,
+        onInput: (e) => { e.target.closest('.field').classList.remove('invalid'); set(e.target.value); },
+        onBlur: (e) => {
+          let x = e.target.value.trim();
+          if (x && !/^[a-z]+:/i.test(x) && /^[\w-]+(\.[\w-]+)+(\/|$|\?)/.test(x)) x = 'https://' + x;
+          if (x !== e.target.value) { e.target.value = x; set(x); }
+          e.target.closest('.field').classList.toggle('invalid', !!x && !OK_URL.test(x));
+        } });
+      const open = h('a', { class: 'icon-btn', href: OK_URL.test(str) && /^https?:/.test(str) ? str : null, target: '_blank', rel: 'noopener', 'aria-label': 'افتح اللينك', title: 'افتح اللينك', onClick: (e) => {
+        const cur = input.value.trim();
+        if (!/^https?:\/\//.test(cur)) { e.preventDefault(); return; }
+        e.currentTarget.href = cur;
+      } }, icon('external', 'icon-sm'));
+      return h('div', { class: 'field' }, label, input, o.tools || null, open);
+    }
+    if (isDateValue(key, str) && (str === '' || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(str))) {
+      return h('div', { class: 'field' }, label, h('input', { id, type: 'datetime-local', dir: 'ltr', value: str.slice(0, 16), 'data-path': path,
+        onInput: (e) => set(e.target.value ? e.target.value.slice(0, 16) + ':00' : '') }), o.tools || null);
+    }
+    if (/^#[0-9a-f]{6}$/i.test(str) && key === 'accent') {
+      return h('div', { class: 'field' }, label, h('input', { id, type: 'color', value: str, 'data-path': path, style: { flex: '0 0 44px', height: '30px', padding: '0' }, onInput: (e) => set(e.target.value) }),
+        h('span', { class: 'readonly ltr' }, str));
+    }
+    const long = LONG_KEYS.includes(key) || o.long || str.length > 60 || str.includes('\n');
+    const dirAttr = /^[\x00-\x7F]*$/.test(str) && str ? 'auto' : null;
+    if (long) {
+      const ta = h('textarea', { id, rows: '1', dir: dirAttr, 'data-path': path, placeholder: o.placeholder || '', onInput: (e) => { autoGrow(e.target); set(e.target.value); } }, str);
+      ta.value = str;
+      requestAnimationFrame(() => autoGrow(ta));
+      return h('div', { class: 'field tall' }, label, ta, o.tools || null);
+    }
+    return h('div', { class: 'field' }, label,
+      h('input', { id, value: str, dir: dirAttr || (key === 'ico' || key === 'icon' ? null : 'auto'), 'data-path': path, placeholder: o.placeholder || '', onInput: (e) => set(e.target.value) }), o.tools || null);
+  }
+  function autoGrow(ta) {
+    if (CSS.supports && CSS.supports('field-sizing', 'content')) return;
+    ta.style.height = 'auto';
+    ta.style.height = ta.scrollHeight + 'px';
+  }
+
+  function objectGroup(coll, parent, key, path, ctx) {
+    const obj = parent[key];
+    return h('section', { class: 'group' },
+      h('h2', { class: 'group-title' }, labelFor(coll, key)),
+      h('div', { class: 'group-box' }, Object.keys(obj).map((k) => isComplex(obj[k])
+        ? h('div', { class: 'sub' }, h('div', { class: 'sub-title' }, labelFor(coll, k)), h('div', { class: 'sub-body' }, Array.isArray(obj[k]) ? arrayGroup(coll, obj, k, `${path}.${k}`, ctx) : objectGroup(coll, obj, k, `${path}.${k}`, ctx)))
+        : scalarField(coll, obj, k, `${path}.${k}`, ctx, { long: key === 'minutes' }))));
+  }
+
+  function arrayGroup(coll, parent, key, path, ctx) {
+    const arr = parent[key];
+    const tplKey = coll + '.' + key;
+    const addBtn = ctx.editable ? h('button', { type: 'button', class: 'btn btn-plain', onClick: () => {
+      let tpl = arr.length ? blankLike(arr[0]) : ARRAY_TEMPLATES[tplKey];
+      if (tpl === undefined) tpl = { title: '', url: '' };
+      if (tpl && typeof tpl === 'object' && 'id' in tpl) tpl.id = `${slugify(key)}-${Date.now().toString(36)}`;
+      if (tpl && typeof tpl === 'object' && 'ico' in tpl && arr[0] && arr[0].ico) tpl.ico = arr[0].ico;
+      arr.push(tpl);
+      ctx.rebuild();
+      const el = document.querySelector(`[data-path^="${CSS.escape(`${path}[${arr.length - 1}]`)}"]`);
+      if (el) el.focus();
+    } }, '+ إضافة') : null;
+
+    const rows = arr.map((el, i) => {
+      const p = `${path}[${i}]`;
+      const move = (to) => { const [x] = arr.splice(i, 1); arr.splice(to, 0, x); ctx.rebuild(); };
+      const name = typeof el === 'object' && el ? (el.title || el.text || el.label || '') : String(el || '');
+      const order = ctx.editable ? h('span', { class: 'order' },
+        h('button', { type: 'button', class: 'icon-btn', 'aria-label': `طلّع "${name || i + 1}" لفوق`, disabled: i === 0, onClick: () => move(i - 1) }, icon('up', 'icon-sm')),
+        h('button', { type: 'button', class: 'icon-btn', 'aria-label': `نزّل "${name || i + 1}" لتحت`, disabled: i === arr.length - 1, onClick: () => move(i + 1) }, icon('down', 'icon-sm'))) : null;
+      const del = ctx.editable ? h('button', { type: 'button', class: 'icon-btn danger del', 'aria-label': `شيل "${name || i + 1}"`, onClick: () => {
+        const [x] = arr.splice(i, 1);
+        ctx.rebuild();
+        toast(`اتشال ${name ? '"' + (name.length > 30 ? name.slice(0, 28) + '…' : name) + '"' : ''}`, { action: 'تراجع', onAction: () => { arr.splice(i, 0, x); ctx.rebuild(); } });
+      } }, icon('trash', 'icon-sm')) : null;
+      let body;
+      if (el && typeof el === 'object' && !Array.isArray(el)) {
+        const keys = Object.keys(el).sort((a, b) => fieldRank(a) - fieldRank(b));
+        body = h('div', { class: 'body' }, keys.map((k) => isComplex(el[k])
+          ? (Array.isArray(el[k]) ? arrayGroup(coll, el, k, `${p}.${k}`, ctx) : objectGroup(coll, el, k, `${p}.${k}`, ctx))
+          : scalarField(coll, el, k, `${p}.${k}`, ctx)));
+      } else {
+        body = h('div', { class: 'body' }, scalarField(coll, arr, i, p, ctx, { noLabel: true, long: true, placeholder: 'اكتب هنا…' }));
+      }
+      return h('div', { class: 'array-item' }, order, body, del);
+    });
+
+    return h('section', { class: 'group' },
+      h('div', { class: 'group-title' }, h('h2', { style: { margin: '0', font: 'inherit' } }, `${labelFor(coll, key)} · ${arr.length}`), addBtn),
+      h('div', { class: 'group-box' }, rows.length ? rows : h('div', { class: 'array-empty' }, 'فاضي — دوس "+ إضافة"')));
+  }
+  function fieldRank(k) {
+    const order = ['ico', 'icon', 'label', 'title', 'text', 'id', 'url', 'slides', 'pdf', 'sol', 'action', 'note', 'badge', 'isSolution'];
+    const i = order.indexOf(k);
+    return i < 0 ? 50 : i;
+  }
+
+  // ------------------------------------------------------------------ preview (what students will see)
+
+  function renderPreview(coll, code, d) {
+    const c = COURSES[code] || { color: '#FF2D55', name: 'إعلان' };
+    const accent = `color-mix(in srgb, ${c.color} 45%, #FFFFFF)`;
+    const k = (t) => h('span', { class: 'k', style: { color: accent } }, t);
+    const v = (t, dir) => t ? h('span', { class: 'v', dir: dir || 'auto' }, t) : h('span', { class: 'empty-v' }, 'فاضي');
+    const n = (t) => t ? h('span', { class: 'n', dir: 'auto' }, t) : null;
+    const btn = (label, url) => h('span', { class: url ? '' : 'off' }, label);
+    const items = (arr, max) => {
+      const list = (arr || []).filter(Boolean);
+      if (!list.length) return h('span', { class: 'empty-v' }, 'مفيش');
+      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
+        list.slice(0, max || 6).map((x) => h('span', { class: 'li' }, icon(typeof x === 'object' && x.url ? 'play' : 'fwd'),
+          h('span', { dir: 'auto' }, typeof x === 'object' ? (x.title || x.text || x.label || '—') : x))),
+        list.length > (max || 6) ? h('span', { class: 'n' }, `و ${list.length - (max || 6)} كمان`) : null);
+    };
+    const head = (title, sub) => h('div', { class: 'pv-head' },
+      h('span', { class: 'swatch', style: { width: '36px', height: '36px', borderRadius: '10px', background: c.color } }, icon(c.icon || 'megaphone')),
+      h('div', { class: 't', dir: 'ltr', style: { textAlign: 'left' } }, h('b', { class: 'ellipsis' }, title), h('span', null, sub)));
+    const box = (...kids) => h('div', { class: 'box' }, kids);
+
+    if (coll === 'guides') {
+      const videos = [].concat(d.lecture_videos || [], d.playlists || []);
+      return h('div', { class: 'pv' },
+        head(`${c.name} · ${d.week || 'Week ?'}`, `${code} · ${d.week_label || 'Weekly guide'}`),
+        d.status_badge ? h('div', { class: 'btns' }, h('span', null, d.status_badge)) : null,
+        box(k('المحاضرة'), v(d.lectures, 'auto'), n(d.slides_note), h('div', { class: 'btns' }, btn('السلايدات', d.slides_url), d.recordings_url ? btn('التسجيلات', d.recordings_url) : null,
+          (d.lecture_extra_pills || []).map((p) => btn(`${p.ico || ''} ${p.text || ''}`, p.url)))),
+        box(k('الشيت'), v(d.sheet), n(d.sheet_note), h('div', { class: 'btns' }, btn(d.sheet_label || 'الشيت', d.sheet_url), btn(d.solution_label || 'الحل', d.solution_url),
+          (d.sheet_extra_pills || []).map((p) => btn(`${p.ico || ''} ${p.text || ''}`, p.url)))),
+        d.practice ? box(k('التدريب'), n(d.practice)) : null,
+        box(k(`فيديوهات الشرح · ${videos.length}`), items(videos)),
+        (d.summaries || []).length || d.summary_url ? box(k(`الملخصات · ${(d.summaries || []).length + (d.summary_url ? 1 : 0)}`), items([].concat(d.summary_url ? [{ title: d.summary_title || 'الملخص', url: d.summary_url }] : [], d.summaries || []))) : null,
+        (d.important_notes || []).length ? box(k('ملاحظات مهمة'), items(d.important_notes, 4)) : null,
+        d.minutes ? box(k('اللي حصل في المحاضرة'), n(d.minutes.covered), n(d.minutes.remaining), n(d.minutes.the)) : null);
+    }
+    if (coll === 'quizzes' || coll === 'assignments') {
+      const deadline = d.deadline || d.dueDate || d.date;
+      const dl = Date.parse(deadline || '');
+      return h('div', { class: 'pv' },
+        head(d.title || 'من غير عنوان', `${code} · ${d.type || (coll === 'quizzes' ? 'Quiz' : 'Assignment')}`),
+        box(k('الميعاد'), v(d.dateDisplay || (dl ? new Date(dl).toLocaleString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }) : '')),
+          n([d.room, d.instructor, d.duration, d.marks].filter(Boolean).join(' · ')), d.countdownBadge ? h('div', { class: 'btns' }, h('span', null, d.countdownBadge)) : null),
+        d.desc || d.content ? box(k('التفاصيل'), n(d.desc || d.content), n(d.note)) : null,
+        coll === 'quizzes' ? box(k('المذاكرة'), items([].concat(d.lectures || [], d.sheets || [], d.practice || [], d.officialLinks || []), 8)) : null,
+        (d.instructions || []).length ? box(k('التعليمات'), items(d.instructions, 4)) : null,
+        h('div', { class: 'btns' }, coll === 'quizzes' ? btn('التسليم', d.submissionUrl) : btn('الفولدر', d.folderUrl), btn('الحل', d.solutionUrl)));
+    }
+    if (coll === 'announcements') {
+      return h('div', { class: 'pv' },
+        h('div', { class: 'box' },
+          h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: '8px' } }, h('span', { class: 'k', style: { color: '#60A5FA' } }, d.tag || 'Notice'), h('span', { class: 'n', dir: 'ltr' }, d.date)),
+          v(d.title), n(d.body),
+          (d.actions || []).length ? h('div', { class: 'btns' }, d.actions.map((a) => btn(a.label || '—', a.url || a.action))) : null));
+    }
+    if (coll === 'links') {
+      return h('div', { class: 'pv' },
+        head(c.name, code + ' · Links'),
+        box(v(d.title), n(d.desc)),
+        box(k(`${d.sheetsTitle || 'الملفات'} · ${(d.sheets || []).length}`), items(d.sheets)),
+        box(k(`الفيديوهات · ${(d.videos || []).length}`), items(d.videos)),
+        (d.social || []).length ? box(k('السوشيال'), items(d.social)) : null);
+    }
+    if (coll === 'capsules') {
+      return h('div', { class: 'pv' },
+        head(d.name || c.name, `${code} · ${d.hours || ''}`),
+        box(k('توزيع الدرجات'), n(d.grading) || h('span', { class: 'empty-v' }, 'فاضي')),
+        box(k('نصايح'), n(d.tips) || h('span', { class: 'empty-v' }, 'فاضي')),
+        box(k(`اللينكات · ${(d.links || []).length}`), items(d.links)),
+        (d.playlists || []).length ? box(k('بلاي ليستس'), items(d.playlists)) : null);
+    }
+    if (coll === 'drive') {
+      return h('div', { class: 'pv' }, head(c.name, code + ' · Google Drive'),
+        h('div', { class: 'btns' }, btn('📁 فولدر المادة', d.folder), btn('📚 المحاضرات', d.lectures), btn('📝 الشيتات', d.sheets), btn('🧪 الامتحانات', d.exams)));
+    }
+    return h('div', { class: 'pv' }, box(n(JSON.stringify(d, null, 2))));
+  }
+
+  // ------------------------------------------------------------------ activity log
+
+  function viewActivity(main) {
+    const filters = { course: '', collection: '', action: '' };
+    const listBox = h('div', { class: 'list' });
+    const more = h('div', { class: 'load-more' });
+    let lastId = null;
+    const courses = isAdmin() ? COURSE_LIST.map((c) => c.code) : activeCourses();
+
+    const sel = (name, label, options) => h('select', { 'aria-label': label, onChange: (e) => { filters[name] = e.target.value; load(true); } },
+      h('option', { value: '' }, label), options.map(([v, l]) => h('option', { value: v }, l)));
+
+    main.append(
+      topbar({ home: true, crumbs: [h('b', null, 'سجل التعديلات')], right: siteLink() }),
+      h('div', { class: 'content' },
+        h('div', { class: 'page-head' }, h('h1', null, 'سجل التعديلات'),
+          h('p', null, isAdmin() ? 'كل تعديل في اللوحة متسجل باسم اللي عمله ووقته ومن أنهي جهاز. تقدر ترجّع أي حاجة لما كانت عليه.' : 'كل تعديل في موادك متسجل باسم اللي عمله ووقته. تقدر ترجّع أي حاجة لما كانت عليه.')),
+        h('div', { class: 'filters' },
+          courses.length > 1 ? sel('course', 'كل المواد', courses.map((c) => [c, courseName(c)])) : null,
+          sel('collection', 'كل الأنواع', Object.entries(COLLECTIONS).filter(([k]) => k !== 'announcements' || isAdmin()).map(([k, v]) => [k, v.label]).concat([['members', 'الأعضاء والحسابات']])),
+          sel('action', 'كل العمليات', [['create', 'إضافة'], ['update', 'تعديل'], ['delete', 'مسح'], ['restore', 'رجوع']])),
+        listBox, more));
+
+    async function load(reset) {
+      if (reset) { lastId = null; listBox.replaceChildren(h('div', { class: 'empty' }, h('span', { class: 'spinner' }))); }
+      const q = new URLSearchParams({ limit: '40' });
+      for (const [k, v] of Object.entries(filters)) if (v) q.set(k, v);
+      if (lastId) q.set('before', lastId);
+      more.replaceChildren();
+      try {
+        const r = await api('GET', 'history?' + q);
+        if (reset) listBox.replaceChildren();
+        if (!r.entries.length && reset) listBox.append(h('div', { class: 'empty' }, h('b', null, 'مفيش حاجة هنا'), h('span', null, 'جرّب تشيل الفلاتر.')));
+        for (const e of r.entries) listBox.append(logRow(e));
+        if (r.entries.length) lastId = r.entries[r.entries.length - 1].id;
+        if (r.entries.length === 40) more.append(h('button', { type: 'button', class: 'btn btn-tinted', onClick: () => load(false) }, 'اعرض أقدم'));
+      } catch (e) { listBox.replaceChildren(h('div', { class: 'empty' }, h('b', null, 'مقدرناش نحمّل السجل'), h('span', null, e.message))); }
+    }
+
+    function logRow(e) {
+      const diffBox = h('div', { hidden: true });
+      const hasDiff = e.collection !== 'members' && (e.before || e.after);
+      const toggle = hasDiff ? h('button', { type: 'button', class: 'btn btn-plain', 'aria-expanded': 'false', onClick: (ev) => {
+        const open = diffBox.hidden;
+        diffBox.hidden = !open;
+        ev.currentTarget.setAttribute('aria-expanded', String(open));
+        ev.currentTarget.textContent = open ? 'اخفي' : 'إيه اللي اتغيّر';
+        if (open && !diffBox.firstChild) diffBox.append(diffView(e));
+      } }, 'إيه اللي اتغيّر') : null;
+      const restore = e.canRestore && e.action !== 'create' ? h('button', { type: 'button', class: 'btn btn-outline', onClick: async () => {
+        const ok = await confirmDialog({ title: 'ترجّعها لما كانت عليه؟', text: `"${e.title || e.item_id}" هترجع زي ما كانت قبل التعديل ده، وده هيتسجل باسمك.`, confirm: 'رجّعها' });
+        if (!ok) return;
+        try {
+          const r = await api('POST', `history/${e.id}/restore`, {});
+          toast(r.unchanged ? 'هي أصلاً كده' : 'رجعت ✓ والطلبة شايفينها دلوقتي');
+          await loadContent();
+          for (const key of [...S.drafts.keys()]) if (key === draftKey(e.collection, e.item_id)) S.drafts.delete(key);
+          load(true);
+        } catch (ex) { toast(ex.message, { error: true }); }
+      } }, icon('restore', 'icon-sm'), 'رجّع') : null;
+      const open = e.collection !== 'members' && e.action !== 'delete' && findItem(e.collection, e.item_id)
+        ? h('a', { class: 'btn btn-plain', href: courseHash(e.course, e.collection, COLLECTIONS[e.collection].single ? null : e.item_id) }, 'افتح') : null;
+      return h('div', { class: 'log-row' },
+        avatar(e.member_name, 'sm'),
+        h('div', { class: 'text' },
+          h('span', { class: 'line1' }, h('b', null, e.member_name || 'حد'), ' ', describe(e)),
+          h('span', { class: 'line2' },
+            e.course ? codeChip(e.course) : null,
+            h('time', { datetime: new Date(e.at).toISOString(), title: new Date(e.at).toLocaleString('ar-EG') }, when(e.at)),
+            e.device ? h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '4px' } }, icon(e.device === 'phone' ? 'phone' : 'laptop', 'icon-sm'), e.device === 'phone' ? 'من الموبايل' : 'من اللابتوب') : null),
+          diffBox),
+        h('div', { class: 'acts' }, toggle, open, restore));
+    }
+    load(true);
+  }
+
+  function flatten(v, path, out) {
+    if (Array.isArray(v)) { if (!v.length) out[path] = '—'; v.forEach((x, i) => flatten(x, `${path}[${i + 1}]`, out)); }
+    else if (v && typeof v === 'object') { for (const [k, x] of Object.entries(v)) flatten(x, path ? `${path} › ${k}` : k, out); }
+    else out[path] = v === '' || v == null ? '—' : String(v);
+    return out;
+  }
+  function diffView(e) {
+    const a = flatten(e.before || {}, '', {});
+    const b = flatten(e.after || {}, '', {});
+    const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => a[k] !== b[k]);
+    const coll = e.collection;
+    const pretty = (k) => k.split(' › ').map((p) => { const m = /^(\w+)(\[\d+\])?$/.exec(p); return m ? labelFor(coll, m[1]) + (m[2] || '') : p; }).join(' › ');
+    if (!keys.length) return h('div', { class: 'diff' }, h('div', { class: 'diff-more' }, 'مفيش فرق في المحتوى.'));
+    return h('div', { class: 'diff' },
+      keys.slice(0, 14).map((k) => h('div', { class: 'diff-row' }, h('span', { class: 'k' }, pretty(k)),
+        h('div', { class: 'vals' }, k in a ? h('del', { dir: 'auto' }, a[k]) : null, k in b ? h('ins', { dir: 'auto' }, b[k]) : null))),
+      keys.length > 14 ? h('div', { class: 'diff-more' }, `و ${keys.length - 14} تغيير كمان`) : null);
+  }
+
+  // ------------------------------------------------------------------ members
+
+  async function viewMembers(main) {
+    const body = h('div', { class: 'content' },
+      h('div', { class: 'page-head' }, h('h1', null, 'الأعضاء'), h('p', null, isAdmin() ? 'وافق على طلبات الانضمام، حدد ليدر كل تيم، وابعت لينك باسورد جديد لأي حد.' : 'أعضاء تيمات موادك.')),
+      h('div', { class: 'empty' }, h('span', { class: 'spinner' })));
+    main.append(topbar({ home: true, crumbs: [h('b', null, 'الأعضاء')], right: siteLink() }), body);
+    let r;
+    try { r = await api('GET', 'members'); } catch (e) {
+      body.lastChild.replaceWith(h('div', { class: 'empty' }, h('b', null, 'مقدرناش نحمّل الأعضاء'), h('span', null, e.message)));
+      return;
+    }
+    const people = r.members;
+    const pending = [];
+    for (const p of people) for (const t of p.teams) if (t.status === 'pending' && t.canManage) pending.push({ p, t });
+    pending.sort((x, y) => x.t.requestedAt - y.t.requestedAt);
+    const active = people.filter((p) => p.isAdmin || p.teams.some((t) => t.status === 'active'));
+    const signupLink = location.origin + '/#/signup';
+    const canManageAny = isAdmin() || leadCourses().length;
+
+    body.lastChild.replaceWith(h('div', { style: { display: 'flex', flexDirection: 'column', gap: '28px' } },
+      canManageAny ? h('section', { class: 'group', 'aria-labelledby': 'h-pending' },
+        h('div', { class: 'section-head' }, h('h2', { class: 'section', id: 'h-pending' }, `طلبات الانضمام · ${pending.length}`)),
+        h('div', { class: 'list' }, pending.length ? pending.map(({ p, t }) => h('div', { class: 'person' },
+          avatar(p.name),
+          h('div', { class: 'text' },
+            h('span', { class: 'name' }, p.name),
+            h('span', { class: 'sub' }, `عايز ينضم لتيم ${courseName(t.course)}`, ' · ', when(t.requestedAt), p.email ? [' · ', h('bdi', { dir: 'ltr' }, p.email)] : null)),
+          h('div', { class: 'acts' },
+            h('button', { type: 'button', class: 'btn btn-outline', onClick: () => decide(p, t, 'decline') }, 'ارفض'),
+            h('button', { type: 'button', class: 'btn btn-primary', onClick: () => decide(p, t, 'approve') }, 'وافق'))))
+          : h('div', { class: 'empty' }, h('span', { class: 'big' }, icon('check')), h('span', null, 'مفيش طلبات مستنية.')))) : null,
+      canManageAny ? h('section', { class: 'group' },
+        h('h2', { class: 'section' }, 'لينك التسجيل'),
+        h('div', { class: 'list', style: { padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '10px' } },
+          h('span', { class: 'muted', style: { fontSize: '13px' } }, 'ابعت اللينك ده لأعضاء التيم. كل واحد يعمل حسابه ويختار تيمه، وانت توافق من هنا.'),
+          h('div', { class: 'copy-box' }, h('code', null, signupLink), h('button', { type: 'button', class: 'btn btn-tinted', onClick: () => copyText(signupLink) }, icon('copy', 'icon-sm'), 'انسخ')))) : null,
+      h('section', { class: 'group', 'aria-labelledby': 'h-people' },
+        h('h2', { class: 'section', id: 'h-people' }, `الأعضاء · ${active.length}`),
+        h('div', { class: 'list' }, active.map((p) => h('div', { class: 'person' },
+          avatar(p.name),
+          h('div', { class: 'text' },
+            h('span', { class: 'name' }, p.name, p.id === S.me.id ? h('span', { class: 'pill gray' }, 'إنت') : null,
+              p.isAdmin ? h('span', { class: 'pill info' }, 'أدمن') : null, p.disabled ? h('span', { class: 'pill danger' }, 'مقفول') : null),
+            h('span', { class: 'sub' }, p.teams.filter((t) => t.status === 'active').map((t) => h('span', { class: 'team-tag' },
+              h('span', { class: 'dot', style: { background: (COURSES[t.course] || {}).color } }), courseName(t.course), t.role === 'leader' ? ' · ليدر' : '')),
+              h('span', null, p.lastEditAt ? 'آخر تعديل ' + when(p.lastEditAt) : 'لسه ماعدّلش'))),
+          (isAdmin() || p.teams.some((t) => t.canManage)) && p.id !== S.me.id ? h('div', { class: 'acts' },
+            h('button', { type: 'button', class: 'btn btn-outline', onClick: () => manage(p) }, 'إدارة')) : null))))));
+
+    async function decide(p, t, action) {
+      if (action === 'decline' && !(await confirmDialog({ title: `ترفض طلب ${p.name}؟`, text: `مش هيقدر يعدّل في ${courseName(t.course)}. يقدر يطلب تاني بعدين.`, confirm: 'ارفض', danger: true }))) return;
+      try {
+        await api('POST', `members/${p.id}/teams/${encodeURIComponent(t.course)}`, { action });
+        await loadMe();
+        render();
+        if (action === 'approve') {
+          toast(`${p.name} بقى في تيم ${courseName(t.course)}`, { action: 'تراجع', onAction: async () => {
+            try { await api('POST', `members/${p.id}/teams/${encodeURIComponent(t.course)}`, { action: 'remove' }); await loadMe(); render(); toast('اتلغت الموافقة'); }
+            catch (e) { toast(e.message, { error: true }); }
+          } });
+        } else toast('اترفض الطلب');
+      } catch (e) { toast(e.message, { error: true }); }
+    }
+
+    function manage(p) {
+      dialog((close) => {
+        const teams = p.teams.filter((t) => t.status === 'active');
+        const resetBox = h('div');
+        return h('div', { class: 'dialog wide', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'mg-t' },
+          h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '6px' } }, avatar(p.name),
+            h('div', { style: { flex: '1', minWidth: '0' } }, h('h2', { id: 'mg-t' }, p.name), p.email ? h('bdi', { dir: 'ltr', class: 'muted', style: { fontSize: '13px' } }, p.email) : null),
+            h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'اقفل', onClick: () => close() }, icon('x'))),
+          teams.length ? h('div', { class: 'group' }, h('h3', { class: 'group-title', style: { margin: '6px 4px' } }, 'التيمات'),
+            h('div', { class: 'group-box' }, teams.map((t) => h('div', { class: 'field' },
+              swatch(t.course), h('span', { class: 'readonly', style: { color: 'var(--ink)' } }, courseName(t.course)),
+              isAdmin() ? h('select', { 'aria-label': `الدور في ${courseName(t.course)}`, style: { flex: '0 0 auto', paddingLeft: '8px' }, onChange: async (e) => {
+                try { await api('POST', `members/${p.id}/teams/${encodeURIComponent(t.course)}`, { action: e.target.value }); t.role = e.target.value; toast(e.target.value === 'leader' ? `${p.name} بقى ليدر ${courseName(t.course)}` : 'اتغيّر الدور'); }
+                catch (ex) { toast(ex.message, { error: true }); e.target.value = t.role; }
+              } }, h('option', { value: 'editor', selected: t.role !== 'leader' }, 'عضو'), h('option', { value: 'leader', selected: t.role === 'leader' }, 'ليدر'))
+                : h('span', { class: 'pill gray' }, t.role === 'leader' ? 'ليدر' : 'عضو'),
+              t.canManage && (isAdmin() || t.role !== 'leader') ? h('button', { type: 'button', class: 'icon-btn danger', 'aria-label': `شيله من تيم ${courseName(t.course)}`, onClick: async () => {
+                if (!(await confirmDialog({ title: `تشيل ${p.name} من تيم ${courseName(t.course)}؟`, text: 'مش هيقدر يعدّل في المادة دي تاني. تعديلاته القديمة هتفضل في السجل.', confirm: 'شيله', danger: true }))) return;
+                try { await api('POST', `members/${p.id}/teams/${encodeURIComponent(t.course)}`, { action: 'remove' }); close(); await loadMe(); render(); toast('اتشال من التيم'); }
+                catch (ex) { toast(ex.message, { error: true }); }
+              } }, icon('trash', 'icon-sm')) : null)))) : null,
+          isAdmin() ? h('div', { class: 'group', style: { marginTop: '10px' } }, h('h3', { class: 'group-title', style: { margin: '6px 4px' } }, 'الحساب'),
+            resetBox,
+            h('div', { class: 'stack', style: { flexDirection: 'row', gap: '8px' } },
+              h('button', { type: 'button', class: 'btn btn-tinted', style: { flex: '1' }, onClick: async (e) => {
+                const b = e.currentTarget;
+                busyButton(b, true, 'بيعمل اللينك…');
+                try {
+                  const r2 = await api('POST', `members/${p.id}/reset`, {});
+                  resetBox.replaceChildren(h('p', { style: { margin: '0 4px 8px', textAlign: 'right' } }, `ابعت اللينك ده لـ ${p.name} بنفسك. شغال ${r2.hours} ساعة ولمرة واحدة.`),
+                    h('div', { class: 'copy-box', style: { marginBottom: '8px' } }, h('code', null, r2.link), h('button', { type: 'button', class: 'btn btn-tinted', onClick: () => copyText(r2.link) }, icon('copy', 'icon-sm'), 'انسخ')));
+                  busyButton(b, false, 'لينك باسورد تاني');
+                } catch (ex) { busyButton(b, false, 'لينك باسورد جديد'); toast(ex.message, { error: true }); }
+              } }, icon('key', 'icon-sm'), 'لينك باسورد جديد'),
+              h('button', { type: 'button', class: 'btn btn-danger', style: { flex: '1' }, onClick: async () => {
+                const disable = !p.disabled;
+                if (disable && !(await confirmDialog({ title: `تقفل حساب ${p.name}؟`, text: 'هيخرج من كل الأجهزة ومش هيقدر يدخل لحد ما تفتحه تاني.', confirm: 'اقفل الحساب', danger: true }))) return;
+                try { await api('POST', `members/${p.id}/disable`, { disabled: disable }); close(); render(); toast(disable ? 'اتقفل الحساب' : 'اتفتح الحساب'); }
+                catch (ex) { toast(ex.message, { error: true }); }
+              } }, p.disabled ? 'افتح الحساب' : 'اقفل الحساب'))) : null);
+      });
+    }
+  }
+
+  // ------------------------------------------------------------------ me
+
+  function viewMe(main) {
+    main.append(topbar({ backHref: '#/', crumbs: [h('b', null, 'حسابك')] }),
+      h('div', { class: 'content', style: { maxWidth: '640px' } },
+        h('div', { class: 'page-head-row' }, h('div', { class: 'page-head' }, h('h1', null, S.me.name), h('p', null, h('bdi', { dir: 'ltr' }, S.me.email))), avatar(S.me.name)),
+        h('div', { class: 'group' }, h('h2', { class: 'group-title' }, isAdmin() ? 'إنت الأدمن — تقدر تعدّل كل المواد' : 'تيماتك'), teamStatusList()),
+        requestTeamGroup(() => render()),
+        h('div', { class: 'group' }, h('h2', { class: 'group-title' }, 'ملاحظات'),
+          h('div', { class: 'group-box' },
+            h('div', { class: 'field' }, h('span', { class: 'readonly', style: { color: 'var(--ink)' } }, 'الشكل الفاتح والغامق بيمشي مع إعدادات جهازك')),
+            h('div', { class: 'field' }, h('span', { class: 'readonly', style: { color: 'var(--ink)' } }, 'ناسي الباسورد؟ الأدمن يقدر يبعتلك لينك تغيّره')))),
+        h('button', { type: 'button', class: 'btn btn-danger btn-lg btn-block', onClick: logout }, icon('logout', 'icon-sm'), 'خروج')));
+  }
+
+  boot();
+})();
