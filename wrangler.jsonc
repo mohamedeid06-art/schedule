@@ -1,0 +1,10 @@
+{
+  // Cloudflare Worker that serves the site (mecha30.com) as static files.
+  // The API for the course teams' dashboard will be added to this Worker later.
+  "name": "mecha30",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    "not_found_handling": "404-page"
+  }
+}
