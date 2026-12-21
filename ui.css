@@ -798,3 +798,128 @@ button.deck-card:active { transform: scale(0.97); }
 .dash-sort-box { background: var(--card) !important; border: 0 !important; border-radius: 12px !important; box-shadow: var(--shadow-1); min-height: 40px; }
 [data-theme="dark"] .dash-sort-box { background: var(--surface-alt) !important; }
 .bento-task-card.is-expired { border-color: var(--border) !important; box-shadow: none !important; }
+
+
+/* ==========================================================================
+   15. Calmer scale (review round 3)
+   Smaller type everywhere, and Today reads top to bottom:
+   now → your day + next deadline → notices → days → timeline.
+   ========================================================================== */
+.ph-eyebrow { font-size: 12px; }
+.ph-title { font-size: 26px; letter-spacing: -0.03em; }
+@media (min-width: 700px) { .ph-title { font-size: 30px; } }
+@media (min-width: 1024px) { .page-head { padding: 34px 2px 20px; } .ph-title { font-size: 32px; } }
+@media (max-width: 699px) {
+  .page-head { padding: calc(12px + var(--safe-top)) 2px 14px; }
+  .ph-eyebrow { line-height: 40px; padding-right: 136px; }
+  .ph-actions { top: calc(12px + var(--safe-top)); }
+  .ph-title { margin-top: 0; }
+}
+.round-btn { width: 40px; height: 40px; border-radius: 20px; }
+.round-btn .ic { width: 19px; height: 19px; }
+.notif-dot { top: 9px; right: 10px; width: 8px; height: 8px; }
+.chip-select { height: 40px; padding-left: 12px; }
+.chip-select select { font-size: 14px; }
+.seg button { min-height: 32px; font-size: 13.5px; }
+.sb-item { height: 40px; font-size: 14.5px; }
+
+/* Today deck */
+.today-deck { gap: 10px; margin-bottom: 14px; }
+.deck-side { gap: 10px; }
+.now-card { min-height: 0; padding: 16px 16px 14px; border-radius: 22px; }
+.now-top { gap: 8px; }
+.now-pill { height: 24px; padding: 0 10px; font-size: 11px; border-radius: 12px; gap: 6px; }
+.now-pill .pulse { width: 6px; height: 6px; }
+.now-time { font-size: 13px; }
+.now-main { padding-top: 12px; gap: 12px; align-items: center; }
+.now-code { font-size: 12px; }
+.now-name { font-size: 19px; line-height: 1.2; letter-spacing: -0.02em; margin-top: 2px; -webkit-line-clamp: 1; }
+.now-sub { font-size: 13.5px; margin-top: 2px; }
+.now-big b { font-size: 34px; letter-spacing: -0.04em; }
+.now-big span { font-size: 11.5px; margin-top: 2px; }
+.now-bar { height: 4px; margin-top: 12px; }
+.now-actions { margin-top: 12px; gap: 6px; }
+.now-room, .now-ghost { height: 32px; padding: 0 12px; font-size: 13px; border-radius: 16px; }
+.now-room .ic { width: 15px; height: 15px; }
+.now-next { margin-top: 12px; padding: 9px 12px; font-size: 13px; border-radius: 12px; }
+.now-glow { width: 260px; height: 260px; right: -90px; top: -120px; }
+
+.deck-card { padding: 12px 14px; border-radius: 18px; }
+.deck-kicker { font-size: 12px; }
+.prog-row { gap: 10px; margin-top: 8px; }
+.ring-wrap, .ring { width: 52px; height: 52px; }
+.ring-bg, .ring-fg { stroke-width: 6.5; }
+.ring-pct { font-size: 12px; }
+.prog-num b { font-size: 20px; }
+.prog-num b small { font-size: 14px; }
+.prog-num span { font-size: 12px; margin-top: 2px; }
+.due-count { font-size: 20px; margin-top: 8px; }
+.due-title { font-size: 12.5px; margin-top: 4px; -webkit-line-clamp: 2; }
+.due-code { font-size: 10.5px; padding: 0 5px; }
+.due-clear { margin-top: 10px; font-size: 13.5px; gap: 6px; }
+.due-clear .ic { width: 17px; height: 17px; }
+@media (max-width: 420px) {
+  .now-card { min-height: 0; padding: 14px 14px 12px; }
+  .now-name { font-size: 18px; }
+  .now-big b { font-size: 30px; }
+  .deck-card { padding: 12px; }
+  .ring-wrap, .ring { width: 46px; height: 46px; }
+  .prog-num b { font-size: 18px; }
+  .due-count { font-size: 18px; }
+}
+@media (min-width: 900px) {
+  .today-deck { gap: 14px; margin-bottom: 18px; }
+  .deck-side { gap: 14px; }
+  .now-card { padding: 20px 22px 18px; }
+  .now-name { font-size: 24px; -webkit-line-clamp: 2; }
+  .now-big b { font-size: 46px; }
+  .deck-card { padding: 16px 18px; }
+  .prog-num b { font-size: 24px; }
+  .due-count { font-size: 24px; }
+}
+
+/* Notices: a compact strip under the deck */
+.banner-carousel-container { margin: 0 0 14px; }
+.banner-card { padding: 12px 14px !important; gap: 12px !important; border-radius: 18px !important; }
+.banner-card .festive-icon { width: 36px; height: 36px; border-radius: 11px; font-size: 18px !important; }
+.banner-card .festive-msg { font-size: 13px !important; line-height: 1.55 !important; }
+.banner-card .festive-msg strong { font-size: 14px; }
+.banner-action-link { min-height: 30px; margin-top: 6px; padding: 0 12px !important; font-size: 12.5px !important; }
+
+/* Day picker + timeline */
+.days-row { margin-bottom: 14px; gap: 6px; }
+.days-row .days-bar { gap: 6px; }
+#mainContainer .day-btn { min-height: 56px; border-radius: 14px; padding: 6px 2px; gap: 1px; }
+.day-btn .day-name { font-size: 11px; }
+.day-btn .day-num { font-size: 17px; }
+.day-btn .today-tag, .day-btn .quiz-badge-dot { font-size: 8.5px; padding: 0 5px; }
+.past-days-toggle-btn { height: 56px; width: 44px; border-radius: 14px; }
+.past-days-toggle-btn .ic { width: 18px; height: 18px; }
+#mainContainer .timeline-card { padding: 12px 14px; border-radius: 16px; }
+.timeline-card .card-title { font-size: 15px; }
+.time-col .time-start { font-size: 14px; }
+.time-col .time-end { font-size: 12px; }
+#mainContainer .card-note-alert { font-size: 12.5px !important; padding: 8px 10px !important; line-height: 1.6 !important; }
+
+/* Lists */
+.grp + .grp { margin-top: 22px; }
+.grp-h { font-size: 12px; }
+.row { min-height: 52px; gap: 12px; }
+.row-t > span { font-size: 15px; }
+.row-t small { font-size: 12.5px; }
+.row-ic { width: 30px; height: 30px; border-radius: 8px; }
+.row-ic .ic { width: 17px; height: 17px; }
+.wk-h { font-size: 17px; }
+.wk-h small { font-size: 13px; }
+.wk-name { font-size: 14.5px; }
+.wk-time b { font-size: 14px; }
+.tasks-sec-h { font-size: 17px; }
+
+/* Notice: icon · text · button on one line, wraps on narrow screens */
+.banner-card { flex-wrap: wrap; align-items: center !important; }
+.banner-card .festive-msg { flex: 1 1 180px; min-width: 0; }
+.banner-card .banner-action-link { margin: 0 !important; flex: none; margin-inline-start: auto !important; }
+@media (max-width: 480px) { .banner-card .banner-action-link { margin-inline-start: 48px !important; } }
+@media (min-width: 900px) { .days-row { max-width: 680px; } }
+.now-name { -webkit-line-clamp: 2; }
+@media (max-width: 420px) { .now-name { font-size: 17px; } }

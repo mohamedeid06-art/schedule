@@ -29,7 +29,7 @@
   <!-- Design refresh layer: accessibility floor, tokens, touch targets (loads last) -->
   <link rel="stylesheet" href="design-refresh.css?v=2">
   <!-- 2026 restructure: Apple-style shell and tokens (loads last) -->
-  <link rel="stylesheet" href="ui.css?v=2">
+  <link rel="stylesheet" href="ui.css?v=3">
 
 </head>
 
@@ -98,14 +98,14 @@
           <button role="tab" data-study="cad">CAD</button>
         </div>
 
+        <!-- Today: now / progress / next deadline -->
+        <section class="today-deck" id="todayDeck" aria-label="Right now"></section>
+
         <!-- Banners from the dashboard -->
         <div class="banner-carousel-container" id="firstWeekBanner" style="display:none;">
           <div class="banner-carousel-track" id="bannerTrack"></div>
           <div class="carousel-dots" id="carouselDots"></div>
         </div>
-
-        <!-- Today: now / progress / next deadline -->
-        <section class="today-deck" id="todayDeck" aria-label="Right now"></section>
 
         <!-- Day picker -->
         <div class="days-row" id="daysRow">
@@ -330,8 +330,8 @@
   <script src="./data.js?v=145"></script>
   <!-- Content the course teams edit at admin.mecha30.com; if it can't load, data.js is used as is -->
   <script src="/api/content.js"></script>
-  <script src="./app.js?v=146"></script>
-  <script src="./ui.js?v=2"></script>
+  <script src="./app.js?v=147"></script>
+  <script src="./ui.js?v=3"></script>
 </body>
 
 </html>

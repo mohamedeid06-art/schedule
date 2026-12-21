@@ -194,7 +194,7 @@ function nowCardHtml(st) {
 }
 
 function ringHtml(pct, size) {
-  const r = (size - 10) / 2, c = 2 * Math.PI * r;
+  const r = (size - 7) / 2, c = 2 * Math.PI * r;
   return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
     <circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="ring-bg"/>
     <circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="ring-fg" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pct / 100)}"/>
@@ -215,7 +215,7 @@ function progressCardHtml(st) {
     <article class="deck-card prog-card">
       <div class="deck-kicker">Your day</div>
       <div class="prog-row">
-        <div class="ring-wrap">${ringHtml(pct, 76)}<span class="ring-pct">${pct}%</span></div>
+        <div class="ring-wrap">${ringHtml(pct, 52)}<span class="ring-pct">${pct}%</span></div>
         <div class="prog-num"><b>${big}</b><span>${sub}</span></div>
       </div>
     </article>`;

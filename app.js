@@ -4464,16 +4464,17 @@ function renderSiteBanners() {
       if (b.title) msg.appendChild(document.createElement('br'));
       msg.appendChild(document.createTextNode(b.text));
     }
+    let link = null;
     if (b.url && /^(https?:\/\/|[a-z0-9-]+\.html)/.test(b.url)) {
-      msg.appendChild(document.createElement('br'));
       const a = document.createElement('a');
       a.className = 'banner-action-link';
       a.href = b.url;
       if (/^https?:/.test(b.url)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
       a.textContent = (b.button || 'افتح') + ' ↗';
-      msg.appendChild(a);
+      link = a;
     }
     card.append(ico, msg);
+    if (link) card.appendChild(link);
     track.appendChild(card);
     if (dots && live.length > 1) {
       const d = document.createElement('span');
