@@ -109,6 +109,22 @@
     { label: 'البيانات الأساسية', icon: 'grid', sub: 'المواد والقاعات والمباني', colls: ['courses', 'rooms', 'buildings'] },
     { label: 'إعدادات الترم', icon: 'gear', sub: 'بداية الترم ودرايف الترم', colls: ['settings'] }
   ];
+  // Sidebar order and names for a course's sections (sessions live in the weekly timetable instead).
+  const COURSE_NAV = ['guides', 'quizzes', 'assignments', 'theexams', 'dynslots', 'dynroadmap', 'matroadmap', 'cad', 'questions', 'links', 'drive', 'capsules'];
+  const NAV_NAME = {
+    guides: 'الأسابيع', quizzes: 'الكويزات والامتحانات', assignments: 'الأسايمنتات', theexams: 'الـ THE', dynslots: 'سكاشن الإتنين',
+    dynroadmap: 'الخطة', matroadmap: 'الخطة', cad: 'شيتات SolidWorks', questions: 'بنك الأسئلة', links: 'اللينكات', drive: 'الدرايف', capsules: 'معلومات المادة',
+    banners: 'البنرات', announcements: 'الإعلانات', rooms: 'القاعات', buildings: 'المباني', courses: 'بيانات المواد', settings: 'إعدادات الترم'
+  };
+  const NAV_ICON = {
+    guides: 'book', quizzes: 'quiz', assignments: 'file', theexams: 'file', dynslots: 'clock', dynroadmap: 'grid', matroadmap: 'grid', cad: 'cad', questions: 'quiz',
+    links: 'link', drive: 'external', capsules: 'grid', banners: 'flag', announcements: 'megaphone', rooms: 'pin', buildings: 'pin', courses: 'book', settings: 'gear'
+  };
+  const SITE_NAV = ['banners', 'announcements', 'rooms', 'buildings', 'courses', 'settings'];
+  const courseNav = (code) => COURSE_NAV.filter((c) => courseTabs(code).includes(c));
+  const phoneQuery = window.matchMedia('(max-width: 760px)');
+  const isPhone = () => phoneQuery.matches;
+  phoneQuery.addEventListener('change', () => { if (S.me) render(); });
   const groupsFor = (code) => (code ? COURSE_GROUPS.map((g) => ({ ...g, colls: g.colls.filter((c) => courseTabs(code).includes(c)) })) : SITE_GROUPS).filter((g) => g.colls.length);
   const FIXED_COURSE = { dynslots: 'EMC G101', dynroadmap: 'EMC G101', theexams: 'EMC G101', matroadmap: 'MDP G121', cad: 'MDP G111', questions: 'GEN G119' };
   const SECTION_NOTES = {
@@ -299,7 +315,7 @@
       for (const [k, v] of Object.entries(attrs)) {
         if (v == null || v === false) continue;
         if (k === 'class') el.className = v;
-        else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+        else if (k === 'style' && typeof v === 'object') { for (const [sk, sv] of Object.entries(v)) { if (sk.startsWith('--')) el.style.setProperty(sk, sv); else el.style[sk] = sv; } }
         else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
         else if (k === 'value') el.value = v;
         else if (k === 'checked' || k === 'disabled' || k === 'selected' || k === 'required') el[k] = !!v;
@@ -580,10 +596,15 @@
     if (a === 'c') {
       const code = codeFromSlug(b);
       if (!code) return { name: 'courses' };
-      const coll = courseTabs(code).includes(c) ? c : 'guides';
-      return { name: 'course', code, coll, id: d || null };
+      if (c === 'sessions') return { name: 'schedule', code };
+      if (!c || !courseTabs(code).includes(c)) return isPhone() ? { name: 'courseIndex', code } : { name: 'course', code, coll: 'guides', id: null };
+      return { name: 'course', code, coll: c, id: d || null };
     }
-    if (a === 'g') return { name: 'course', code: null, coll: SITE_TABS.includes(b) ? b : 'banners', id: c || null };
+    if (a === 'g') {
+      if (!SITE_TABS.includes(b)) return isPhone() ? { name: 'courses' } : { name: 'course', code: null, coll: 'banners', id: null };
+      return { name: 'course', code: null, coll: b, id: c || null };
+    }
+    if (a === 'schedule') return { name: 'schedule', code: codeFromSlug(b) || null };
     if (a === 'announcements') return { name: 'course', code: null, coll: 'announcements', id: b || null };
     if (a === 'me' || a === 'settings') return { name: 'settings' };
     if (['activity', 'members', 'courses'].includes(a)) return { name: a };
@@ -839,7 +860,7 @@
     if (route.name === 'members' && !isAdmin() && !leadCourses().length && !activeCourses().length) route.name = 'home';
     if (route.name === 'course' && route.code === null && !isAdmin() && (route.coll !== 'announcements' || !itemsOf('announcements').length)) route.name = 'home';
     S.route = route;
-    const views = { home: viewHome, courses: viewCourses, course: viewCourse, activity: viewActivity, members: viewMembers, settings: viewSettings };
+    const views = { home: viewHome, courses: viewCourses, course: viewCourse, courseIndex: viewCourseIndex, schedule: viewSchedule, activity: viewActivity, members: viewMembers, settings: viewSettings };
     const main = h('main', { id: 'main', class: 'main', tabindex: '-1' });
     $('#app').replaceChildren(h('div', { class: 'shell' }, sidebar(route), main, tabbar(route), h('div', { class: 'fade-bottom', 'aria-hidden': 'true' })));
     views[route.name](main, route);
@@ -849,6 +870,11 @@
     S.lastRouteKey = routeKey(route);
   }
   const routeKey = (r) => [r.name, r.code, r.coll, r.id].join('|');
+  function navCount(code, c) {
+    if (COLLECTIONS[c].single) return null;
+    const n = (code ? itemsOf(c, code) : itemsOf(c)).length;
+    return h('span', { class: 'n' }, String(n));
+  }
 
   function navLink(href, label, iconName, current, badge) {
     return h('a', { href, 'aria-current': current ? 'page' : null }, icon(iconName), h('span', { class: 'grow' }, label),
@@ -863,27 +889,41 @@
   }
 
   function sidebar(route) {
-    const mine = myCourses();
-    const others = otherCourses();
     const showMembers = isAdmin() || leadCourses().length || activeCourses().length;
+    const openCode = route.name === 'course' || route.name === 'courseIndex' ? route.code : null;
+    const here = (c, code) => route.name === 'course' && route.coll === c && route.code === code;
+    const item = (href, label, ic, current, extra) => h('a', { href, 'aria-current': current ? 'page' : null }, icon(ic), h('span', { class: 'grow ellipsis' }, label), extra || null);
+    const course = (code) => {
+      const open = openCode === code;
+      const ro = !canEditCourse(code);
+      return h('div', { class: 'tree' + (open ? ' open' : '') },
+        h('a', { class: 'tree-head' + (ro ? ' readonly' : ''), href: open ? courseHash(code, route.coll && courseNav(code).includes(route.coll) ? route.coll : 'guides') : courseHash(code, 'guides'), 'aria-expanded': String(open) },
+          icon('down', 'caret'), swatch(code), h('span', { class: 'grow ellipsis', dir: 'auto' }, courseName(code)),
+          ro ? icon('eye', 'icon-sm') : h('span', { class: 'code', dir: 'ltr' }, code), ro ? sr(' — مشاهدة بس') : null),
+        open ? h('div', { class: 'tree-kids' },
+          courseNav(code).map((c) => h('a', { href: courseHash(code, c), 'aria-current': here(c, code) ? 'page' : null },
+            h('span', { class: 'grow ellipsis' }, NAV_NAME[c]), navCount(code, c))),
+          h('a', { href: '#/schedule/' + slugOf(code), class: 'muted-link' }, h('span', { class: 'grow' }, 'مواعيدها في الجدول'), icon('fwd', 'icon-sm'))) : null);
+    };
+    const mine = myCourses(), others = otherCourses();
     return h('aside', { class: 'sidebar', 'aria-label': 'القائمة' },
       h('div', { class: 'brand' }, h('span', { class: 'brand-mark' }, icon('brand')),
         h('div', { class: 'brand-text' }, h('b', null, 'mecha30'), h('span', null, 'لوحة تحكم التيمات')), themeButton()),
-      h('nav', { class: 'nav', 'aria-label': 'الأقسام' },
-        navLink('#/', 'محتاج يتعمل', 'home', route.name === 'home'),
-        navLink('#/activity', 'سجل التعديلات', 'clock', route.name === 'activity'),
-        showMembers ? navLink('#/members', 'الأعضاء', 'people', route.name === 'members', S.pendingRequests) : null,
-        !isAdmin() && itemsOf('announcements').length ? navLink('#/g/announcements', 'الإعلانات', 'megaphone', route.name === 'course' && route.coll === 'announcements') : null),
-      isAdmin() ? h('div', { class: 'nav' }, h('span', { class: 'nav-label' }, 'الموقع'),
-        SITE_GROUPS.map((g) => navLink(courseHash(null, g.colls[0]), g.label, g.icon, route.name === 'course' && route.code === null && g.colls.includes(route.coll)))) : null,
-      mine.length ? h('div', { class: 'nav' },
-        h('span', { class: 'nav-label' }, isAdmin() ? 'المواد' : 'موادي'),
-        mine.map((code) => h('a', { href: courseHash(code), 'aria-current': route.code === code ? 'page' : null },
-          swatch(code), h('span', { class: 'grow ellipsis', dir: 'auto' }, courseName(code)), h('span', { class: 'code', dir: 'ltr' }, code)))) : null,
-      others.length ? h('div', { class: 'nav' },
-        h('span', { class: 'nav-label' }, 'مواد تانية · مشاهدة بس'),
-        others.map((code) => h('a', { href: courseHash(code), class: 'readonly', 'aria-current': route.code === code ? 'page' : null },
-          swatch(code), h('span', { class: 'grow ellipsis', dir: 'auto' }, courseName(code)), icon('eye', 'icon-sm'), sr(' — مشاهدة بس')))) : null,
+      h('nav', { class: 'nav', 'aria-label': 'الأساسي' },
+        item('#/', 'الرئيسية', 'home', route.name === 'home'),
+        item('#/schedule', 'الجدول الأسبوعي', 'cal', route.name === 'schedule')),
+      h('nav', { class: 'nav', 'aria-label': 'المواد' },
+        h('span', { class: 'nav-label' }, isAdmin() ? 'المواد' : 'موادك'),
+        mine.map(course),
+        others.length ? h('span', { class: 'nav-label sub' }, 'مواد تانية · مشاهدة بس') : null,
+        others.map(course)),
+      isAdmin() ? h('nav', { class: 'nav', 'aria-label': 'الموقع' }, h('span', { class: 'nav-label' }, 'الموقع'),
+        SITE_NAV.map((c) => item(courseHash(null, c), NAV_NAME[c], NAV_ICON[c], here(c, null), navCount(null, c))))
+        : itemsOf('announcements').length ? h('nav', { class: 'nav', 'aria-label': 'الموقع' }, h('span', { class: 'nav-label' }, 'الموقع'),
+          item(courseHash(null, 'announcements'), 'الإعلانات', 'megaphone', here('announcements', null))) : null,
+      h('nav', { class: 'nav', 'aria-label': 'الفريق' }, h('span', { class: 'nav-label' }, 'الفريق'),
+        showMembers ? item('#/members', 'الأعضاء', 'people', route.name === 'members', S.pendingRequests ? h('span', { class: 'badge' }, String(S.pendingRequests), sr(' طلبات انضمام مستنية')) : null) : null,
+        item('#/activity', 'سجل التعديلات', 'clock', route.name === 'activity')),
       h('a', { class: 'me-card', href: '#/settings', 'aria-current': route.name === 'settings' ? 'page' : null, 'aria-label': 'الإعدادات — ' + S.me.name },
         avatar(S.me.name),
         h('span', { class: 'who' }, h('b', { class: 'ellipsis' }, S.me.name), h('span', { class: 'ellipsis' }, roleLine())),
@@ -891,14 +931,13 @@
   }
 
   function tabbar(route) {
-    const showMembers = isAdmin() || leadCourses().length || activeCourses().length;
     const tab = (href, label, ic, on, badge) => h('a', { href, 'aria-current': on ? 'page' : null }, icon(ic), h('span', null, label),
       badge ? h('span', { class: 'badge' }, String(badge), sr(' طلبات مستنية')) : null);
     return h('nav', { class: 'tabbar', 'aria-label': 'التنقل' },
       tab('#/', 'الرئيسية', 'home', route.name === 'home'),
-      tab('#/courses', 'المواد', 'book', route.name === 'courses' || route.name === 'course'),
-      tab('#/activity', 'السجل', 'clock', route.name === 'activity'),
-      showMembers ? tab('#/members', 'الأعضاء', 'people', route.name === 'members', S.pendingRequests) : tab('#/settings', 'الإعدادات', 'gear', route.name === 'settings'));
+      tab('#/schedule', 'الجدول', 'cal', route.name === 'schedule'),
+      tab('#/courses', 'المواد', 'book', ['courses', 'course', 'courseIndex', 'members'].includes(route.name), S.pendingRequests),
+      tab('#/activity', 'السجل', 'clock', route.name === 'activity'));
   }
 
   function topbar(o) {
@@ -981,6 +1020,7 @@
             h('h1', null, 'محتاج يتعمل'),
             h('p', null, list.length ? `${plural(list.length, 'حاجة واحدة', 'حاجتين', 'حاجات', 'حاجة')} في موادك ${list.length === 1 ? 'مستنياك' : 'مستنيينك'}. الأهم الأول.` : 'كله تمام في موادك. مفيش حاجة متأخرة.')),
           h('a', { class: 'm-avatar', href: '#/settings', 'aria-label': 'الإعدادات وحسابك' }, avatar(S.me.name))),
+        shortcuts(),
         h('div', { class: 'tiles' },
           tile('دليل متأخر', lateGuides.length, '#FF9500', 'hourglass', lateGuides[0] ? lateGuides[0].href : '#/courses'),
           tile('طلبات انضمام', S.pendingRequests, '#007AFF', 'userplus', '#/members'),
@@ -1033,6 +1073,16 @@
       recentBox.replaceChildren(h('div', { class: 'feed-row' }, h('span', { class: 'what muted' }, e.message)));
     }
   }
+  function shortcuts() {
+    const first = myCourses().find((c) => canEditCourse(c));
+    const card = (href, label, sub, ic, color) => h('a', { class: 'shortcut', href }, h('span', { class: 'swatch md', style: { background: color } }, icon(ic)),
+      h('span', { class: 'text' }, h('b', null, label), h('span', null, sub)));
+    return h('section', { class: 'group', 'aria-label': 'اختصارات' }, h('div', { class: 'shortcuts' },
+      card('#/schedule', 'غيّر ميعاد', 'محاضرة أو سكشن أو قاعة', 'cal', '#007AFF'),
+      first ? card(courseHash(first, 'guides', 'new'), 'ضيف أسبوع', 'الدليل الأسبوعي لمادتك', 'book', '#34C759') : null,
+      first ? card(courseHash(first, 'quizzes', 'new'), 'ضيف كويز', 'كويز أو امتحان بميعاده', 'quiz', '#FF9500') : null,
+      isAdmin() ? card(courseHash(null, 'banners', 'new'), 'ضيف بنر', 'فوق في الصفحة الرئيسية', 'flag', '#FF2D55') : null));
+  }
   function tile(label, n, color, ic, href) {
     return h('a', { class: 'tile', href }, h('span', { class: 'top' }, h('span', { class: 'circle', style: { background: color } }, icon(ic)), h('b', null, String(n))), h('span', { class: 'l' }, label));
   }
@@ -1059,28 +1109,276 @@
   function viewCourses(main) {
     const row = (code, readonly) => {
       const st = courseStats(code);
-      return h('a', { class: 'row', href: courseHash(code) }, swatch(code, 'md'),
+      return h('a', { class: 'row', href: '#/c/' + slugOf(code) }, swatch(code, 'md'),
         h('span', { class: 'text' }, h('span', { class: 't' }, h('span', { class: 'ellipsis', dir: 'auto' }, courseName(code)), h('bdi', { dir: 'ltr', class: 'muted', style: { fontSize: '12px', fontWeight: '500' } }, code)),
           h('span', { class: 's' }, readonly ? 'مشاهدة بس' : `${st.weeks} أسابيع · ${st.quizzes} كويز · ${st.links} لينك`)),
         readonly ? icon('eye', 'icon-sm') : null, h('span', { class: 'chev-m', hidden: true }, icon('fwd', 'icon-sm')));
     };
+    const simple = (href, label, sub, ic, color, badge) => h('a', { class: 'row', href }, h('span', { class: 'swatch md', style: { background: color } }, icon(ic)),
+      h('span', { class: 'text' }, h('span', { class: 't' }, label), sub ? h('span', { class: 's' }, sub) : null),
+      badge ? h('span', { class: 'badge' }, String(badge)) : null, h('span', { class: 'chev-m', hidden: true }, icon('fwd', 'icon-sm')));
+    const showMembers = isAdmin() || leadCourses().length || activeCourses().length;
     main.append(
       topbar({ home: true, crumbs: [h('b', null, 'المواد')], right: siteLink() }),
       h('div', { class: 'content' },
         h('div', { class: 'page-head' }, h('h1', null, 'المواد')),
         myCourses().length ? h('section', { class: 'group' }, h('h2', { class: 'section' }, isAdmin() ? 'كل المواد' : 'موادك'), h('div', { class: 'list' }, myCourses().map((c) => row(c)))) : null,
         otherCourses().length ? h('section', { class: 'group' }, h('h2', { class: 'section' }, 'مواد تانية · مشاهدة بس'), h('div', { class: 'list' }, otherCourses().map((c) => row(c, true)))) : null,
-        isAdmin() || itemsOf('announcements').length ? h('section', { class: 'group' }, h('h2', { class: 'section' }, 'الموقع · للدفعة كلها'),
-          h('div', { class: 'list' }, (isAdmin() ? SITE_GROUPS : [{ label: 'الإعلانات', icon: 'megaphone', colls: ['announcements'] }]).map((g) => h('a', { class: 'row', href: courseHash(null, g.colls[0]) },
-            h('span', { class: 'swatch md', style: { background: SITE_COLORS[g.colls[0]] } }, icon(g.icon)),
-            h('span', { class: 'text' }, h('span', { class: 't' }, g.label), h('span', { class: 's' }, g.sub || siteCount(g.colls[0]))),
-            h('span', { class: 'chev-m', hidden: true }, icon('fwd', 'icon-sm')))))) : null));
+        isAdmin() || itemsOf('announcements').length ? h('section', { class: 'group' }, h('h2', { class: 'section' }, 'الموقع'),
+          h('div', { class: 'list' }, (isAdmin() ? SITE_NAV : ['announcements']).map((c) => simple(courseHash(null, c), NAV_NAME[c], siteCount(c), NAV_ICON[c], SITE_COLORS[c])))) : null,
+        h('section', { class: 'group' }, h('h2', { class: 'section' }, 'الفريق'),
+          h('div', { class: 'list' },
+            showMembers ? simple('#/members', 'الأعضاء', S.pendingRequests ? 'فيه طلبات مستنية' : null, 'people', '#5856D6', S.pendingRequests) : null,
+            simple('#/settings', 'الإعدادات', 'الشكل والباسورد', 'gear', '#8E8E93')))));
   }
   const SITE_COLORS = { banners: '#34C759', announcements: '#FF2D55', settings: '#8E8E93', courses: '#5856D6', rooms: '#FF9500', buildings: '#007AFF' };
   function siteCount(c) {
     if (c === 'settings') return 'بداية الترم ودرايف الترم';
+    if (c === 'courses') return `${itemsOf(c).length} مواد`;
     const n = itemsOf(c).length;
     return `${n} ${COLLECTIONS[c].one}`;
+  }
+
+
+  // ------------------------------------------------------------------ items column (like Mail / Notes)
+
+  function itemSub(coll, it) {
+    const d = it.data || {};
+    const day = (x) => { const t = Date.parse(x || ''); return t ? new Date(t).toLocaleString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }) : ''; };
+    switch (coll) {
+      case 'guides': return d.lectures || '';
+      case 'quizzes': return d.dateDisplay || day(d.deadline || d.date || d.start) || d.type || '';
+      case 'assignments': return d.deadline ? 'آخر ميعاد ' + day(d.deadline) : d.type || '';
+      case 'theexams': return d.deadline ? 'آخر ميعاد ' + day(d.deadline) : '';
+      case 'dynslots': return `${slotRange(d.start, d.span)}${d.room ? ' · قاعة ' + d.room : ''}`;
+      case 'dynroadmap': return [d.date, d.title].filter(Boolean).join(' · ');
+      case 'matroadmap': return [d.date, d.lecture].filter(Boolean).join(' · ');
+      case 'cad': return d.title || '';
+      case 'questions': return d.question || '';
+      case 'banners': return d.hidden ? 'مخفي' : d.end && Date.parse(d.end) < Date.now() ? 'خلص ميعاده' : d.text || 'ظاهر';
+      case 'announcements': return [d.date, d.tag].filter(Boolean).join(' · ');
+      case 'courses': return d.instructor || '';
+      case 'rooms': return [d.floor, d.name].filter(Boolean).join(' · ');
+      case 'buildings': return d.url ? 'لينك الخريطة موجود' : 'مفيش لينك';
+      default: return '';
+    }
+  }
+
+  function listPane(coll, code, list, draft, editable) {
+    const rows = [];
+    const groupOf = coll === 'questions' ? (it) => 'Chapter ' + it.data.chapter : coll === 'rooms' ? (it) => 'مبنى ' + (it.data.bldg || '?') : null;
+    let lastGroup = null;
+    for (const it of list) {
+      if (groupOf) {
+        const g = groupOf(it);
+        if (g !== lastGroup) { rows.push(h('div', { class: 'lp-group' }, g)); lastGroup = g; }
+      }
+      const dd = S.drafts.get(draftKey(coll, it.id));
+      const on = draft && !draft.isNew && draft.id === it.id && !(isPhone() && !S.route.id);
+      const sub = itemSub(coll, it);
+      rows.push(h('a', { class: 'lp-row' + (dd && dd.dirty ? ' dirty' : ''), href: courseHash(code, coll, it.id), 'aria-current': on ? 'page' : null,
+        'data-q': (itemLabel(coll, it) + ' ' + sub).toLowerCase() },
+        h('span', { class: 't' }, h('span', { class: 'dot', title: 'فيه تغييرات مانشرتهاش' }), h('span', { class: 'ellipsis', dir: 'auto' }, itemLabel(coll, it))),
+        sub ? h('span', { class: 's ellipsis', dir: 'auto' }, sub) : null,
+        h('span', { class: 'chev-m', hidden: true }, icon('fwd', 'icon-sm'))));
+    }
+    if (draft && draft.isNew) rows.unshift(h('a', { class: 'lp-row', href: courseHash(code, coll, 'new'), 'aria-current': 'page' }, h('span', { class: 't' }, COLLECTIONS[coll].one + ' جديد'), h('span', { class: 's' }, 'لسه ماتنشرش')));
+    const box = h('div', { class: 'lp-list', role: 'list' }, rows.length ? rows : h('p', { class: 'lp-empty' }, `مفيش ${NAV_NAME[coll] || COLLECTIONS[coll].label} لسه.`));
+    const none = h('p', { class: 'lp-empty', hidden: true }, 'مفيش نتايج.');
+    const search = list.length > 10 ? h('input', { type: 'search', class: 'lp-search', placeholder: 'دوّر…', 'aria-label': 'دوّر في ' + (NAV_NAME[coll] || ''), dir: 'auto',
+      value: S.listQuery && S.listQuery.coll === coll ? S.listQuery.q : '',
+      onInput: (e) => { S.listQuery = { coll, q: e.target.value }; filter(e.target.value); } }) : null;
+    function filter(q) {
+      const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      box.querySelectorAll('.lp-row').forEach((r) => { const ok = words.every((w) => (r.dataset.q || '').includes(w)); r.hidden = !ok; if (ok) shown++; });
+      box.querySelectorAll('.lp-group').forEach((g) => { let n = g.nextElementSibling, any = false; while (n && !n.classList.contains('lp-group')) { if (!n.hidden) any = true; n = n.nextElementSibling; } g.hidden = !any; });
+      none.hidden = shown > 0 || !words.length;
+    }
+    if (search && search.value) requestAnimationFrame(() => filter(search.value));
+    requestAnimationFrame(() => { const cur = box.querySelector('[aria-current="page"]'); if (cur && !isPhone()) cur.scrollIntoView({ block: 'nearest' }); });
+    return h('section', { class: 'list-pane', 'aria-label': NAV_NAME[coll] || COLLECTIONS[coll].label },
+      h('div', { class: 'lp-head' },
+        h('div', { class: 'lp-title' }, h('h1', null, NAV_NAME[coll] || COLLECTIONS[coll].label), h('span', { class: 'lp-count' }, String(list.length))),
+        code ? h('span', { class: 'lp-course' }, swatch(code), h('bdi', null, courseName(code))) : null,
+        SECTION_NOTES[coll] ? h('p', { class: 'lp-note' }, SECTION_NOTES[coll]) : null,
+        code && !editable ? h('span', { class: 'readonly-note' }, icon('eye', 'icon-sm'), 'مشاهدة بس — إنت مش في تيم المادة دي') : null,
+        editable ? h('a', { class: 'btn btn-tinted lp-new', href: courseHash(code, coll, 'new') }, icon('plus', 'icon-sm'), coll === 'guides' ? 'أسبوع جديد' : COLLECTIONS[coll].one + ' جديد') : null,
+        search),
+      box, none);
+  }
+
+  // ------------------------------------------------------------------ course index (phone)
+
+  function viewCourseIndex(main, route) {
+    const code = route.code;
+    const ro = !canEditCourse(code);
+    main.append(topbar({ backHref: '#/courses', crumbs: [h('b', null, courseName(code))] }),
+      h('div', { class: 'content' },
+        h('div', { class: 'page-head' }, h('span', { class: 'eyebrow', dir: 'ltr', style: { textAlign: 'right' } }, code), h('h1', { dir: 'auto' }, fullCourseName(code)),
+          ro ? h('p', null, 'مشاهدة بس — إنت مش في تيم المادة دي') : null),
+        h('section', { class: 'group' }, h('div', { class: 'list' },
+          courseNav(code).map((c) => h('a', { class: 'row', href: courseHash(code, c) },
+            h('span', { class: 'swatch md', style: { background: COURSES[code].color } }, icon(NAV_ICON[c])),
+            h('span', { class: 'text' }, h('span', { class: 't' }, NAV_NAME[c]), COLLECTIONS[c].single ? null : h('span', { class: 's' }, `${itemsOf(c, code).length} ${COLLECTIONS[c].one}`)),
+            h('span', { class: 'chev-m', hidden: true }, icon('fwd', 'icon-sm')))),
+          h('a', { class: 'row', href: '#/schedule/' + slugOf(code) },
+            h('span', { class: 'swatch md', style: { background: '#8E8E93' } }, icon('cal')),
+            h('span', { class: 'text' }, h('span', { class: 't' }, 'مواعيدها في الجدول'), h('span', { class: 's' }, `${itemsOf('sessions', code).length} ميعاد`)),
+            h('span', { class: 'chev-m', hidden: true }, icon('fwd', 'icon-sm')))))));
+  }
+
+  // ------------------------------------------------------------------ weekly timetable
+
+  const SCHED_DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'];
+  function schedItems() {
+    return itemsOf('sessions').concat(itemsOf('dynslots')).filter((it) => it.data && SCHED_DAYS.includes(it.data.day));
+  }
+  function schedVisible(it, group) {
+    if (group === 'all') return true;
+    const g = it.data.group || 'ALL';
+    return g === 'ALL' || g === group || g === 'SEC';
+  }
+
+  function viewSchedule(main, route) {
+    const focus = route.code;
+    const group = S.schedGroup || 'all';
+    const canAdd = isAdmin() || activeCourses().length > 0;
+    const groupSel = h('select', { 'aria-label': 'اعرض جدول', onChange: (e) => { S.schedGroup = e.target.value; render(); } },
+      h('option', { value: 'all', selected: group === 'all' }, 'كل المجموعات'),
+      GROUP_LIST.filter((g) => g[0] !== 'ALL' && g[0] !== 'SEC').map(([v]) => h('option', { value: v, selected: group === v }, 'جدول ' + v)));
+    const addBtn = canAdd ? h('button', { type: 'button', class: 'btn btn-primary', onClick: () => sessionSheet(null, { day: 'Sunday', start: 0, code: focus }) }, icon('plus', 'icon-sm'), 'ميعاد جديد') : null;
+    main.append(topbar({ backHref: '#/', crumbs: [h('b', null, 'الجدول الأسبوعي')], right: [h('span', { class: 'field sched-filter' }, groupSel, h('span', { class: 'chev' }, icon('down', 'icon-sm'))), addBtn] }));
+    const items = schedItems().filter((it) => schedVisible(it, group));
+    const content = h('div', { class: 'content sched' },
+      h('div', { class: 'page-head' }, h('h1', null, 'الجدول الأسبوعي'),
+        h('p', null, focus ? ['مواعيد ', nameNode(focus), ' ظاهرة بلونها والباقي باهت. دوس على أي محاضرة عشان تغيّر ميعادها أو قاعتها.'] : 'دوس على أي محاضرة عشان تغيّر ميعادها أو قاعتها، أو على خانة فاضية عشان تضيف ميعاد.'),
+        focus ? h('a', { href: '#/schedule', class: 'clear-focus' }, 'اعرض كل المواد') : null),
+      isPhone() ? schedList(items, focus) : schedGrid(items, focus),
+      h('div', { class: 'legend' }, COURSE_LIST.map((c) => h('a', { href: focus === c.code ? '#/schedule' : '#/schedule/' + slugOf(c.code), class: focus && focus !== c.code ? 'off' : '' },
+        h('i', { style: { background: c.color } }), h('bdi', null, c.name)))));
+    main.append(content);
+  }
+
+  function schedBlock(it, focus, style) {
+    const d = it.data, c = COURSES[d.code] || { color: '#8E8E93', name: d.code };
+    const dim = focus && focus !== d.code;
+    const lock = !canEditCourse(d.code);
+    return h('button', { type: 'button', class: 'tt-block' + (dim ? ' dim' : '') + (lock ? ' locked' : ''), style: Object.assign({ '--c': c.color }, style || {}),
+      'aria-label': `${c.name} ${d.type || ''} ${DAY_AR[d.day]} ${slotRange(d.start, d.span)}${lock ? ' — مشاهدة بس' : ''}`, onClick: () => sessionSheet(it) },
+      h('b', { class: 'ellipsis' }, h('bdi', null, c.name)),
+      h('span', { class: 'ellipsis' }, [d.type, d.room].filter(Boolean).join(' · ')),
+      d.group && d.group !== 'ALL' ? h('span', { class: 'grp', dir: 'ltr' }, d.group) : null);
+  }
+
+  function schedGrid(items, focus) {
+    const grid = h('div', { class: 'tt', role: 'grid', 'aria-label': 'الجدول' });
+    grid.append(h('div', { class: 'tt-row tt-times' }, h('span'), SLOT_HOURS.map((x) => h('span', { class: 'tt-time' }, x + ':00'))));
+    const canAdd = isAdmin() || activeCourses().length > 0;
+    for (const day of SCHED_DAYS) {
+      const its = items.filter((it) => it.data.day === day).sort((a, b) => a.data.start - b.data.start || b.data.span - a.data.span);
+      const lanes = [];
+      const placed = its.map((it) => {
+        let lane = lanes.findIndex((end) => end <= it.data.start);
+        if (lane < 0) { lane = lanes.length; lanes.push(0); }
+        lanes[lane] = it.data.start + Math.max(1, it.data.span || 1);
+        return [it, lane];
+      });
+      const n = Math.max(1, lanes.length);
+      const row = h('div', { class: 'tt-row', style: { gridTemplateRows: `repeat(${n}, 58px)` } },
+        h('span', { class: 'tt-day', style: { gridRow: `1 / span ${n}` } }, DAY_AR[day]),
+        SLOT_HOURS.map((x, i) => h(canAdd ? 'button' : 'span', { type: canAdd ? 'button' : null, class: 'tt-cell', style: { gridColumn: i + 2, gridRow: `1 / span ${n}` },
+          'aria-label': canAdd ? `أضف ميعاد ${DAY_AR[day]} ${x}:00` : null, onClick: canAdd ? () => sessionSheet(null, { day, start: i, code: focus }) : null }, canAdd ? icon('plus', 'icon-sm') : null)),
+        placed.map(([it, lane]) => schedBlock(it, focus, { gridColumn: `${it.data.start + 2} / span ${Math.max(1, Math.min(9 - it.data.start, it.data.span || 1))}`, gridRow: lane + 1 })));
+      grid.append(row);
+    }
+    return h('div', { class: 'tt-wrap' }, grid);
+  }
+
+  function schedList(items, focus) {
+    return h('div', { class: 'tt-days' }, SCHED_DAYS.map((day) => {
+      const its = items.filter((it) => it.data.day === day).sort((a, b) => a.data.start - b.data.start);
+      return h('section', { class: 'group' }, h('h2', { class: 'section' }, DAY_AR[day]),
+        h('div', { class: 'list' }, its.length ? its.map((it) => {
+          const d = it.data, c = COURSES[d.code] || { color: '#8E8E93', name: d.code };
+          return h('button', { type: 'button', class: 'row tt-li' + (focus && focus !== d.code ? ' dim' : ''), onClick: () => sessionSheet(it) },
+            h('span', { class: 'tt-when', dir: 'ltr' }, slotRange(d.start, d.span)),
+            h('span', { class: 'bar', style: { background: c.color } }),
+            h('span', { class: 'text' }, h('span', { class: 't' }, h('bdi', null, c.name)), h('span', { class: 's' }, [d.type, d.room, d.group && d.group !== 'ALL' ? d.group : ''].filter(Boolean).join(' · '))),
+            canEditCourse(d.code) ? icon('fwd', 'icon-sm') : icon('eye', 'icon-sm'));
+        }) : h('div', { class: 'row' }, h('span', { class: 's muted' }, 'مفيش محاضرات'))));
+    }));
+  }
+
+  // The lecture-time sheet: the one place a team changes a day, hour or room.
+  function sessionSheet(it, preset) {
+    const coll = it ? it.collection : 'sessions';
+    const editableCodes = myCourses().filter((c) => canEditCourse(c));
+    const orig = it ? it.data : null;
+    const d = it ? clone(it.data) : { day: preset.day, start: preset.start, span: 2, group: 'ALL', code: preset.code && canEditCourse(preset.code) ? preset.code : editableCodes[0], type: 'Lecture', room: '' };
+    const editable = canEditCourse(d.code);
+    const err = errorNote('ss-err');
+    const sel = (key, opts, num) => h('select', { id: 'ss-' + key, disabled: !editable, onChange: (e) => { d[key] = num ? Number(e.target.value) : e.target.value; sync(); } },
+      opts.map(([v, l]) => h('option', { value: String(v), selected: d[key] === v }, l)));
+    const field = (label, control, id) => h('div', { class: 'field' }, h('label', { for: id }, label), control, control.tagName === 'SELECT' ? h('span', { class: 'chev' }, icon('down', 'icon-sm')) : null);
+    const timeLine = h('p', { class: 'ss-time', dir: 'ltr' });
+    const sync = () => { timeLine.textContent = `${DAY_AR[d.day] || ''} · ${slotRange(d.start, d.span)}`; };
+    sync();
+    const roomList = h('datalist', { id: 'ss-rooms' }, itemsOf('rooms').map((r) => h('option', { value: r.id })));
+    return dialog((close) => {
+      const saveBtn = h('button', { type: 'submit', class: 'btn btn-primary', disabled: !editable }, it ? 'حفظ ونشر' : 'أضف الميعاد');
+      const form = h('form', { class: 'dialog wide sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ss-t', novalidate: true, onSubmit: async (e) => {
+        e.preventDefault();
+        if (!editable) return;
+        if (!d.code) return showError(err, 'اختار المادة.');
+        if (d.start + d.span > 9) return showError(err, 'الميعاد ده بيعدّي آخر الجدول (4:50). قلّل المدة أو بدّري الساعة.');
+        if (!String(d.type || '').trim()) return showError(err, 'اكتب النوع (Lecture أو Tutorial…).');
+        const clash = coll === 'sessions' && itemsOf('sessions').find((x) => x !== it && x.data.day === d.day && (x.data.group === d.group || x.data.group === 'ALL' || d.group === 'ALL') && x.data.start < d.start + d.span && d.start < x.data.start + x.data.span);
+        if (clash && !(await confirmDialog({ title: 'فيه ميعاد تاني في نفس الوقت', text: `${courseName(clash.data.code)} · ${clash.data.type} ${DAY_AR[clash.data.day]} ${slotRange(clash.data.start, clash.data.span)}${clash.data.group !== 'ALL' ? ' · ' + clash.data.group : ''}. تحفظ برضه؟`, confirm: 'احفظ برضه' }))) return;
+        busyButton(saveBtn, true, 'بينشر…');
+        const id = it ? it.id : `${slugify(d.code)}-${slugify(d.group)}-${Date.now().toString(36)}`;
+        try {
+          const r = await api('PUT', `items/${coll}/${encodeURIComponent(id)}`, { data: d, baseUpdatedAt: it ? it.updatedAt : null, create: !it });
+          if (it) Object.assign(it, { data: d, updatedAt: r.updatedAt || Date.now(), updatedBy: S.me.name });
+          else S.items.push({ collection: coll, id, course: d.code, position: 1e6, data: d, updatedAt: r.updatedAt || Date.now(), updatedBy: S.me.name, canEdit: true });
+          close(true); render();
+          toast(r.unchanged ? 'مفيش تغيير' : 'اتنشر ✓ الجدول اتغيّر عند الطلبة');
+        } catch (ex) {
+          busyButton(saveBtn, false, it ? 'حفظ ونشر' : 'أضف الميعاد');
+          if (ex.code === 'conflict') { showError(err, 'حد تاني عدّل الميعاد ده دلوقتي. اقفل وافتح تاني عشان تشوف آخر نسخة.'); try { await loadContent(); } catch (e2) { /* ignore */ } return; }
+          showError(err, ex.message);
+        }
+      } },
+        h('div', { class: 'ss-head' },
+          h('span', { class: 'swatch md', style: { background: (COURSES[d.code] || {}).color || '#8E8E93' } }, icon((COURSES[d.code] || {}).icon || 'cal')),
+          h('div', null, h('h2', { id: 'ss-t' }, it ? h('bdi', null, `${courseName(d.code)} · ${d.type || ''}`) : 'ميعاد جديد'), timeLine),
+          h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'اقفل', onClick: () => close(null) }, icon('x'))),
+        !editable ? h('p', { class: 'readonly-note' }, icon('eye', 'icon-sm'), 'مشاهدة بس — المادة دي مش بتاعة تيمك') : null,
+        h('div', { class: 'group-box' },
+          !it ? field('المادة', h('select', { id: 'ss-code', onChange: (e) => { d.code = e.target.value; } }, editableCodes.map((c) => h('option', { value: c, selected: d.code === c }, courseName(c)))), 'ss-code') : null,
+          field('اليوم', sel('day', DAY_LIST), 'ss-day'),
+          field('الساعة', sel('start', CHOICES.start, true), 'ss-start'),
+          field('المدة', sel('span', CHOICES.span, true), 'ss-span'),
+          coll === 'sessions' ? field('لمين', sel('group', GROUP_LIST.filter((g) => g[0] !== 'SEC')), 'ss-group') : null),
+        h('div', { class: 'group-box' },
+          field('النوع', h('input', { id: 'ss-type', value: d.type || '', disabled: !editable, dir: 'auto', list: 'ss-types', onInput: (e) => { d.type = e.target.value; } }), 'ss-type'),
+          field('القاعة', h('input', { id: 'ss-room', value: d.room || '', disabled: !editable, dir: 'auto', list: 'ss-rooms', autocomplete: 'off', onInput: (e) => { d.room = e.target.value; } }), 'ss-room')),
+        h('datalist', { id: 'ss-types' }, ['Lecture', 'Tutorial', 'Lab', 'Tutorial / Lab'].map((t) => h('option', { value: t }))), roomList,
+        err,
+        editable ? h('div', { class: 'ss-actions' },
+          it ? h('button', { type: 'button', class: 'btn btn-danger', onClick: async () => {
+            if (!(await confirmDialog({ title: 'تمسح الميعاد ده؟', text: 'هيختفي من جدول الطلبة فوراً. تقدر ترجّعه من السجل.', confirm: 'امسح', danger: true }))) return;
+            try {
+              await api('DELETE', `items/${coll}/${encodeURIComponent(it.id)}`);
+              S.items = S.items.filter((x) => x !== it); close(true); render(); toast('اتمسح الميعاد');
+            } catch (ex) { showError(err, ex.message); }
+          } }, icon('trash', 'icon-sm'), 'امسح') : h('span'),
+          h('span', { style: { flex: '1' } }),
+          h('button', { type: 'button', class: 'btn btn-plain', onClick: () => close(null) }, 'إلغاء'), saveBtn) : null);
+      form.dataset.orig = orig ? '1' : '';
+      setTimeout(() => { const f = form.querySelector('#ss-day'); if (f) f.focus(); }, 0);
+      return form;
+    });
   }
 
   // ------------------------------------------------------------------ course & editor
@@ -1185,66 +1483,33 @@
     const previewBtn = h('button', { type: 'button', class: 'btn btn-outline show-preview', 'aria-expanded': 'false', onClick: () => togglePreview() }, icon('eye', 'icon-sm'), 'معاينة');
     const crumbTitle = draft ? (draft.isNew ? (coll === 'guides' ? draft.data.week || 'أسبوع جديد' : COLLECTIONS[coll].one + ' جديد') : itemLabel(coll, findItem(coll, draft.id) || draft)) : COLLECTIONS[coll].label;
 
+    const phoneList = !single && isPhone() && !route.id;
     main.append(topbar({
-      backHref: '#/courses',
-      crumbs: [
-        h('span', { class: 'trail' }, code ? h('a', { href: courseHash(code) }, courseName(code)) : 'الموقع'), h('span', { class: 'trail', 'aria-hidden': 'true' }, '‹'),
-        h('span', { class: 'trail' }, COLLECTIONS[coll].label), h('span', { class: 'trail', 'aria-hidden': 'true' }, '‹'),
+      backHref: !single && route.id ? courseHash(code, coll) : code ? '#/c/' + slugOf(code) : '#/courses',
+      crumbs: phoneList ? [h('b', null, NAV_NAME[coll] || COLLECTIONS[coll].label)] : [
+        h('span', { class: 'trail' }, code ? h('a', { href: courseHash(code, 'guides') }, courseName(code)) : 'الموقع'), h('span', { class: 'trail', 'aria-hidden': 'true' }, '‹'),
+        h('span', { class: 'trail' }, NAV_NAME[coll] || COLLECTIONS[coll].label), h('span', { class: 'trail', 'aria-hidden': 'true' }, '‹'),
         h('b', { class: 'ellipsis', dir: coll === 'guides' ? 'ltr' : null }, crumbTitle)],
-      right: editable && draft ? [h('span', { class: 'hide-phone' }, status), previewBtn, discardBtn, saveBtn] : (draft ? previewBtn : null)
+      right: phoneList ? (editable ? h('a', { class: 'icon-btn', href: courseHash(code, coll, 'new'), 'aria-label': COLLECTIONS[coll].one + ' جديد' }, icon('plus')) : null)
+        : editable && draft ? [h('span', { class: 'hide-phone' }, status), previewBtn, discardBtn, saveBtn] : (draft ? previewBtn : null)
     }));
     main.append(h('h1', { class: 'sr' }, `${COLLECTIONS[coll].label}${code ? ' — ' + courseName(code) : ''}`));
 
-    // collection tabs: the course's sections, or the site-wide ones for the admin
-    if (code || isAdmin()) {
-      const groups = groupsFor(code);
-      const cur = groups.find((g) => g.colls.includes(coll)) || groups[0];
-      main.append(h('div', { class: 'course-bar' },
-        h('nav', { class: 'segmented seg-groups', 'aria-label': code ? 'أقسام المادة' : 'أقسام الموقع' }, groups.map((g) =>
-          h('a', { href: courseHash(code, g.colls[0]), 'aria-current': g === cur ? 'page' : null }, icon(g.icon, 'icon-sm'), h('span', null, g.label)))),
-        code && !editable ? h('span', { class: 'readonly-note' }, icon('eye', 'icon-sm'), 'مشاهدة بس — إنت مش في تيم المادة دي') : null),
-        cur.colls.length > 1 ? h('nav', { class: 'subtabs', 'aria-label': cur.label }, cur.colls.map((c) => {
-          const n = COLLECTIONS[c].single ? null : (code ? itemsOf(c, code) : itemsOf(c)).length;
-          return h('a', { href: courseHash(code, c), 'aria-current': c === coll ? 'page' : null }, COLLECTIONS[c].short, n != null ? h('span', { class: 'count' }, String(n)) : null);
-        })) : null);
-    }
-    if (SECTION_NOTES[coll]) main.append(h('p', { class: 'section-note' }, SECTION_NOTES[coll]));
-
-    const workspace = h('div', { class: 'workspace' });
+    const workspace = h('div', { class: 'workspace' + (single ? ' single' : '') });
     const editor = h('div', { class: 'editor' });
-    workspace.append(editor);
     main.append(workspace);
-
-    // item chips (a picker for long lists such as the question bank)
-    if (!single && list.length > 40) {
-      const groupOf = coll === 'questions' ? (it) => 'Chapter ' + it.data.chapter : coll === 'rooms' ? (it) => 'مبنى ' + (it.data.bldg || '?') : () => '';
-      const groups = new Map();
-      for (const it of list) { const g = groupOf(it); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(it); }
-      const optFor = (it) => {
-        const dd = S.drafts.get(draftKey(coll, it.id));
-        const q = coll === 'questions' ? ' — ' + String(it.data.question || '').slice(0, 70) : '';
-        return h('option', { value: it.id, selected: draft && draft.id === it.id }, (dd && dd.dirty ? '● ' : '') + itemLabel(coll, it) + q);
-      };
-      const pick = h('select', { 'aria-label': 'اختار ' + COLLECTIONS[coll].one, dir: 'auto', onChange: (e) => go(courseHash(code, coll, e.target.value)) },
-        draft && draft.isNew ? h('option', { value: 'new', selected: true }, COLLECTIONS[coll].one + ' جديد') : null,
-        [...groups].map(([g, its]) => (g ? h('optgroup', { label: `${g} · ${its.length}` }, its.map(optFor)) : its.map(optFor))));
-      editor.append(h('div', { class: 'item-picker' },
-        h('div', { class: 'field picker-field' }, pick, h('span', { class: 'chev' }, icon('down', 'icon-sm'))),
-        h('span', { class: 'muted picker-count' }, `${list.length} ${COLLECTIONS[coll].one}`),
-        editable && !(draft && draft.isNew) ? h('a', { class: 'item-chip add', href: courseHash(code, coll, 'new') }, '+ ' + COLLECTIONS[coll].one + ' جديد') : null));
-    } else if (!single) {
-      editor.append(h('nav', { class: 'item-chips', 'aria-label': COLLECTIONS[coll].label },
-        list.map((it) => {
-          const dd = S.drafts.get(draftKey(coll, it.id));
-          return h('a', { class: 'item-chip', href: courseHash(code, coll, it.id), 'aria-current': draft && draft.id === it.id ? 'page' : null, dir: /guides|roadmap|theexams|cad|courses|buildings/.test(coll) ? 'ltr' : null, title: it.data.title || null },
-            dd && dd.dirty ? h('span', { class: 'dirty-dot', title: 'فيه تغييرات مانشرتهاش' }) : null, h('span', { class: 'ellipsis' }, itemLabel(coll, it)));
-        }),
-        draft && draft.isNew ? h('a', { class: 'item-chip', href: courseHash(code, coll, 'new'), 'aria-current': 'page' }, COLLECTIONS[coll].one + ' جديد') : null,
-        editable && !(draft && draft.isNew) ? h('a', { class: 'item-chip add', href: courseHash(code, coll, 'new') }, '+ ' + (coll === 'guides' ? 'أسبوع جديد' : COLLECTIONS[coll].one + ' جديد')) : null));
+    const listOnly = !single && isPhone() && !route.id;
+    if (!single) workspace.append(listPane(coll, code, list, draft, editable));
+    if (listOnly) { workspace.classList.add('list-only'); return; }
+    workspace.append(editor);
+    if (single) {
+      editor.append(h('div', { class: 'single-head' }, h('h1', null, NAV_NAME[coll] || COLLECTIONS[coll].label),
+        SECTION_NOTES[coll] ? h('p', null, SECTION_NOTES[coll]) : null,
+        code && !editable ? h('span', { class: 'readonly-note' }, icon('eye', 'icon-sm'), 'مشاهدة بس — إنت مش في تيم المادة دي') : null));
     }
 
     if (!draft) {
-      editor.append(h('div', { class: 'list' }, h('div', { class: 'empty' },
+      editor.append(h('div', { class: 'list', style: { marginTop: '24px' } }, h('div', { class: 'empty' },
         h('span', { class: 'big', style: { background: 'var(--sunken)', color: 'var(--ink-2)' } }, icon(COLLECTIONS[coll].icon)),
         h('b', null, single ? `مفيش ${COLLECTIONS[coll].label} للمادة دي لسه` : `مفيش ${COLLECTIONS[coll].label} لسه`),
         editable ? h('button', { type: 'button', class: 'btn btn-primary', style: { marginTop: '8px' }, onClick: () => {
@@ -1306,12 +1571,14 @@
       }, 80);
     }
     function refreshStatus(state, text) {
+      const row = workspace.querySelector('.lp-row[aria-current="page"]');
+      if (row && !draft.isNew) row.classList.toggle('dirty', !!draft.dirty);
       const st = state || (draft.dirty ? 'dirty' : draft.isNew ? 'dirty' : 'saved');
       const txt = text || (st === 'dirty' ? (draft.isNew ? 'لسه ماتنشرش' : 'فيه تغييرات مانشرتهاش') : 'منشور');
       for (const el of [status, mStatus]) { el.className = 'status ' + st; el.replaceChildren(h('i'), txt); }
       saveBtn.disabled = st === 'busy' || (!draft.dirty && !draft.isNew);
       discardBtn.disabled = !draft.dirty;
-      const chip = $('.item-chip[aria-current="page"]');
+      const chip = null;
       if (chip && !draft.isNew) {
         const dot = chip.querySelector('.dirty-dot');
         if (draft.dirty && !dot) chip.prepend(h('span', { class: 'dirty-dot', title: 'فيه تغييرات مانشرتهاش' }));
