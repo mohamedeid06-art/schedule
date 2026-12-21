@@ -17,6 +17,9 @@
     people: 'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8',
     grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
     book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 5v16',
+    flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
+    pin: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+    globe: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z',
     userplus: 'M15 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M8.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 8v6M22 11h-6',
     user: 'M20 21v-1a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v1M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
     dyn: 'M12 12m-8 0a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 12l5-3',
@@ -76,9 +79,71 @@
     links: { label: 'اللينكات', short: 'اللينكات', one: 'اللينكات', icon: 'link', single: true },
     capsules: { label: 'معلومات المادة', short: 'المعلومات', one: 'معلومات المادة', icon: 'grid', single: true },
     drive: { label: 'الدرايف', short: 'الدرايف', one: 'لينكات الدرايف', icon: 'external', single: true },
-    announcements: { label: 'الإعلانات', short: 'الإعلانات', one: 'إعلان', icon: 'megaphone' }
+    announcements: { label: 'الإعلانات', short: 'الإعلانات', one: 'إعلان', icon: 'megaphone' },
+    sessions: { label: 'مواعيد الجدول', short: 'المواعيد', one: 'ميعاد', icon: 'cal' },
+    dynslots: { label: 'سكاشن يوم الإتنين', short: 'سكاشن الإتنين', one: 'سكشن', icon: 'clock' },
+    dynroadmap: { label: 'خطة Dynamics أسبوع بأسبوع', short: 'الخطة', one: 'أسبوع', icon: 'grid' },
+    matroadmap: { label: 'خطة Materials أسبوع بأسبوع', short: 'الخطة', one: 'أسبوع', icon: 'grid' },
+    theexams: { label: 'الـ Take-home exams', short: 'THE', one: 'THE', icon: 'file' },
+    cad: { label: 'شيتات SolidWorks', short: 'SolidWorks', one: 'شيت', icon: 'cad' },
+    questions: { label: 'بنك الأسئلة', short: 'بنك الأسئلة', one: 'سؤال', icon: 'quiz' },
+    banners: { label: 'البنرات', short: 'البنرات', one: 'بنر', icon: 'flag' },
+    courses: { label: 'بيانات المواد', short: 'المواد', one: 'مادة', icon: 'book', keyed: { label: 'كود المادة', hint: 'زي ما مكتوب في الجدول، مثلاً MTH G102', dir: 'ltr' } },
+    rooms: { label: 'القاعات والمدرجات', short: 'القاعات', one: 'قاعة', icon: 'pin', keyed: { label: 'اسم القاعة في الجدول', hint: 'لازم يبقى نفس الاسم المكتوب في خانة "القاعة" في المواعيد', dir: 'auto' } },
+    buildings: { label: 'لوكيشن المباني', short: 'المباني', one: 'مبنى', icon: 'pin', keyed: { label: 'رقم المبنى', hint: 'نفس رقم المبنى في بيانات القاعات', dir: 'ltr' } },
+    settings: { label: 'إعدادات الموقع', short: 'الإعدادات', one: 'الإعدادات', icon: 'gear', single: true }
   };
-  const COURSE_TABS = ['guides', 'quizzes', 'assignments', 'links', 'capsules', 'drive'];
+  const BASE_TABS = ['guides', 'sessions', 'quizzes', 'assignments', 'links', 'capsules', 'drive'];
+  const EXTRA_TABS = { 'EMC G101': ['dynslots', 'dynroadmap', 'theexams'], 'MDP G121': ['matroadmap'], 'MDP G111': ['cad'], 'GEN G119': ['questions'] };
+  const courseTabs = (code) => BASE_TABS.concat(EXTRA_TABS[code] || []);
+  const SITE_TABS = ['banners', 'announcements', 'settings', 'courses', 'rooms', 'buildings'];
+  // Pages are grouped in at most three sections, each with a few sub-tabs: a segmented
+  // control stays short enough to scan (Apple HIG: about 5 on a phone).
+  const COURSE_GROUPS = [
+    { label: 'كل أسبوع', icon: 'book', colls: ['guides', 'dynroadmap', 'matroadmap'] },
+    { label: 'المواعيد والتقييم', icon: 'cal', colls: ['sessions', 'dynslots', 'quizzes', 'assignments', 'theexams'] },
+    { label: 'المصادر', icon: 'link', colls: ['links', 'drive', 'capsules', 'cad', 'questions'] }
+  ];
+  const SITE_GROUPS = [
+    { label: 'الصفحة الرئيسية', icon: 'flag', sub: 'البنرات والإعلانات', colls: ['banners', 'announcements'] },
+    { label: 'البيانات الأساسية', icon: 'grid', sub: 'المواد والقاعات والمباني', colls: ['courses', 'rooms', 'buildings'] },
+    { label: 'إعدادات الترم', icon: 'gear', sub: 'بداية الترم ودرايف الترم', colls: ['settings'] }
+  ];
+  const groupsFor = (code) => (code ? COURSE_GROUPS.map((g) => ({ ...g, colls: g.colls.filter((c) => courseTabs(code).includes(c)) })) : SITE_GROUPS).filter((g) => g.colls.length);
+  const FIXED_COURSE = { dynslots: 'EMC G101', dynroadmap: 'EMC G101', theexams: 'EMC G101', matroadmap: 'MDP G121', cad: 'MDP G111', questions: 'GEN G119' };
+  const SECTION_NOTES = {
+    sessions: 'كل محاضرة أو سكشن في جدول الطلبة. غيّر اليوم أو الساعة أو القاعة وهيتغيّر عند الكل.',
+    dynslots: 'سكاشن Dynamics يوم الإتنين اللي بتتبدّل بين الـ Slots.',
+    banners: 'البنرات اللي بتلف فوق في الصفحة الرئيسية. حدد يظهر من إمتى لإمتى أو سيبها فاضية يفضل ظاهر.',
+    settings: 'أول يوم في Week 1 بيحدد رقم الأسبوع اللي ظاهر للطلبة في كل الموقع.',
+    rooms: 'لما الطالب يدوس على قاعة في الجدول بيشوف هي في أنهي مبنى وأنهي دور.',
+    buildings: 'لينك الخريطة اللي بيفتح لما الطالب يدوس على المبنى.',
+    courses: 'اسم كل مادة ولونها ودكتورها زي ما بيظهروا في الجدول.',
+    questions: 'أسئلة الـ Practice اللي الطلبة بيحلّوها على الموقع، مقسمة على الشابترات.'
+  };
+  const SINGLE_ID = (coll, code) => (coll === 'settings' ? 'site' : code);
+
+  // timetable vocabulary (same as DAYS / SLOTS on the student site)
+  const DAY_LIST = [['Saturday', 'السبت'], ['Sunday', 'الأحد'], ['Monday', 'الإتنين'], ['Tuesday', 'التلات'], ['Wednesday', 'الأربع'], ['Thursday', 'الخميس']];
+  const DAY_AR = Object.fromEntries(DAY_LIST.concat([['Friday', 'الجمعة']]));
+  const SLOT_HOURS = [8, 9, 10, 11, 12, 1, 2, 3, 4];
+  const slotRange = (start, span) => {
+    const a = SLOT_HOURS[start], b = SLOT_HOURS[Math.min(8, (start || 0) + Math.max(1, span || 1) - 1)];
+    return a == null ? '' : `${a}:00 – ${b}:50`;
+  };
+  const GROUP_LIST = [['ALL', 'الدفعة كلها'], ['ME1-01', 'ME1-01'], ['ME1-02', 'ME1-02'], ['ME1-03', 'ME1-03'], ['ME1-04', 'ME1-04'], ['SEC', 'سكشن Dynamics (SEC)']];
+  const CHOICES = {
+    day: DAY_LIST,
+    start: SLOT_HOURS.map((x, i) => [i, `${x}:00`]),
+    span: [1, 2, 3, 4, 5, 6].map((n) => [n, n === 1 ? 'ساعة واحدة (50 دقيقة)' : `${n} ساعات ورا بعض`]),
+    group: GROUP_LIST
+  };
+  const CHOICES_BY_COLL = {
+    sessions: CHOICES, dynslots: CHOICES,
+    dynroadmap: { status: [['completed', 'خلص ✓'], ['upcoming', 'لسه']] },
+    questions: { chapter: [[1, 'Chapter 1'], [2, 'Chapter 2'], [3, 'Chapter 3'], [4, 'Chapter 4']], type: [['mcq', 'اختيار من متعدد'], ['tf', 'صح وغلط']] },
+    banners: { style: [['festive', 'أخضر · احتفال أو خبر حلو'], ['task', 'برتقالي · مهمة أو تنبيه'], ['dynamics', 'بنفسجي · Dynamics']] }
+  };
 
   // Arabic labels for the fields used across the student site's data.
   const LABELS = {
@@ -99,12 +164,29 @@
     folderUrl: 'لينك الفولدر', tag: 'التاج', body: 'النص', actions: 'الأزرار', label: 'كلام الزرار', action: 'أكشن',
     sheets: 'الملفات والشيتات', social: 'السوشيال', videos: 'الفيديوهات', sheetsTitle: 'عنوان قسم الملفات',
     name: 'اسم المادة', hours: 'الساعات', grading: 'توزيع الدرجات', tips: 'نصايح', links: 'اللينكات',
-    folder: 'فولدر المادة', exams: 'الامتحانات'
+    folder: 'فولدر المادة', exams: 'الامتحانات',
+    span: 'المدة', group: 'لمين', topic: 'الموضوع', status: 'الحالة', lecture: 'المحاضرة', tut: 'التوتوريال', lab: 'اللاب',
+    no: 'رقم الـ THE', examSheet: 'لينك الشيت', sheetNum: 'رقم الشيت', tagline: 'سطر تحت العنوان', color: 'اللون', pdfs: 'الرسومات (PDF)',
+    question: 'السؤال', options: 'الاختيارات', answer: 'الإجابة الصح', pageRef: 'رقم الصفحة في الكتاب', chapter: 'الشابتر',
+    button: 'كلام الزرار', end: 'يختفي من', style: 'اللون', hidden: 'مخفي من الموقع', hex: 'لون المادة', bldg: 'رقم المبنى',
+    floor: 'الدور', hall: 'اسم القاعة زي ما يظهر', academicStart: 'أول يوم في Week 1', mainDrive: 'لينك درايف الترم',
+    quizBadge: 'شارة الكويز على المحاضرة', quizTaskId: 'الكويز المرتبط', hasNotice: 'فيه تنبيه على المحاضرة', noticeData: 'تفاصيل التنبيه',
+    slots: 'الميعاد والمكان', requirements: 'المطلوب', taskId: 'الكويز المرتبط', isDynSec: 'سكشن Dynamics'
   };
   const LABELS_BY_COLL = {
     drive: { lectures: 'المحاضرات', sheets: 'الشيتات' },
     quizzes: { lectures: 'محاضرات الكويز', sheets: 'شيتات الكويز', practice: 'تدريب' },
-    capsules: { playlists: 'بلاي ليستس' }
+    capsules: { playlists: 'بلاي ليستس' },
+    sessions: { start: 'الساعة', type: 'النوع', room: 'القاعة' },
+    dynslots: { start: 'الساعة', type: 'النوع', room: 'القاعة' },
+    dynroadmap: { week: 'الأسبوع', date: 'التاريخ', title: 'العنوان', slides: 'السلايدات' },
+    matroadmap: { week: 'الأسبوع', date: 'التاريخ' },
+    theexams: { name: 'الاسم', start: 'يبدأ', deadline: 'آخر ميعاد تسليم' },
+    cad: { videos: 'فيديوهات الشرح', badge: 'الشارة' },
+    banners: { icon: 'إيموجي', title: 'العنوان', text: 'النص', url: 'لينك الزرار', start: 'يظهر من' },
+    courses: { name: 'اسم المادة كامل', color: 'لون CSS (متقدم)' },
+    rooms: { name: 'اسم المبنى' },
+    buildings: { url: 'لينك Google Maps' }
   };
 
   const LAYOUT = {
@@ -139,19 +221,34 @@
       { title: 'المادة', keys: ['name', 'hours', 'grading', 'tips'] },
       { title: '', keys: ['links', 'playlists'] }
     ],
-    drive: [{ title: 'فولدرات الدرايف', keys: ['folder', 'lectures', 'sheets', 'exams'] }]
+    drive: [{ title: 'فولدرات الدرايف', keys: ['folder', 'lectures', 'sheets', 'exams'] }],
+    sessions: [{ title: 'الميعاد', keys: ['day', 'start', 'span', 'group'] }, { title: 'التفاصيل', keys: ['type', 'room'] }],
+    dynslots: [{ title: 'الميعاد', keys: ['day', 'start', 'span'] }, { title: 'التفاصيل', keys: ['type', 'room'] }],
+    dynroadmap: [{ title: 'الأسبوع', keys: ['week', 'date', 'status'] }, { title: 'اتشرح إيه', keys: ['title', 'topic', 'slides'] }],
+    matroadmap: [{ title: 'الأسبوع', keys: ['week', 'date'] }, { title: 'الجدول', keys: ['lecture', 'tut', 'lab'] }],
+    theexams: [{ title: 'الـ THE', keys: ['no', 'name', 'examSheet'] }, { title: 'المواعيد', keys: ['start', 'deadline'] }],
+    cad: [{ title: 'الشيت', keys: ['sheetNum', 'title', 'tagline', 'badge', 'color'] }, { title: '', keys: ['pdfs', 'videos'] }],
+    questions: [{ title: 'السؤال', keys: ['chapter', 'type', 'question'] }, { title: '', keys: ['options'] }, { title: 'الإجابة', keys: ['answer', 'pageRef'] }],
+    banners: [{ title: 'البنر', keys: ['icon', 'title', 'text', 'style'] }, { title: 'الزرار', keys: ['button', 'url'] }, { title: 'يظهر إمتى', keys: ['start', 'end', 'hidden'] }],
+    courses: [{ title: 'المادة', keys: ['name', 'instructor', 'hex', 'color'] }],
+    rooms: [{ title: 'القاعة', keys: ['hall', 'bldg', 'floor', 'name'] }],
+    buildings: [{ title: 'المكان', keys: ['url'] }],
+    settings: [{ title: 'الترم', keys: ['academicStart'] }, { title: 'الدرايف', keys: ['mainDrive'] }]
   };
-  const HIDDEN_KEYS = { guides: ['code'], quizzes: ['id', 'code'], assignments: ['id', 'code'], announcements: ['id'], capsules: ['code'] };
-  const REQUIRED = { guides: ['week', 'lectures'], quizzes: ['title'], assignments: ['title'], announcements: ['title'] };
+  const HIDDEN_KEYS = { guides: ['code'], quizzes: ['id', 'code'], assignments: ['id', 'code'], announcements: ['id'], capsules: ['code'],
+    sessions: ['code'], dynslots: ['code', 'isDynSec', 'group'], questions: ['id'], cad: ['id'] };
+  const REQUIRED = { guides: ['week', 'lectures'], quizzes: ['title'], assignments: ['title'], announcements: ['title'], banners: ['title'], cad: ['title'], questions: ['question'], sessions: ['type'], dynslots: ['type'] };
   const LONG_KEYS = ['lectures', 'body', 'desc', 'tips', 'grading', 'content', 'note', 'status_note', 'sheet_note', 'slides_note', 'covered', 'remaining', 'the', 'description', 'practice'];
-  const DATE_KEYS = ['start', 'deadline', 'dueDate'];
+  const DATE_KEYS = ['start', 'deadline', 'dueDate', 'end'];
+  const DAY_KEYS = ['academicStart'];
   const ARRAY_TEMPLATES = {
     'guides.playlists': { title: '', url: '' }, 'guides.summaries': { title: '', url: '' }, 'guides.lecture_videos': { title: '', url: '' },
     'guides.lecture_extra_pills': { ico: '📄', text: '', url: '' }, 'guides.sheet_extra_pills': { ico: '📄', text: '', url: '' },
     'guides.important_notes': '', 'quizzes.instructions': '', 'quizzes.lectures': { id: '', title: '', slides: '' },
     'quizzes.sheets': { id: '', title: '', pdf: '', sol: '' }, 'quizzes.practice': { id: '', title: '', url: '' },
     'quizzes.formula': { id: '', title: '' }, 'quizzes.officialLinks': { title: '', url: '', icon: '🔗' },
-    'announcements.actions': { label: '', url: '' }
+    'announcements.actions': { label: '', url: '' },
+    'questions.options': '', 'cad.pdfs': { title: '', url: '' }, 'cad.videos': { title: '', url: '' }
   };
   const BLANK_ITEMS = {
     guides: { week: '', code: '', lectures: '', slides_url: '', sheet: '', sheet_url: '', solution_url: '', practice: '', playlists: [], summaries: [], important_notes: [], summary_title: '', summary_url: '' },
@@ -160,10 +257,22 @@
     announcements: { id: '', date: '', tag: '', title: '', body: '', actions: [] },
     links: { title: '', desc: '', sheetsTitle: '', sheets: [], videos: [], social: [] },
     capsules: { code: '', name: '', hours: '', grading: '', tips: '', links: [], playlists: [] },
-    drive: { folder: '', lectures: '', sheets: '', exams: '' }
+    drive: { folder: '', lectures: '', sheets: '', exams: '' },
+    sessions: { day: 'Sunday', start: 0, span: 2, group: 'ALL', code: '', type: 'Lecture', room: '' },
+    dynslots: { day: 'Monday', start: 0, span: 3, group: 'SEC', isDynSec: true, code: 'EMC G101', type: 'Tutorial', room: '' },
+    dynroadmap: { week: 1, date: '', title: '', topic: '', slides: '', status: 'upcoming' },
+    matroadmap: { week: 1, date: '', lecture: '', tut: '', lab: '' },
+    theexams: { no: 1, name: '', start: '', deadline: '', examSheet: '' },
+    cad: { id: '', sheetNum: '', title: '', tagline: '', badge: '', color: '#10b981', pdfs: [], videos: [] },
+    questions: { id: 0, chapter: 1, type: 'mcq', question: '', options: ['', '', '', ''], answer: 0, pageRef: 0 },
+    banners: { icon: '📢', title: '', text: '', button: '', url: '', style: 'festive', start: '', end: '', hidden: false },
+    courses: { name: '', instructor: '', hex: '#0284C7', color: '' },
+    rooms: { hall: '', bldg: 0, floor: '', name: '' },
+    buildings: { url: '' },
+    settings: { academicStart: '', mainDrive: '' }
   };
 
-  const URL_KEY = /(^url$|_url$|Url$|^link$|^slides$|^pdf$|^sol$)/;
+  const URL_KEY = /(^url$|_url$|Url$|^link$|^slides$|^pdf$|^sol$|^examSheet$|^mainDrive$)/;
   const OK_URL = /^(https?:\/\/[^\s<>"]+|[a-z0-9-]+\.html(#[\w-]*)?|javascript:open[A-Za-z0-9]+Modal\(\))$/;
 
   const VERBS = {
@@ -302,16 +411,15 @@
 
   const THEME_KEY = 'm30-theme';
   const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
-  function getTheme() { try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch (e) { return 'auto'; } }
+  function getTheme() { try { return localStorage.getItem(THEME_KEY) || 'light'; } catch (e) { return 'light'; } }
   const isDark = () => { const t = getTheme(); return t === 'dark' || (t === 'auto' && darkQuery.matches); };
   function applyTheme(t) {
-    try { if (t === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, t); } catch (e) { /* private mode */ }
-    if (t === 'auto') document.documentElement.removeAttribute('data-theme');
-    else document.documentElement.setAttribute('data-theme', t);
+    try { if (t === 'light') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, t); } catch (e) { /* private mode */ }
+    document.documentElement.setAttribute('data-theme', t);
     syncThemeColor();
   }
   function syncThemeColor() {
-    const color = isDark() ? '#000000' : '#F5F5F7';
+    const color = isDark() ? '#141518' : '#F5F5F7';
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', color));
     document.querySelectorAll('.theme-btn').forEach((b) => {
       b.replaceChildren(icon(isDark() ? 'sun' : 'moon'));
@@ -421,14 +529,29 @@
   const draftKey = (coll, id) => coll + '/' + id;
   const anyDirty = () => [...S.drafts.values()].some((d) => d.dirty);
 
+  const DAY_ORDER = DAY_LIST.map((d) => d[0]);
   function sortItems(coll, list) {
-    if (coll === 'guides') return list.slice().sort((a, b) => weekNum(a.data.week) - weekNum(b.data.week));
+    const by = (f) => list.slice().sort((a, b) => f(a.data || {}, b.data || {}) || a.position - b.position);
+    if (coll === 'guides') return by((a, b) => weekNum(a.week) - weekNum(b.week));
+    if (coll === 'sessions' || coll === 'dynslots') return by((a, b) => DAY_ORDER.indexOf(a.day) - DAY_ORDER.indexOf(b.day) || a.start - b.start || String(a.group).localeCompare(String(b.group)));
+    if (coll === 'dynroadmap' || coll === 'matroadmap') return by((a, b) => a.week - b.week);
+    if (coll === 'theexams') return by((a, b) => a.no - b.no);
+    if (coll === 'questions') return by((a, b) => a.chapter - b.chapter || a.id - b.id);
+    if (COLLECTIONS[coll].keyed) return list.slice().sort((a, b) => String(a.id).localeCompare(String(b.id), 'en', { numeric: true }));
     return list.slice().sort((a, b) => a.position - b.position);
   }
   function itemLabel(coll, item) {
     const d = item.data || {};
     if (coll === 'guides') return d.week || 'أسبوع جديد';
     if (COLLECTIONS[coll].single) return COLLECTIONS[coll].label;
+    if (coll === 'sessions' || coll === 'dynslots') return `${DAY_AR[d.day] || d.day || '?'} ${SLOT_HOURS[d.start] != null ? SLOT_HOURS[d.start] + ':00' : ''}${coll === 'sessions' && d.group && d.group !== 'ALL' ? ' · ' + d.group : ''}`;
+    if (coll === 'dynroadmap' || coll === 'matroadmap') return 'Week ' + (d.week || '?');
+    if (coll === 'theexams') return `THE ${d.no || '?'}${d.name ? ' · ' + d.name : ''}`;
+    if (coll === 'questions') return `Ch${d.chapter || '?'} · Q${d.id || '?'}`;
+    if (coll === 'cad') return d.sheetNum || d.title || 'شيت';
+    if (coll === 'courses') return item.id + (d.name ? ' · ' + d.name : '');
+    if (coll === 'rooms') return String(item.id);
+    if (coll === 'buildings') return 'مبنى ' + item.id;
     const t = String(d.title || 'من غير عنوان');
     return t.length > 34 ? t.slice(0, 32) + '…' : t;
   }
@@ -457,9 +580,10 @@
     if (a === 'c') {
       const code = codeFromSlug(b);
       if (!code) return { name: 'courses' };
-      const coll = COURSE_TABS.includes(c) ? c : 'guides';
+      const coll = courseTabs(code).includes(c) ? c : 'guides';
       return { name: 'course', code, coll, id: d || null };
     }
+    if (a === 'g') return { name: 'course', code: null, coll: SITE_TABS.includes(b) ? b : 'banners', id: c || null };
     if (a === 'announcements') return { name: 'course', code: null, coll: 'announcements', id: b || null };
     if (a === 'me' || a === 'settings') return { name: 'settings' };
     if (['activity', 'members', 'courses'].includes(a)) return { name: a };
@@ -468,7 +592,7 @@
   const go = (hash) => { if (location.hash !== hash) location.hash = hash; else render(); };
   const courseHash = (code, coll, id) => code
     ? `#/c/${slugOf(code)}/${coll || 'guides'}${id ? '/' + encodeURIComponent(id) : ''}`
-    : `#/announcements${id ? '/' + encodeURIComponent(id) : ''}`;
+    : `#/g/${coll || 'banners'}${id ? '/' + encodeURIComponent(id) : ''}`;
 
   window.addEventListener('hashchange', () => { render(); });
   window.addEventListener('beforeunload', (e) => { if (anyDirty()) { e.preventDefault(); e.returnValue = ''; } });
@@ -713,7 +837,7 @@
     if (route.name === 'reset') return renderReset(route.token);
     if (route.name === 'login' || route.name === 'signup') { history.replaceState(null, '', '#/'); route.name = 'home'; }
     if (route.name === 'members' && !isAdmin() && !leadCourses().length && !activeCourses().length) route.name = 'home';
-    if (route.name === 'course' && route.coll === 'announcements' && !isAdmin() && !itemsOf('announcements').length) route.name = 'home';
+    if (route.name === 'course' && route.code === null && !isAdmin() && (route.coll !== 'announcements' || !itemsOf('announcements').length)) route.name = 'home';
     S.route = route;
     const views = { home: viewHome, courses: viewCourses, course: viewCourse, activity: viewActivity, members: viewMembers, settings: viewSettings };
     const main = h('main', { id: 'main', class: 'main', tabindex: '-1' });
@@ -749,7 +873,9 @@
         navLink('#/', 'محتاج يتعمل', 'home', route.name === 'home'),
         navLink('#/activity', 'سجل التعديلات', 'clock', route.name === 'activity'),
         showMembers ? navLink('#/members', 'الأعضاء', 'people', route.name === 'members', S.pendingRequests) : null,
-        isAdmin() || itemsOf('announcements').length ? navLink('#/announcements', 'الإعلانات', 'megaphone', route.name === 'course' && route.coll === 'announcements') : null),
+        !isAdmin() && itemsOf('announcements').length ? navLink('#/g/announcements', 'الإعلانات', 'megaphone', route.name === 'course' && route.coll === 'announcements') : null),
+      isAdmin() ? h('div', { class: 'nav' }, h('span', { class: 'nav-label' }, 'الموقع'),
+        SITE_GROUPS.map((g) => navLink(courseHash(null, g.colls[0]), g.label, g.icon, route.name === 'course' && route.code === null && g.colls.includes(route.coll)))) : null,
       mine.length ? h('div', { class: 'nav' },
         h('span', { class: 'nav-label' }, isAdmin() ? 'المواد' : 'موادي'),
         mine.map((code) => h('a', { href: courseHash(code), 'aria-current': route.code === code ? 'page' : null },
@@ -944,10 +1070,17 @@
         h('div', { class: 'page-head' }, h('h1', null, 'المواد')),
         myCourses().length ? h('section', { class: 'group' }, h('h2', { class: 'section' }, isAdmin() ? 'كل المواد' : 'موادك'), h('div', { class: 'list' }, myCourses().map((c) => row(c)))) : null,
         otherCourses().length ? h('section', { class: 'group' }, h('h2', { class: 'section' }, 'مواد تانية · مشاهدة بس'), h('div', { class: 'list' }, otherCourses().map((c) => row(c, true)))) : null,
-        isAdmin() || itemsOf('announcements').length ? h('section', { class: 'group' }, h('h2', { class: 'section' }, 'للدفعة كلها'),
-          h('div', { class: 'list' }, h('a', { class: 'row', href: '#/announcements' }, h('span', { class: 'swatch md', style: { background: '#FF2D55' } }, icon('megaphone')),
-            h('span', { class: 'text' }, h('span', { class: 't' }, 'الإعلانات'), h('span', { class: 's' }, `${itemsOf('announcements').length} إعلان`)),
-            h('span', { class: 'chev-m', hidden: true }, icon('fwd', 'icon-sm'))))) : null));
+        isAdmin() || itemsOf('announcements').length ? h('section', { class: 'group' }, h('h2', { class: 'section' }, 'الموقع · للدفعة كلها'),
+          h('div', { class: 'list' }, (isAdmin() ? SITE_GROUPS : [{ label: 'الإعلانات', icon: 'megaphone', colls: ['announcements'] }]).map((g) => h('a', { class: 'row', href: courseHash(null, g.colls[0]) },
+            h('span', { class: 'swatch md', style: { background: SITE_COLORS[g.colls[0]] } }, icon(g.icon)),
+            h('span', { class: 'text' }, h('span', { class: 't' }, g.label), h('span', { class: 's' }, g.sub || siteCount(g.colls[0]))),
+            h('span', { class: 'chev-m', hidden: true }, icon('fwd', 'icon-sm')))))) : null));
+  }
+  const SITE_COLORS = { banners: '#34C759', announcements: '#FF2D55', settings: '#8E8E93', courses: '#5856D6', rooms: '#FF9500', buildings: '#007AFF' };
+  function siteCount(c) {
+    if (c === 'settings') return 'بداية الترم ودرايف الترم';
+    const n = itemsOf(c).length;
+    return `${n} ${COLLECTIONS[c].one}`;
   }
 
   // ------------------------------------------------------------------ course & editor
@@ -973,6 +1106,18 @@
   function newDraft(coll, code) {
     const existing = sortItems(coll, itemsOf(coll, code === null ? undefined : code));
     let data = clone(BLANK_ITEMS[coll]);
+    const maxOf = (k) => existing.reduce((m, it) => Math.max(m, Number(it.data[k]) || 0), 0);
+    if (coll === 'dynroadmap' || coll === 'matroadmap') data.week = maxOf('week') + 1;
+    if (coll === 'theexams') data.no = maxOf('no') + 1;
+    if (coll === 'cad') data.sheetNum = 'Sheet ' + (existing.length + 1);
+    if (coll === 'questions') {
+      const last = existing[existing.length - 1];
+      data.chapter = last ? last.data.chapter : 1;
+    }
+    if (coll === 'sessions') {
+      const last = existing[existing.length - 1];
+      if (last) Object.assign(data, { type: last.data.type, room: last.data.room, span: last.data.span });
+    }
     if (coll === 'guides') {
       const last = existing[existing.length - 1];
       if (last) data = Object.assign(blankLike(last.data), { playlists: [], summaries: [], important_notes: [] });
@@ -989,7 +1134,7 @@
       const d = new Date();
       data.date = `${d.getDate()} ${d.toLocaleString('en-US', { month: 'short' })} ${d.getFullYear()}`;
     }
-    const id = COLLECTIONS[coll].single ? code : 'new';
+    const id = COLLECTIONS[coll].single ? SINGLE_ID(coll, code) : 'new';
     const key = draftKey(coll, id);
     const draft = { collection: coll, id, course: code, data, original: clone(data), baseUpdatedAt: null, isNew: true, dirty: false };
     S.drafts.set(key, draft);
@@ -998,17 +1143,28 @@
 
   function newIdFor(coll, d) {
     const base = d.data.code ? slugify(d.data.code) : 'notif';
+    const stamp = Date.now().toString(36);
     if (coll === 'guides') return `${base}-${slugify(d.data.week)}`;
-    if (COLLECTIONS[coll].single) return d.course;
+    if (COLLECTIONS[coll].single) return SINGLE_ID(coll, d.course);
+    if (COLLECTIONS[coll].keyed) return String(d.newKey || '').trim();
+    const free = (id) => (findItem(coll, id) ? `${id}-${stamp}` : id);
+    if (coll === 'dynroadmap' || coll === 'matroadmap') return free('week-' + d.data.week);
+    if (coll === 'theexams') return free('the-' + d.data.no);
+    if (coll === 'cad') return d.data.id;
+    if (coll === 'questions') return free(`ch${d.data.chapter}-q${d.data.id}`);
+    if (coll === 'dynslots') return String(itemsOf('dynslots').reduce((m, it) => Math.max(m, Number(it.id) || 0), 0) + 1);
+    if (coll === 'sessions') return `${base}-${slugify(d.data.group)}-${stamp}`;
+    if (coll === 'banners') return 'banner-' + stamp;
     const kind = coll === 'quizzes' ? (/exam|mid|final/i.test(d.data.type || '') ? 'exam' : 'quiz') : coll === 'assignments' ? 'assign' : 'notif';
     return `${coll === 'announcements' ? 'notif' : base + '-' + kind}-${Date.now().toString(36)}`;
   }
 
   function viewCourse(main, route) {
     const { code, coll } = route;
-    const editable = coll === 'announcements' ? isAdmin() : canEditCourse(code);
-    const list = sortItems(coll, coll === 'announcements' ? itemsOf('announcements') : itemsOf(coll, code));
+    const editable = code === null ? isAdmin() : canEditCourse(code);
+    const list = sortItems(coll, code === null ? itemsOf(coll) : itemsOf(coll, code));
     const single = COLLECTIONS[coll].single;
+    const keyed = COLLECTIONS[coll].keyed;
 
     // which item is open
     let draft = null;
@@ -1016,10 +1172,10 @@
       if (!editable) return go(courseHash(code, coll));
       draft = S.drafts.get(draftKey(coll, 'new')) || newDraft(coll, code);
     } else {
-      const id = single ? code : route.id || (coll === 'guides' ? (list[list.length - 1] || {}).id : (list[0] || {}).id);
+      const id = single ? SINGLE_ID(coll, code) : route.id || (coll === 'guides' ? (list[list.length - 1] || {}).id : (list[0] || {}).id);
       const item = id && findItem(coll, id);
       if (item) draft = getDraft(coll, item);
-      else if (single && S.drafts.get(draftKey(coll, code))) draft = S.drafts.get(draftKey(coll, code));
+      else if (single && S.drafts.get(draftKey(coll, SINGLE_ID(coll, code)))) draft = S.drafts.get(draftKey(coll, SINGLE_ID(coll, code)));
     }
 
     const status = h('span', { class: 'status', role: 'status', 'aria-live': 'polite' });
@@ -1032,31 +1188,55 @@
     main.append(topbar({
       backHref: '#/courses',
       crumbs: [
-        h('span', { class: 'trail' }, code ? h('a', { href: courseHash(code) }, courseName(code)) : 'للدفعة كلها'), h('span', { class: 'trail', 'aria-hidden': 'true' }, '‹'),
+        h('span', { class: 'trail' }, code ? h('a', { href: courseHash(code) }, courseName(code)) : 'الموقع'), h('span', { class: 'trail', 'aria-hidden': 'true' }, '‹'),
         h('span', { class: 'trail' }, COLLECTIONS[coll].label), h('span', { class: 'trail', 'aria-hidden': 'true' }, '‹'),
         h('b', { class: 'ellipsis', dir: coll === 'guides' ? 'ltr' : null }, crumbTitle)],
       right: editable && draft ? [h('span', { class: 'hide-phone' }, status), previewBtn, discardBtn, saveBtn] : (draft ? previewBtn : null)
     }));
     main.append(h('h1', { class: 'sr' }, `${COLLECTIONS[coll].label}${code ? ' — ' + courseName(code) : ''}`));
 
-    // collection tabs (per course) — announcements have none
-    if (code) {
+    // collection tabs: the course's sections, or the site-wide ones for the admin
+    if (code || isAdmin()) {
+      const groups = groupsFor(code);
+      const cur = groups.find((g) => g.colls.includes(coll)) || groups[0];
       main.append(h('div', { class: 'course-bar' },
-        h('nav', { class: 'segmented', 'aria-label': 'أقسام المادة' }, COURSE_TABS.map((c) => h('a', { href: courseHash(code, c), 'aria-current': c === coll ? 'page' : null }, COLLECTIONS[c].short))),
-        editable ? null : h('span', { class: 'readonly-note' }, icon('eye', 'icon-sm'), 'مشاهدة بس — إنت مش في تيم المادة دي')));
+        h('nav', { class: 'segmented seg-groups', 'aria-label': code ? 'أقسام المادة' : 'أقسام الموقع' }, groups.map((g) =>
+          h('a', { href: courseHash(code, g.colls[0]), 'aria-current': g === cur ? 'page' : null }, icon(g.icon, 'icon-sm'), h('span', null, g.label)))),
+        code && !editable ? h('span', { class: 'readonly-note' }, icon('eye', 'icon-sm'), 'مشاهدة بس — إنت مش في تيم المادة دي') : null),
+        cur.colls.length > 1 ? h('nav', { class: 'subtabs', 'aria-label': cur.label }, cur.colls.map((c) => {
+          const n = COLLECTIONS[c].single ? null : (code ? itemsOf(c, code) : itemsOf(c)).length;
+          return h('a', { href: courseHash(code, c), 'aria-current': c === coll ? 'page' : null }, COLLECTIONS[c].short, n != null ? h('span', { class: 'count' }, String(n)) : null);
+        })) : null);
     }
+    if (SECTION_NOTES[coll]) main.append(h('p', { class: 'section-note' }, SECTION_NOTES[coll]));
 
     const workspace = h('div', { class: 'workspace' });
     const editor = h('div', { class: 'editor' });
     workspace.append(editor);
     main.append(workspace);
 
-    // item chips
-    if (!single) {
+    // item chips (a picker for long lists such as the question bank)
+    if (!single && list.length > 40) {
+      const groupOf = coll === 'questions' ? (it) => 'Chapter ' + it.data.chapter : coll === 'rooms' ? (it) => 'مبنى ' + (it.data.bldg || '?') : () => '';
+      const groups = new Map();
+      for (const it of list) { const g = groupOf(it); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(it); }
+      const optFor = (it) => {
+        const dd = S.drafts.get(draftKey(coll, it.id));
+        const q = coll === 'questions' ? ' — ' + String(it.data.question || '').slice(0, 70) : '';
+        return h('option', { value: it.id, selected: draft && draft.id === it.id }, (dd && dd.dirty ? '● ' : '') + itemLabel(coll, it) + q);
+      };
+      const pick = h('select', { 'aria-label': 'اختار ' + COLLECTIONS[coll].one, dir: 'auto', onChange: (e) => go(courseHash(code, coll, e.target.value)) },
+        draft && draft.isNew ? h('option', { value: 'new', selected: true }, COLLECTIONS[coll].one + ' جديد') : null,
+        [...groups].map(([g, its]) => (g ? h('optgroup', { label: `${g} · ${its.length}` }, its.map(optFor)) : its.map(optFor))));
+      editor.append(h('div', { class: 'item-picker' },
+        h('div', { class: 'field picker-field' }, pick, h('span', { class: 'chev' }, icon('down', 'icon-sm'))),
+        h('span', { class: 'muted picker-count' }, `${list.length} ${COLLECTIONS[coll].one}`),
+        editable && !(draft && draft.isNew) ? h('a', { class: 'item-chip add', href: courseHash(code, coll, 'new') }, '+ ' + COLLECTIONS[coll].one + ' جديد') : null));
+    } else if (!single) {
       editor.append(h('nav', { class: 'item-chips', 'aria-label': COLLECTIONS[coll].label },
         list.map((it) => {
           const dd = S.drafts.get(draftKey(coll, it.id));
-          return h('a', { class: 'item-chip', href: courseHash(code, coll, it.id), 'aria-current': draft && draft.id === it.id ? 'page' : null, dir: coll === 'guides' ? 'ltr' : null, title: it.data.title || null },
+          return h('a', { class: 'item-chip', href: courseHash(code, coll, it.id), 'aria-current': draft && draft.id === it.id ? 'page' : null, dir: /guides|roadmap|theexams|cad|courses|buildings/.test(coll) ? 'ltr' : null, title: it.data.title || null },
             dd && dd.dirty ? h('span', { class: 'dirty-dot', title: 'فيه تغييرات مانشرتهاش' }) : null, h('span', { class: 'ellipsis' }, itemLabel(coll, it)));
         }),
         draft && draft.isNew ? h('a', { class: 'item-chip', href: courseHash(code, coll, 'new'), 'aria-current': 'page' }, COLLECTIONS[coll].one + ' جديد') : null,
@@ -1080,6 +1260,13 @@
       editable ? h('span', { class: 'only-phone-inline' }, mStatus, ' · ') : null,
       draft.isNew ? 'جديد — لسه ماتنشرش' : item && item.updatedBy ? `آخر تعديل ${when(item.updatedAt)} · ${item.updatedBy}` : item ? `آخر تعديل ${when(item.updatedAt)}` : ''));
 
+    if (keyed && draft.isNew) {
+      const k = keyed;
+      editor.append(h('section', { class: 'group' }, h('h2', { class: 'group-title' }, k.label),
+        h('div', { class: 'group-box' }, h('div', { class: 'field' }, h('label', { for: 'f-newkey' }, k.label, h('span', { class: 'req', 'aria-hidden': 'true' }, ' *')),
+          h('input', { id: 'f-newkey', 'data-path': '__key', dir: k.dir, value: draft.newKey || '', autocomplete: 'off', onInput: (e) => { draft.newKey = e.target.value; e.target.closest('.field').classList.remove('invalid'); } }))),
+        h('p', { class: 'group-note' }, k.hint)));
+    }
     const formHost = h('fieldset', { class: 'form-host', disabled: !editable, style: { border: '0', margin: '0', padding: '0', minWidth: '0', display: 'flex', flexDirection: 'column', gap: '22px' } });
     editor.append(formHost);
 
@@ -1098,6 +1285,14 @@
       const actions = h('div', { class: 'danger-zone' });
       if (!draft.isNew && !single) {
         actions.append(h('button', { type: 'button', class: 'btn btn-danger', onClick: () => removeItem() }, icon('trash', 'icon-sm'), 'امسح ' + (coll === 'guides' ? draft.data.week : 'ده')));
+        if (coll === 'sessions' || coll === 'banners' || coll === 'questions' || coll === 'rooms') {
+          actions.prepend(h('button', { type: 'button', class: 'btn btn-tinted', onClick: () => {
+            const copy = newDraft(coll, code);
+            copy.data = clone(draft.data);
+            if (coll === 'banners') copy.data.title = (copy.data.title || '') + ' (نسخة)';
+            go(courseHash(code, coll, 'new'));
+          } }, icon('copy', 'icon-sm'), 'اعمل نسخة'));
+        }
       }
       editor.append(advancedJson(), actions);
     }
@@ -1170,11 +1365,14 @@
       const problem = validateDraft(coll, draft, list);
       if (problem) {
         toast(problem.msg, { error: true });
-        const el = problem.field && formHost.querySelector(`[data-path="${CSS.escape(problem.field)}"]`);
+        const el = problem.field && editor.querySelector(`[data-path="${CSS.escape(problem.field)}"]`);
         if (el) { el.focus(); el.closest('.field') && el.closest('.field').classList.add('invalid'); }
         return;
       }
       const wasNew = draft.isNew;
+      if (wasNew && coll === 'questions') draft.data.id = itemsOf('questions').filter((q) => q.data.chapter === draft.data.chapter).reduce((m, q) => Math.max(m, Number(q.data.id) || 0), 0) + 1;
+      if (wasNew && coll === 'cad') draft.data.id = 'sheet-' + (slugify(draft.data.sheetNum || '') || Date.now().toString(36)).replace(/^sheet-/, '');
+      if (wasNew && coll === 'cad' && findItem('cad', draft.data.id)) draft.data.id += '-' + Date.now().toString(36);
       const id = wasNew ? newIdFor(coll, draft) : draft.id;
       refreshStatus('busy', 'بينشر…');
       saveBtn.replaceChildren(h('span', { class: 'spinner', 'aria-hidden': 'true' }), h('span', { class: 'label' }, 'بينشر…'));
@@ -1186,7 +1384,7 @@
         if (!it) {
           const pos = S.items.filter((x) => x.collection === coll).map((x) => x.position);
           const position = coll === 'announcements' ? Math.min(0, ...pos) - 1 : Math.max(0, ...pos) + 1;
-          it = { collection: coll, id, course: coll === 'announcements' ? null : code, position, canEdit: true };
+          it = { collection: coll, id, course: code === null ? null : FIXED_COURSE[coll] || code, position, canEdit: true };
           S.items.push(it);
         }
         Object.assign(it, { data: clone(data), updatedAt: now, updatedBy: r.unchanged ? it.updatedBy : S.me.name });
@@ -1227,7 +1425,7 @@
     }
 
     async function removeItem() {
-      const name = coll === 'guides' ? draft.data.week : `"${itemLabel(coll, draft)}"`;
+      const name = coll === 'guides' ? draft.data.week : `"${itemLabel(coll, findItem(coll, draft.id) || draft)}"`;
       const ok = await confirmDialog({ title: `تمسح ${name}؟`, text: 'هيختفي من الموقع عند الطلبة فوراً. تقدر ترجّعه من السجل بعدين.', confirm: 'امسح', danger: true });
       if (!ok) return;
       const it = findItem(coll, draft.id);
@@ -1270,13 +1468,34 @@
       if (dup) return { msg: `${d.week} موجود بالفعل للمادة دي. افتحه وعدّل فيه.`, field: 'week' };
     }
     if ((REQUIRED[coll] || []).includes('title') && !String(d.title || '').trim()) return { msg: 'اكتب العنوان.', field: 'title' };
+    if (COLLECTIONS[coll].keyed && draft.isNew) {
+      const k = String(draft.newKey || '').trim();
+      if (!k) return { msg: `اكتب ${COLLECTIONS[coll].keyed.label}.`, field: '__key' };
+      if (/[/\\?#%]/.test(k) || k.length > 80) return { msg: 'الاسم فيه رموز مينفعش تتكتب (/ ? # %).', field: '__key' };
+      if (findItem(coll, k)) return { msg: `"${k}" موجود بالفعل. افتحه من فوق وعدّل فيه.`, field: '__key' };
+    }
+    if (coll === 'sessions' || coll === 'dynslots') {
+      if (d.start + d.span > 9) return { msg: `الميعاد ده بيعدّي آخر الجدول (4:50). قلّل المدة أو بدّري الساعة.`, field: 'span' };
+      if (!String(d.type || '').trim()) return { msg: 'اكتب النوع (Lecture أو Tutorial…).', field: 'type' };
+      const clash = list.find((x) => x.id !== draft.id && x.data.day === d.day && x.data.group === d.group && x.data.start < d.start + d.span && d.start < x.data.start + x.data.span);
+      if (clash && coll === 'sessions') return { msg: `فيه ميعاد تاني لنفس المجموعة في نفس الوقت (${itemLabel(coll, clash)}).`, field: 'start' };
+    }
+    if ((coll === 'dynroadmap' || coll === 'matroadmap') && list.find((x) => x.id !== draft.id && Number(x.data.week) === Number(d.week))) return { msg: `Week ${d.week} موجود بالفعل.`, field: 'week' };
+    if (coll === 'theexams' && list.find((x) => x.id !== draft.id && Number(x.data.no) === Number(d.no))) return { msg: `THE ${d.no} موجود بالفعل.`, field: 'no' };
+    if (coll === 'questions') {
+      if (!String(d.question || '').trim()) return { msg: 'اكتب السؤال.', field: 'question' };
+      const opts = (d.options || []).filter((o) => String(o).trim());
+      if (opts.length < 2) return { msg: 'لازم اختيارين على الأقل.', field: 'options' };
+      if (!(d.answer >= 0 && d.answer < (d.options || []).length) || !String(d.options[d.answer] || '').trim()) return { msg: 'اختار الإجابة الصح.', field: 'answer' };
+    }
+    if (coll === 'settings' && d.academicStart && !/^\d{4}-\d{2}-\d{2}$/.test(d.academicStart)) return { msg: 'اختار تاريخ أول يوم.', field: 'academicStart' };
     let bad = null;
     (function walk(v, path) {
       if (bad) return;
       if (typeof v === 'string') {
         if (/<[a-zA-Z!/?]/.test(v)) bad = { msg: 'فيه خانة فيها كود HTML. اكتبها نص عادي.', field: path };
         const key = path.split('.').pop().replace(/\[\d+\]$/, '');
-        if ((URL_KEY.test(key) || coll === 'drive') && v.trim() && !OK_URL.test(v.trim())) bad = { msg: 'فيه لينك مش مظبوط — لازم يبدأ بـ https://', field: path };
+        if (isUrlKey(coll, key) && v.trim() && !OK_URL.test(v.trim())) bad = { msg: 'فيه لينك مش مظبوط — لازم يبدأ بـ https://', field: path };
       } else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}[${i}]`));
       else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, path ? `${path}.${k}` : k);
     })(d, '');
@@ -1285,7 +1504,7 @@
 
   // ------------------------------------------------------------------ form builder
 
-  function isUrlKey(coll, key) { return URL_KEY.test(key) || coll === 'drive'; }
+  function isUrlKey(coll, key) { return (URL_KEY.test(key) && !(coll === 'dynroadmap' && key === 'slides')) || coll === 'drive'; }
   function isDateValue(key, v) { return DATE_KEYS.includes(key) || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v || ''); }
 
   function buildForm(coll, draft, ctx) {
@@ -1347,11 +1566,29 @@
       return h('div', { class: 'field' }, label, h('span', { style: { flex: '1' } }),
         h('span', { class: 'switch' }, h('input', { id, type: 'checkbox', role: 'switch', checked: v, 'data-path': path, onChange: (e) => set(e.target.checked) }), h('span')));
     }
+    const str = v == null ? '' : String(v);
+
+    const choices = !path.includes('.') && !path.includes('[') && (CHOICES_BY_COLL[coll] || {})[key];
+    if (choices || (coll === 'questions' && key === 'answer')) {
+      const num = typeof v === 'number';
+      const opts = () => (choices || (obj.options || []).map((o, i) => [i, `${'أبجدهوزحطي'[i] || i + 1}) ${String(o).slice(0, 80) || '(فاضي)'}`]));
+      const sel = h('select', { id, 'data-path': path, dir: 'auto', onChange: (e) => set(num ? Number(e.target.value) : e.target.value),
+        onFocus: (e) => { if (!choices) { const cur = obj[key]; e.target.replaceChildren(...opts().map(([val, lab]) => h('option', { value: String(val), selected: val === cur }, lab))); } } },
+        opts().some(([val]) => val === v) ? null : h('option', { value: String(v ?? ''), selected: true }, v === '' || v == null ? 'اختار…' : String(v)),
+        opts().map(([val, lab]) => h('option', { value: String(val), selected: val === v }, lab)));
+      return h('div', { class: 'field' }, label, sel, h('span', { class: 'chev' }, icon('down', 'icon-sm')));
+    }
+    if ((coll === 'dynroadmap' || coll === 'matroadmap') && key === 'week' && path === 'week') {
+      const sel = h('select', { id, 'data-path': path, dir: 'ltr', onChange: (e) => set(Number(e.target.value)) },
+        Array.from({ length: 20 }, (_, i) => h('option', { value: String(i + 1), selected: v === i + 1 }, `Week ${i + 1}`)));
+      return h('div', { class: 'field' }, label, sel, h('span', { class: 'chev' }, icon('down', 'icon-sm')));
+    }
+    if (DAY_KEYS.includes(key)) {
+      return h('div', { class: 'field' }, label, h('input', { id, type: 'date', dir: 'ltr', value: str.slice(0, 10), 'data-path': path, onInput: (e) => set(e.target.value) }));
+    }
     if (typeof v === 'number') {
       return h('div', { class: 'field' }, label, h('input', { id, type: 'number', value: String(v), dir: 'ltr', 'data-path': path, onInput: (e) => set(Number(e.target.value)) }));
     }
-    const str = v == null ? '' : String(v);
-
     if (coll === 'guides' && key === 'week' && path === 'week') {
       const cur = weekNum(str);
       const sel = h('select', { id, 'data-path': path, dir: 'ltr', onChange: (e) => set(e.target.value) },
@@ -1375,11 +1612,11 @@
       } }, icon('external', 'icon-sm'));
       return h('div', { class: 'field' }, label, input, o.tools || null, open);
     }
-    if (isDateValue(key, str) && (str === '' || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(str))) {
+    if (isDateValue(key, str) && !(coll === 'dynroadmap' || coll === 'matroadmap') && (str === '' || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(str))) {
       return h('div', { class: 'field' }, label, h('input', { id, type: 'datetime-local', dir: 'ltr', value: str.slice(0, 16), 'data-path': path,
         onInput: (e) => set(e.target.value ? e.target.value.slice(0, 16) + ':00' : '') }), o.tools || null);
     }
-    if (/^#[0-9a-f]{6}$/i.test(str) && key === 'accent') {
+    if (/^#[0-9a-f]{6}$/i.test(str) && ['accent', 'hex', 'color'].includes(key)) {
       return h('div', { class: 'field' }, label, h('input', { id, type: 'color', value: str, 'data-path': path, style: { flex: '0 0 44px', height: '30px', padding: '0' }, onInput: (e) => set(e.target.value) }),
         h('span', { class: 'readonly ltr' }, str));
     }
@@ -1533,7 +1770,30 @@
       return h('div', { class: 'pv' }, head(c.name, code + ' · Google Drive'),
         h('div', { class: 'btns' }, btn('📁 فولدر المادة', d.folder), btn('📚 المحاضرات', d.lectures), btn('📝 الشيتات', d.sheets), btn('🧪 الامتحانات', d.exams)));
     }
-    return h('div', { class: 'pv' }, box(n(JSON.stringify(d, null, 2))));
+    if (coll === 'sessions' || coll === 'dynslots') {
+      return h('div', { class: 'pv' }, head(c.name, `${code} · ${d.type || ''}`),
+        box(k(DAY_AR[d.day] || d.day || 'اليوم'), h('span', { class: 'v', dir: 'ltr', style: { fontSize: '22px', fontWeight: '700' } }, slotRange(d.start, d.span)),
+          n([coll === 'sessions' ? (GROUP_LIST.find((g) => g[0] === d.group) || [0, d.group])[1] : 'Slot', d.room ? 'قاعة ' + d.room : ''].filter(Boolean).join(' · '))),
+        h('p', { class: 'n' }, 'هيظهر في جدول الطلبة في الخانة دي، وفي "المحاضرة الجاية".'));
+    }
+    if (coll === 'banners') {
+      const bg = { festive: '#0F5132', task: '#7C2D12', dynamics: '#4C1D95' }[d.style] || '#0F5132';
+      return h('div', { class: 'pv' }, h('div', { class: 'box', style: { background: bg, display: 'flex', gap: '10px', alignItems: 'flex-start' } },
+        h('span', { style: { fontSize: '26px', lineHeight: '1' } }, d.icon || '📢'),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } }, v(d.title), d.text ? n(d.text) : null,
+          d.url ? h('div', { class: 'btns' }, btn((d.button || 'افتح') + ' ↗', d.url)) : null)),
+        h('p', { class: 'n' }, d.hidden ? 'مخفي — مش هيظهر للطلبة.' : d.start || d.end ? `هيظهر ${d.start ? 'من ' + new Date(d.start).toLocaleString('ar-EG', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }) : 'من دلوقتي'}${d.end ? ' لحد ' + new Date(d.end).toLocaleString('ar-EG', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }) : ''}.` : 'هيظهر فوق في الصفحة الرئيسية للموقع على طول.'));
+    }
+    if (coll === 'questions') {
+      return h('div', { class: 'pv' }, head('Chapter ' + (d.chapter || '?'), `${d.type === 'tf' ? 'True / False' : 'MCQ'} · Q${d.id || 'جديد'}`),
+        box(v(d.question, 'ltr'), h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '6px' } },
+          (d.options || []).map((o, i) => h('span', { class: 'li', dir: 'ltr', style: i === d.answer ? { color: '#4ADE80', fontWeight: '600' } : null }, i === d.answer ? '✓ ' : '○ ', String(o) || '—')))),
+        d.pageRef ? h('p', { class: 'n' }, 'صفحة ' + d.pageRef + ' في الكتاب') : null);
+    }
+    // anything else: a readable list of what's filled in
+    const rows = Object.entries(d).filter(([key]) => !(HIDDEN_KEYS[coll] || []).includes(key));
+    return h('div', { class: 'pv' }, rows.map(([key, val]) => box(k(labelFor(coll, key)),
+      Array.isArray(val) ? items(val) : val && typeof val === 'object' ? n(JSON.stringify(val)) : v(val === '' || val == null ? '' : String(val)))));
   }
 
   // ------------------------------------------------------------------ activity log
@@ -1744,7 +2004,7 @@
 
   function viewSettings(main) {
     const theme = getTheme();
-    const opts = [['auto', 'تلقائي', 'auto'], ['light', 'فاتح', 'sun'], ['dark', 'غامق', 'moon']];
+    const opts = [['light', 'فاتح', 'sun'], ['dark', 'غامق', 'moon'], ['auto', 'زي الجهاز', 'auto']];
     const seg = h('div', { class: 'seg-lg', role: 'radiogroup', 'aria-labelledby': 'h-theme' }, opts.map(([v, label, ic]) =>
       h('button', { type: 'button', role: 'radio', 'data-theme-value': v, 'aria-checked': String(theme === v), onClick: () => {
         applyTheme(v);

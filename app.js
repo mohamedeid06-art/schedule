@@ -4487,6 +4487,55 @@ if (clnBtn) clnBtn.addEventListener("click", exportToCalendar);
 let currentBannerIdx = 0;
 const bannerTrack = document.getElementById('bannerTrack');
 
+// Banners come from the dashboard (SITE_BANNERS). Built with textContent so
+// nothing typed there can run as code. Each one shows between its start and end.
+function renderSiteBanners() {
+  const track = document.getElementById('bannerTrack');
+  const dots = document.getElementById('carouselDots');
+  if (!track || typeof SITE_BANNERS === 'undefined') return;
+  const now = Date.now();
+  const live = SITE_BANNERS.filter((b) => {
+    if (!b || b.hidden) return false;
+    const s = Date.parse(b.start || '');
+    const e = Date.parse(b.end || '');
+    return !(s && now < s) && !(e && now > e);
+  });
+  track.replaceChildren();
+  if (dots) dots.replaceChildren();
+  live.forEach((b, i) => {
+    const card = document.createElement('div');
+    card.className = 'banner-card banner-' + (['festive', 'task', 'dynamics'].includes(b.style) ? b.style : 'festive');
+    const ico = document.createElement('span');
+    ico.className = 'festive-icon';
+    ico.textContent = b.icon || '📢';
+    const msg = document.createElement('div');
+    msg.className = 'festive-msg';
+    if (b.title) { const t = document.createElement('strong'); t.textContent = b.title; msg.appendChild(t); }
+    if (b.text) {
+      if (b.title) msg.appendChild(document.createElement('br'));
+      msg.appendChild(document.createTextNode(b.text));
+    }
+    if (b.url && /^(https?:\/\/|[a-z0-9-]+\.html)/.test(b.url)) {
+      msg.appendChild(document.createElement('br'));
+      const a = document.createElement('a');
+      a.className = 'banner-action-link';
+      a.href = b.url;
+      if (/^https?:/.test(b.url)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      a.textContent = (b.button || 'افتح') + ' ↗';
+      msg.appendChild(a);
+    }
+    card.append(ico, msg);
+    track.appendChild(card);
+    if (dots && live.length > 1) {
+      const d = document.createElement('span');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      d.addEventListener('click', () => goToBanner(i));
+      dots.appendChild(d);
+    }
+  });
+}
+renderSiteBanners();
+
 function getCarouselCount() {
   return document.querySelectorAll('#bannerTrack .banner-card').length || 1;
 }
