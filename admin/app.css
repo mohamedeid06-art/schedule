@@ -408,6 +408,11 @@ a.row:hover { background: var(--hover); color: var(--ink); }
 .item-chip[aria-current="page"] { background: var(--fill); border-color: var(--fill); color: #FFFFFF; }
 .item-chip.add { border: 1px dashed var(--fill); color: var(--link); background: transparent; }
 .item-chip .dirty-dot { width: 6px; height: 6px; border-radius: 50%; background: #FF9500; flex: none; }
+.item-picker { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.picker-field { flex: 1 1 320px; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.picker-field select { font-weight: 600; }
+.picker-count { font-size: 13px; }
+.section-note { margin: 10px 24px 0; max-width: 712px; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
 
 .preview-pane {
   width: 404px; flex: none; background: var(--side); border-right: 1px solid var(--line);
@@ -606,6 +611,7 @@ details.advanced .bar { display: flex; justify-content: flex-end; gap: 8px; padd
   .feed-row .what { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .course-bar { padding: 8px 16px 0; }
+  .section-note { margin: 8px 16px 0; font-size: 12px; }
   .workspace { flex-direction: column; }
   .editor { padding: 12px 16px calc(130px + env(safe-area-inset-bottom)); max-width: none; gap: 20px; }
   .item-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }

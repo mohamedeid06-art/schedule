@@ -2,8 +2,11 @@
 // the course teams' dashboard (admin.mecha30.com), and the API behind it.
 
 const COURSE_CODES = ['GEN G119', 'MTH G102', 'EMC G101', 'MDP G111', 'MDP G121', 'EPE G113'];
-const COLLECTIONS = ['guides', 'quizzes', 'assignments', 'links', 'capsules', 'drive', 'announcements'];
-// Where the student site keeps each collection (globals declared in data.js).
+// Where the student site keeps each collection (globals declared in data.js),
+// and how the dashboard's items are put back into it.
+//   array:  items in position order    object: keyed by item id
+//   urlmap: keyed by item id, value is data.url
+//   keep:   if there are no items, leave data.js as it is (structural data)
 const SITE_GLOBALS = {
   guides: ['DEFAULT_WEEKLY_GUIDES', 'array'],
   quizzes: ['MASTER_QUIZZES', 'array'],
@@ -11,8 +14,27 @@ const SITE_GLOBALS = {
   announcements: ['DEFAULT_NOTIFICATIONS', 'array'],
   links: ['COURSE_CUSTOM_LINKS', 'object'],
   capsules: ['COURSE_CAPSULES', 'object'],
-  drive: ['DRIVE_DATA', 'object']
+  drive: ['DRIVE_DATA', 'object'],
+  sessions: ['SESSIONS', 'array', 'keep'],
+  dynslots: ['MONDAY_DYNAMICS_SLOTS', 'object', 'keep'],
+  dynroadmap: ['dynamicsRoadmap', 'array', 'keep'],
+  theexams: ['DYNAMICS_THE_EXAMS', 'array', 'keep'],
+  matroadmap: ['MATERIALS_ROADMAP_STEPS', 'array', 'keep'],
+  cad: ['SOLIDWORKS_HUB_DATA', 'array', 'keep'],
+  questions: [null, 'questions', 'keep'],
+  banners: ['SITE_BANNERS', 'array'],
+  courses: ['COURSES', 'object', 'keep'],
+  rooms: ['ROOM_INFO', 'object', 'keep'],
+  buildings: ['BUILDING_MAP_URLS', 'urlmap', 'keep'],
+  settings: [null, 'settings', 'keep']
 };
+const COLLECTIONS = Object.keys(SITE_GLOBALS);
+// Collections that belong to one course no matter what's inside them.
+const FIXED_COURSE = { dynslots: 'EMC G101', dynroadmap: 'EMC G101', theexams: 'EMC G101', matroadmap: 'MDP G121', cad: 'MDP G111', questions: 'GEN G119' };
+// Site-wide collections: no course, so only the admin edits them.
+const GENERAL = ['announcements', 'banners', 'courses', 'rooms', 'buildings', 'settings'];
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const GROUPS = ['ALL', 'ME1-01', 'ME1-02', 'ME1-03', 'ME1-04', 'SEC'];
 
 const SESSION_COOKIE = 'm30s';
 const SESSION_DAYS = 30;
@@ -106,26 +128,41 @@ async function contentScript(request, env) {
     'SELECT collection, id, data FROM items WHERE deleted = 0 ORDER BY collection, position, id'
   ).all();
   const out = {};
-  for (const c of COLLECTIONS) out[c] = SITE_GLOBALS[c][1] === 'array' ? [] : {};
+  const counts = {};
+  for (const c of COLLECTIONS) out[c] = ['object', 'urlmap', 'settings'].includes(SITE_GLOBALS[c][1]) ? {} : [];
   for (const r of results) {
     if (!out[r.collection]) continue;
     const data = JSON.parse(r.data);
+    counts[r.collection] = (counts[r.collection] || 0) + 1;
+    const kind = SITE_GLOBALS[r.collection][1];
     if (Array.isArray(out[r.collection])) out[r.collection].push(data);
-    else out[r.collection][r.id] = data;
+    else out[r.collection][r.id] = kind === 'urlmap' ? data.url : data;
   }
+  const apply = (c) => {
+    const [name, kind, keep] = SITE_GLOBALS[c];
+    if (keep && !counts[c]) return '';
+    let code;
+    if (kind === 'array') code = `if (typeof ${name} !== "undefined") arr(${name}, d.${c});`;
+    else if (kind === 'object' || kind === 'urlmap') code = `if (typeof ${name} !== "undefined") obj(${name}, d.${c});`;
+    else if (kind === 'questions') {
+      code = 'var ch = {1: [], 2: [], 3: [], 4: []}; d.questions.forEach(function (q) { (ch[q.chapter] = ch[q.chapter] || []).push(q); });' +
+        ' window.marketingQuiz1Questions = ch[1]; window.marketingQuiz2Questions = ch[2]; window.marketingQuiz3Questions = ch[3]; window.marketingQuiz4Questions = ch[4];' +
+        ' window.marketingMidtermQuestions = [].concat(ch[1], ch[2], ch[3], ch[4]);';
+    } else if (kind === 'settings') {
+      code = 'var s = d.settings.site || {};' +
+        ' if (s.academicStart && typeof ACADEMIC_YEAR_START !== "undefined") { var p = String(s.academicStart).split("-"); ACADEMIC_YEAR_START.setTime(new Date(+p[0], p[1] - 1, +p[2]).getTime()); }' +
+        ' if (s.mainDrive && typeof MAIN_SEMESTER_DRIVE !== "undefined") MAIN_SEMESTER_DRIVE = s.mainDrive;';
+    }
+    return `  try { ${code} } catch (e) { console.warn("mecha30: ${c} not applied", e); }\n`;
+  };
   const body =
     '/* mecha30 content from the course teams\' dashboard, rev ' + rev + '. data.js stays as the offline fallback. */\n' +
     '(function () {\n' +
     '  var d = ' + JSON.stringify(out).replace(/</g, '\\u003c') + ';\n' +
     '  function arr(a, v) { if (!Array.isArray(a)) return; a.length = 0; Array.prototype.push.apply(a, v); }\n' +
     '  function obj(o, v) { if (!o || typeof o !== "object") return; Object.keys(o).forEach(function (k) { delete o[k]; }); Object.assign(o, v); }\n' +
-    '  try {\n' +
-    COLLECTIONS.map((c) => {
-      const [name, kind] = SITE_GLOBALS[c];
-      return `    if (typeof ${name} !== "undefined") ${kind === 'array' ? 'arr' : 'obj'}(${name}, d.${c});\n`;
-    }).join('') +
-    '    window.MECHA30_CONTENT_REV = ' + JSON.stringify(rev) + ';\n' +
-    '  } catch (e) { console.warn("mecha30 content not applied", e); }\n' +
+    COLLECTIONS.map(apply).join('') +
+    '  window.MECHA30_CONTENT_REV = ' + JSON.stringify(rev) + ';\n' +
     '})();\n';
   return new Response(body, { headers });
 }
@@ -429,6 +466,15 @@ const bumpRev = (c) => c.env.DB.prepare("UPDATE meta SET value = CAST(CAST(value
 
 function itemTitle(collection, id, data) {
   if (collection === 'guides') return `${data.week || ''} · ${data.lectures || ''}`.slice(0, 140);
+  if (collection === 'sessions' || collection === 'dynslots') return `${data.type || ''} · ${data.day || ''} · ${data.group || ''}`;
+  if (collection === 'dynroadmap' || collection === 'matroadmap') return `Week ${data.week} · ${data.title || data.lecture || ''}`.slice(0, 140);
+  if (collection === 'theexams') return `THE ${data.no} · ${data.name || ''}`;
+  if (collection === 'cad') return `${data.sheetNum || ''} · ${data.title || ''}`;
+  if (collection === 'questions') return `Ch ${data.chapter} · ${String(data.question || '').slice(0, 90)}`;
+  if (collection === 'courses') return `${id} · ${data.name || ''}`;
+  if (collection === 'rooms') return `${id} · ${data.hall || ''}`;
+  if (collection === 'buildings') return `مبنى ${id}`;
+  if (collection === 'settings') return 'إعدادات الموقع';
   if (collection === 'links') return data.title || 'اللينكات';
   if (collection === 'capsules') return 'معلومات المادة';
   if (collection === 'drive') return 'لينكات الدرايف';
@@ -436,12 +482,13 @@ function itemTitle(collection, id, data) {
 }
 
 function courseOf(collection, id, data) {
-  if (collection === 'announcements') return null;
+  if (GENERAL.includes(collection)) return null;
+  if (FIXED_COURSE[collection]) return FIXED_COURSE[collection];
   if (collection === 'links' || collection === 'drive') return id;
   return data.code;
 }
 
-const URL_KEY = /(^url$|_url$|Url$|^link$|^slides$|^pdf$|^sol$)/;
+const URL_KEY = /(^url$|_url$|Url$|^link$|^slides$|^pdf$|^sol$|^examSheet$|^mainDrive$)/;
 const OK_URL = /^(https?:\/\/[^\s<>"]+|[a-z0-9-]+\.html(#[\w-]*)?|javascript:open[A-Za-z0-9]+Modal\(\))$/;
 // Announcement buttons run their `action` on the student site, so only two
 // shapes are allowed: one of the site's open…() functions with plain arguments,
@@ -455,7 +502,7 @@ function checkData(collection, value, path = '') {
   if (typeof value === 'string') {
     if (/<[a-zA-Z!\/?]/.test(value)) fail(400, 'html', `الخانة ${path || ''} فيها كود HTML. اكتبها نص عادي.`);
     const key = path.split('.').pop().replace(/\[\d+\]$/, '');
-    const isUrlField = URL_KEY.test(key) || collection === 'drive';
+    const isUrlField = (URL_KEY.test(key) && !(collection === 'dynroadmap' && key === 'slides')) || collection === 'drive';
     if (isUrlField && value && !OK_URL.test(value.trim())) fail(400, 'bad_url', `اللينك في ${path} لازم يبدأ بـ https://`);
     if (key === 'action' && value && !OK_ACTION.test(value.trim())) fail(400, 'bad_action', `الأكشن في ${path} مش مسموح. استخدم لينك بدل منه.`);
     return;
@@ -468,19 +515,44 @@ function checkData(collection, value, path = '') {
 
 function validateItem(collection, id, data) {
   if (!COLLECTIONS.includes(collection)) fail(404, 'bad_collection');
-  if (!/^[A-Za-z0-9][A-Za-z0-9 _.-]{0,79}$/.test(id)) fail(400, 'bad_id', 'المعرّف مش مظبوط.');
+  const keyed = ['rooms', 'buildings', 'courses'].includes(collection);
+  const idOk = keyed
+    ? id.length <= 80 && id.trim() === id && /^[^\u0000-\u001f\u007f/\\?#%]+$/.test(id)
+    : /^[A-Za-z0-9][A-Za-z0-9 _.-]{0,79}$/.test(id);
+  if (!idOk) fail(400, 'bad_id', 'المعرّف مش مظبوط.');
   if (!data || typeof data !== 'object' || Array.isArray(data)) fail(400, 'bad_data');
   if (JSON.stringify(data).length > MAX_ITEM_BYTES) fail(413, 'too_large', 'المحتوى ده كبير جداً.');
   const course = courseOf(collection, id, data);
-  if (collection !== 'announcements' && !COURSE_CODES.includes(course)) fail(400, 'bad_course', 'اختار المادة.');
+  if (!GENERAL.includes(collection) && !COURSE_CODES.includes(course)) fail(400, 'bad_course', 'اختار المادة.');
   if (collection === 'capsules' && id !== data.code) fail(400, 'bad_id');
   if (collection === 'guides') {
     if (!/^Week \d{1,2}$/.test(data.week || '')) fail(400, 'bad_week', 'الأسبوع لازم يبقى بالشكل ده: Week 5');
     if (!String(data.lectures || '').trim()) fail(400, 'required', 'اكتب اسم المحاضرة.');
   }
-  if (['quizzes', 'assignments', 'announcements'].includes(collection) && !String(data.title || '').trim()) {
+  if (['quizzes', 'assignments', 'announcements', 'banners', 'cad'].includes(collection) && !String(data.title || '').trim()) {
     fail(400, 'required', 'اكتب العنوان.');
   }
+  const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  if (collection === 'sessions' || collection === 'dynslots') {
+    if (!DAYS.includes(data.day)) fail(400, 'bad_day', 'اختار اليوم.');
+    if (!int(data.start, 0, 8) || !int(data.span, 1, 9) || data.start + data.span > 9) fail(400, 'bad_time', 'الميعاد مش مظبوط: المحاضرة لازم تخلص قبل 5 العصر.');
+    if (!GROUPS.includes(data.group)) fail(400, 'bad_group', 'اختار السكشن.');
+    if (!String(data.type || '').trim()) fail(400, 'required', 'اكتب النوع (Lecture / Tutorial).');
+  }
+  if (collection === 'questions') {
+    if (!int(data.chapter, 1, 4)) fail(400, 'bad_chapter', 'اختار الشابتر (1 لـ 4).');
+    if (!String(data.question || '').trim()) fail(400, 'required', 'اكتب السؤال.');
+    if (!Array.isArray(data.options) || data.options.length < 2 || data.options.some((o) => typeof o !== 'string' || !o.trim())) fail(400, 'bad_options', 'لازم اختيارين على الأقل ومفيش اختيار فاضي.');
+    if (!int(data.answer, 0, data.options.length - 1)) fail(400, 'bad_answer', 'اختار الإجابة الصح.');
+  }
+  if ((collection === 'dynroadmap' || collection === 'matroadmap') && !int(data.week, 1, 20)) fail(400, 'bad_week', 'اختار الأسبوع.');
+  if (collection === 'theexams' && !int(data.no, 1, 50)) fail(400, 'bad_no', 'اكتب رقم الـ THE.');
+  if (collection === 'buildings' && !/^https:\/\//.test(String(data.url || ''))) fail(400, 'bad_url', 'حط لينك جوجل ماب للمبنى.');
+  if (collection === 'settings') {
+    if (id !== 'site') fail(400, 'bad_id');
+    if (data.academicStart && !/^\d{4}-\d{2}-\d{2}$/.test(data.academicStart)) fail(400, 'bad_date', 'تاريخ بداية الترم مش مظبوط.');
+  }
+  if (collection === 'banners' && (data.style || '') && !['festive', 'task', 'dynamics'].includes(data.style)) fail(400, 'bad_style', 'اختار شكل البنر.');
   checkData(collection, data);
   return course;
 }
