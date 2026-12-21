@@ -97,6 +97,19 @@
   const EXTRA_TABS = { 'EMC G101': ['dynslots', 'dynroadmap', 'theexams'], 'MDP G121': ['matroadmap'], 'MDP G111': ['cad'], 'GEN G119': ['questions'] };
   const courseTabs = (code) => BASE_TABS.concat(EXTRA_TABS[code] || []);
   const SITE_TABS = ['banners', 'announcements', 'settings', 'courses', 'rooms', 'buildings'];
+  // Pages are grouped in at most three sections, each with a few sub-tabs: a segmented
+  // control stays short enough to scan (Apple HIG: about 5 on a phone).
+  const COURSE_GROUPS = [
+    { label: 'كل أسبوع', icon: 'book', colls: ['guides', 'dynroadmap', 'matroadmap'] },
+    { label: 'المواعيد والتقييم', icon: 'cal', colls: ['sessions', 'dynslots', 'quizzes', 'assignments', 'theexams'] },
+    { label: 'المصادر', icon: 'link', colls: ['links', 'drive', 'capsules', 'cad', 'questions'] }
+  ];
+  const SITE_GROUPS = [
+    { label: 'الصفحة الرئيسية', icon: 'flag', sub: 'البنرات والإعلانات', colls: ['banners', 'announcements'] },
+    { label: 'البيانات الأساسية', icon: 'grid', sub: 'المواد والقاعات والمباني', colls: ['courses', 'rooms', 'buildings'] },
+    { label: 'إعدادات الترم', icon: 'gear', sub: 'بداية الترم ودرايف الترم', colls: ['settings'] }
+  ];
+  const groupsFor = (code) => (code ? COURSE_GROUPS.map((g) => ({ ...g, colls: g.colls.filter((c) => courseTabs(code).includes(c)) })) : SITE_GROUPS).filter((g) => g.colls.length);
   const FIXED_COURSE = { dynslots: 'EMC G101', dynroadmap: 'EMC G101', theexams: 'EMC G101', matroadmap: 'MDP G121', cad: 'MDP G111', questions: 'GEN G119' };
   const SECTION_NOTES = {
     sessions: 'كل محاضرة أو سكشن في جدول الطلبة. غيّر اليوم أو الساعة أو القاعة وهيتغيّر عند الكل.',
@@ -398,16 +411,15 @@
 
   const THEME_KEY = 'm30-theme';
   const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
-  function getTheme() { try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch (e) { return 'auto'; } }
+  function getTheme() { try { return localStorage.getItem(THEME_KEY) || 'light'; } catch (e) { return 'light'; } }
   const isDark = () => { const t = getTheme(); return t === 'dark' || (t === 'auto' && darkQuery.matches); };
   function applyTheme(t) {
-    try { if (t === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, t); } catch (e) { /* private mode */ }
-    if (t === 'auto') document.documentElement.removeAttribute('data-theme');
-    else document.documentElement.setAttribute('data-theme', t);
+    try { if (t === 'light') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, t); } catch (e) { /* private mode */ }
+    document.documentElement.setAttribute('data-theme', t);
     syncThemeColor();
   }
   function syncThemeColor() {
-    const color = isDark() ? '#000000' : '#F5F5F7';
+    const color = isDark() ? '#141518' : '#F5F5F7';
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', color));
     document.querySelectorAll('.theme-btn').forEach((b) => {
       b.replaceChildren(icon(isDark() ? 'sun' : 'moon'));
@@ -861,8 +873,9 @@
         navLink('#/', 'محتاج يتعمل', 'home', route.name === 'home'),
         navLink('#/activity', 'سجل التعديلات', 'clock', route.name === 'activity'),
         showMembers ? navLink('#/members', 'الأعضاء', 'people', route.name === 'members', S.pendingRequests) : null,
-        isAdmin() ? navLink('#/g/banners', 'الموقع: بنرات وإعلانات وإعدادات', 'globe', route.name === 'course' && route.code === null)
-          : itemsOf('announcements').length ? navLink('#/g/announcements', 'الإعلانات', 'megaphone', route.name === 'course' && route.coll === 'announcements') : null),
+        !isAdmin() && itemsOf('announcements').length ? navLink('#/g/announcements', 'الإعلانات', 'megaphone', route.name === 'course' && route.coll === 'announcements') : null),
+      isAdmin() ? h('div', { class: 'nav' }, h('span', { class: 'nav-label' }, 'الموقع'),
+        SITE_GROUPS.map((g) => navLink(courseHash(null, g.colls[0]), g.label, g.icon, route.name === 'course' && route.code === null && g.colls.includes(route.coll)))) : null,
       mine.length ? h('div', { class: 'nav' },
         h('span', { class: 'nav-label' }, isAdmin() ? 'المواد' : 'موادي'),
         mine.map((code) => h('a', { href: courseHash(code), 'aria-current': route.code === code ? 'page' : null },
@@ -1058,9 +1071,9 @@
         myCourses().length ? h('section', { class: 'group' }, h('h2', { class: 'section' }, isAdmin() ? 'كل المواد' : 'موادك'), h('div', { class: 'list' }, myCourses().map((c) => row(c)))) : null,
         otherCourses().length ? h('section', { class: 'group' }, h('h2', { class: 'section' }, 'مواد تانية · مشاهدة بس'), h('div', { class: 'list' }, otherCourses().map((c) => row(c, true)))) : null,
         isAdmin() || itemsOf('announcements').length ? h('section', { class: 'group' }, h('h2', { class: 'section' }, 'الموقع · للدفعة كلها'),
-          h('div', { class: 'list' }, (isAdmin() ? SITE_TABS : ['announcements']).map((c) => h('a', { class: 'row', href: courseHash(null, c) },
-            h('span', { class: 'swatch md', style: { background: SITE_COLORS[c] } }, icon(COLLECTIONS[c].icon)),
-            h('span', { class: 'text' }, h('span', { class: 't' }, COLLECTIONS[c].label), h('span', { class: 's' }, siteCount(c))),
+          h('div', { class: 'list' }, (isAdmin() ? SITE_GROUPS : [{ label: 'الإعلانات', icon: 'megaphone', colls: ['announcements'] }]).map((g) => h('a', { class: 'row', href: courseHash(null, g.colls[0]) },
+            h('span', { class: 'swatch md', style: { background: SITE_COLORS[g.colls[0]] } }, icon(g.icon)),
+            h('span', { class: 'text' }, h('span', { class: 't' }, g.label), h('span', { class: 's' }, g.sub || siteCount(g.colls[0]))),
             h('span', { class: 'chev-m', hidden: true }, icon('fwd', 'icon-sm')))))) : null));
   }
   const SITE_COLORS = { banners: '#34C759', announcements: '#FF2D55', settings: '#8E8E93', courses: '#5856D6', rooms: '#FF9500', buildings: '#007AFF' };
@@ -1183,13 +1196,17 @@
     main.append(h('h1', { class: 'sr' }, `${COLLECTIONS[coll].label}${code ? ' — ' + courseName(code) : ''}`));
 
     // collection tabs: the course's sections, or the site-wide ones for the admin
-    if (code) {
+    if (code || isAdmin()) {
+      const groups = groupsFor(code);
+      const cur = groups.find((g) => g.colls.includes(coll)) || groups[0];
       main.append(h('div', { class: 'course-bar' },
-        h('nav', { class: 'segmented', 'aria-label': 'أقسام المادة' }, courseTabs(code).map((c) => h('a', { href: courseHash(code, c), 'aria-current': c === coll ? 'page' : null }, COLLECTIONS[c].short))),
-        editable ? null : h('span', { class: 'readonly-note' }, icon('eye', 'icon-sm'), 'مشاهدة بس — إنت مش في تيم المادة دي')));
-    } else if (isAdmin()) {
-      main.append(h('div', { class: 'course-bar' },
-        h('nav', { class: 'segmented', 'aria-label': 'أقسام الموقع' }, SITE_TABS.map((c) => h('a', { href: courseHash(null, c), 'aria-current': c === coll ? 'page' : null }, COLLECTIONS[c].short)))));
+        h('nav', { class: 'segmented seg-groups', 'aria-label': code ? 'أقسام المادة' : 'أقسام الموقع' }, groups.map((g) =>
+          h('a', { href: courseHash(code, g.colls[0]), 'aria-current': g === cur ? 'page' : null }, icon(g.icon, 'icon-sm'), h('span', null, g.label)))),
+        code && !editable ? h('span', { class: 'readonly-note' }, icon('eye', 'icon-sm'), 'مشاهدة بس — إنت مش في تيم المادة دي') : null),
+        cur.colls.length > 1 ? h('nav', { class: 'subtabs', 'aria-label': cur.label }, cur.colls.map((c) => {
+          const n = COLLECTIONS[c].single ? null : (code ? itemsOf(c, code) : itemsOf(c)).length;
+          return h('a', { href: courseHash(code, c), 'aria-current': c === coll ? 'page' : null }, COLLECTIONS[c].short, n != null ? h('span', { class: 'count' }, String(n)) : null);
+        })) : null);
     }
     if (SECTION_NOTES[coll]) main.append(h('p', { class: 'section-note' }, SECTION_NOTES[coll]));
 
@@ -1987,7 +2004,7 @@
 
   function viewSettings(main) {
     const theme = getTheme();
-    const opts = [['auto', 'تلقائي', 'auto'], ['light', 'فاتح', 'sun'], ['dark', 'غامق', 'moon']];
+    const opts = [['light', 'فاتح', 'sun'], ['dark', 'غامق', 'moon'], ['auto', 'زي الجهاز', 'auto']];
     const seg = h('div', { class: 'seg-lg', role: 'radiogroup', 'aria-labelledby': 'h-theme' }, opts.map(([v, label, ic]) =>
       h('button', { type: 'button', role: 'radio', 'data-theme-value': v, 'aria-checked': String(theme === v), onClick: () => {
         applyTheme(v);
