@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="ltr" data-theme="dark">
+<html lang="ar" dir="ltr" data-theme="light">
 
 <head>
   <meta charset="UTF-8">
@@ -9,7 +9,8 @@
     content="جدول ME1 الدفعة 30 — هندسة القاهرة ميكانيكا: الجدول اليومي والأسبوعي، الكويزات، المهام، ودليل المذاكرة.">
   <title>CUFE Mechanical 1 Schedule — CUFE ME1 — Batch 30 Timetable</title>
 
-  <meta name="theme-color" content="#070b12" id="themeColorMeta">
+  <meta name="theme-color" content="#F5F5F7" id="themeColorMeta">
+  <script>try{var t=localStorage.getItem("cufe_theme")||"light";if(t==="auto")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
 
@@ -17,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
     rel="stylesheet">
 
   <!-- Canvas Confetti -->
@@ -27,226 +28,127 @@
   <link rel="stylesheet" href="style.css?v=128">
   <!-- Design refresh layer: accessibility floor, tokens, touch targets (loads last) -->
   <link rel="stylesheet" href="design-refresh.css?v=2">
+  <!-- 2026 restructure: Apple-style shell and tokens (loads last) -->
+  <link rel="stylesheet" href="ui.css?v=1">
 
-  <!-- Midterm Sticker Button (Neo-Brutalist) -->
-  <style>
-    .mid-sticker-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 40px;
-      padding: 0 14px;
-      background: #FFD60A !important;
-      color: #111 !important;
-      border: 3px solid #111 !important;
-      border-radius: 12px;
-      box-shadow: 4px 4px 0 #111;
-      font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
-      font-weight: 800;
-      font-size: 13.5px;
-      text-decoration: none;
-      white-space: nowrap;
-      transform: rotate(-2deg);
-      transition: transform .15s, box-shadow .15s
-    }
-
-    .mid-sticker-btn:hover {
-      transform: rotate(-2deg) translate(-2px, -2px);
-      box-shadow: 6px 6px 0 #111
-    }
-
-    .mid-sticker-btn:active {
-      transform: rotate(-2deg) translate(2px, 2px);
-      box-shadow: 1px 1px 0 #111
-    }
-  </style>
 </head>
 
 <body>
+  <div class="app-shell">
 
-  <div class="container" id="mainContainer">
-
-    <!-- Header Masthead -->
-    <header class="masthead" id="mainHeader">
-      <div>
-        <div class="uni-title">Cairo University · Faculty of Engineering</div>
-        <div class="faculty-title">Mechanical Engineering Department</div>
-        <h1 class="dept-title">
-          <span>ME1 Schedule</span>
-          <span class="batch-tag">BATCH 30</span>
-        </h1>
-        <div class="date-academic-strip">
-          <span id="fullDateDisplay">Friday, October 2, 2026</span>
-          <span>•</span>
-          <span class="academic-week-badge" id="academicWeekBadge">Academic Week 2</span>
-        </div>
-      </div>
-
-      <div class="top-actions">
-        <a href="promo.html" class="action-btn promo-link-btn" id="promoTourBtn"
-          title="شاهد العرض السينمائي والجولة التعريفية للمنصة"
-          style="text-decoration: none; background: linear-gradient(135deg, rgba(234, 88, 12, 0.22), rgba(139, 92, 246, 0.22)); border: 1px solid rgba(234, 88, 12, 0.5); color: #fed7aa; display: inline-flex; align-items: center; gap: 6px; font-weight: 800;">
-          <span aria-hidden="true">🎬</span>
-          <span>جولة سريعة</span>
-        </a>
-
-        <button class="action-btn" id="deviceModeBtn" title="تبديل وضع العرض">
-          <span id="deviceModeIcon">💻</span>
-          <span id="deviceModeText">PC View</span>
-        </button>
-
-        <button class="action-btn icon-only" id="calendarBtn" title="تصدير للتقويم (Google / Apple Calendar)"
-          aria-label="تصدير للتقويم">
-          <span aria-hidden="true">📅</span>
-        </button>
-
-        <button class="action-btn icon-only" id="printBtn" title="طباعة الجدول A4" aria-label="طباعة الجدول">
-          <span aria-hidden="true">🖨️</span>
-        </button>
-
-        <button class="action-btn icon-only" id="themeBtn" title="تبديل الوضع الليلي / الفاتح"
-          aria-label="تبديل المظهر">
-          <span aria-hidden="true">🌙</span>
-        </button>
-
-        <button class="action-btn install-btn" id="pwaTopInstallBtn" title="تثبيت التطبيق على جهازك">
-          <span>📲 تثبيت التطبيق</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- Carousel Banners -->
-    <div class="banner-carousel-container" id="firstWeekBanner" style="display:none;">
-      <div class="banner-carousel-track" id="bannerTrack"></div>
-      <div class="carousel-dots" id="carouselDots"></div>
-    </div>
-
-    <!-- Status & Day Progress Row -->
-    <div class="status-metrics-row" id="statusMetricsRow">
-      <!-- Live Status Capsule -->
-      <div class="live-status-capsule" id="liveStatusBox">
-        <div class="live-left">
-          <span class="live-indicator idle" id="liveDot"></span>
-          <span class="live-text" id="liveText">Tracking academic timetable...</span>
-        </div>
-        <span class="live-time-now" id="liveClock">00:00</span>
-      </div>
-
-      <!-- Day Progress Bar -->
-      <div class="day-progress-container" id="dayProgressContainer">
-        <div class="day-progress-header">
-          <span id="dayProgressLabel">Day Progress: 0%</span>
-          <span id="dayProgressRemaining">Classes start at 8:00 AM ☀️</span>
-        </div>
-        <div class="day-progress-bar-bg">
-          <div class="day-progress-bar-fill" id="dayProgressBar"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Schedule Control Bar -->
-    <div class="control-bar" id="scheduleControlBar">
-      <div class="group-controls">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span class="control-label">SECTION:</span>
-          <select class="section-select" id="sectionSelect">
+    <!-- Sidebar (desktop) -->
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="sb-brand" href="./" aria-label="ME1 Batch 30 — Today">
+        <span class="brand-mark" aria-hidden="true">30</span>
+        <span class="sb-brand-text"><b>ME1</b><span>Cairo Engineering · Batch 30</span></span>
+      </a>
+      <nav class="sb-nav" data-nav-group>
+        <button class="sb-item" data-nav="today"><i data-icon="today"></i><span>Today</span></button>
+        <button class="sb-item" data-nav="week"><i data-icon="week"></i><span>Week</span></button>
+        <button class="sb-item" data-nav="study"><i data-icon="study"></i><span>Study</span></button>
+        <button class="sb-item" data-nav="tasks"><i data-icon="tasks"></i><span>Tasks</span><span class="nav-count js-task-badge" hidden></span></button>
+        <button class="sb-item" data-nav="more"><i data-icon="more"></i><span>More</span></button>
+      </nav>
+      <div class="sb-foot">
+        <label class="sb-field">
+          <span>Section</span>
+          <select id="sectionSelect" class="js-section-select" aria-label="Section">
             <option value="ME1-01">Section 01</option>
             <option value="ME1-02">Section 02</option>
             <option value="ME1-03">Section 03</option>
             <option value="ME1-04">Section 04</option>
           </select>
+        </label>
+        <button class="sb-theme js-theme-cycle" type="button"><i data-icon="theme"></i><span class="js-theme-label">Appearance</span></button>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <!-- Compact bar that appears on scroll (phone) -->
+      <div class="mini-bar" id="miniBar" aria-hidden="true"><span id="miniTitle">Today</span></div>
+
+      <div class="container" id="mainContainer">
+
+        <!-- Large title -->
+        <header class="page-head" id="pageHead">
+          <div class="ph-text">
+            <div class="ph-eyebrow" id="phEyebrow"></div>
+            <h1 class="ph-title" id="phTitle">Today</h1>
+          </div>
+          <div class="ph-actions">
+            <label class="chip-select" id="phSection" title="Section">
+              <i data-icon="users"></i>
+              <select class="js-section-select" aria-label="Section">
+                <option value="ME1-01">S01</option>
+                <option value="ME1-02">S02</option>
+                <option value="ME1-03">S03</option>
+                <option value="ME1-04">S04</option>
+              </select>
+            </label>
+            <button class="round-btn" onclick="openNotifModal()" aria-label="Notifications">
+              <i data-icon="bell"></i><span class="notif-dot js-notif-dot" hidden></span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Study switcher -->
+        <div class="seg seg-study" id="studySeg" role="tablist" aria-label="Study">
+          <button role="tab" data-study="guide">Guide</button>
+          <button role="tab" data-study="drive">Materials</button>
+          <button role="tab" data-study="cad">CAD</button>
         </div>
 
-        <!-- زرار إظهار وإخفاء الأيام السابقة -->
-        <button class="past-days-toggle-btn" id="togglePastDaysBtn" onclick="togglePastDaysVisibility()"
-          title="تبديل إظهار أو إخفاء أيام الأسبوع الماضية">
-          <span>👁️ الأيام السابقة</span>
-        </button>
+        <!-- Banners from the dashboard -->
+        <div class="banner-carousel-container" id="firstWeekBanner" style="display:none;">
+          <div class="banner-carousel-track" id="bannerTrack"></div>
+          <div class="carousel-dots" id="carouselDots"></div>
+        </div>
+
+        <!-- Today: now / progress / next deadline -->
+        <section class="today-deck" id="todayDeck" aria-label="Right now"></section>
+
+        <!-- Day picker -->
+        <div class="days-row" id="daysRow">
+          <div class="days-bar" id="daysBar"></div>
+          <button class="past-days-toggle-btn" id="togglePastDaysBtn" onclick="togglePastDaysVisibility()"
+            title="Show or hide the days that already passed"><i data-icon="eye"></i></button>
+        </div>
+
+        <!-- Dynamics Monday Slot Switcher -->
+        <div class="dynamics-switcher-banner" id="dynamicsSwitcherBanner" style="display:none;">
+          <div class="dyn-banner-top">
+            <span><i data-icon="zap"></i> Dynamics section · Monday</span>
+            <span class="dyn-hint">اختار ميعادك</span>
+          </div>
+          <div class="dyn-pills-row">
+            <button class="dyn-pill-btn" id="dynSlot1Btn" onclick="toggleDynamicsSlot('1')">
+              <span class="time">8:00 – 10:50</span>
+              <span class="room-tag">Room 16211</span>
+            </button>
+            <button class="dyn-pill-btn" id="dynSlot2Btn" onclick="toggleDynamicsSlot('2')">
+              <span class="time">11:00 – 1:50</span>
+              <span class="room-tag">Room 9201</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Dynamic Content Container -->
+        <main id="viewContainer"></main>
+
+        <!-- Subjects Legend (Week) -->
+        <div class="legend" id="legend"></div>
       </div>
     </div>
 
-    <!-- Dynamics Monday Slot Switcher Banner -->
-    <div class="dynamics-switcher-banner" id="dynamicsSwitcherBanner" style="display:none;">
-      <div class="dyn-banner-top">
-        <span>⚡ اختيار سكشن الديناميكا التبادلي (الاثنين):</span>
-        <span style="font-size:11px;color:var(--text-muted);">اختر موعدك المفضل</span>
-      </div>
-      <div class="dyn-pills-row">
-        <button class="dyn-pill-btn" id="dynSlot1Btn" onclick="toggleDynamicsSlot('1')">
-          <span class="time">8:00 – 10:50</span>
-          <span class="room-tag">Room 16211</span>
-        </button>
-        <button class="dyn-pill-btn" id="dynSlot2Btn" onclick="toggleDynamicsSlot('2')">
-          <span class="time">11:00 – 1:50</span>
-          <span class="room-tag">Room 9201</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Days Filter Bar (Daily View Only) -->
-    <div class="days-bar" id="daysBar" style="display:none;"></div>
-
-    <!-- Main Dynamic Content Container -->
-    <main id="viewContainer"></main>
-
-    <!-- Subjects Legend -->
-    <div class="legend" id="legend"></div>
-
+    <!-- Tab bar (phone) -->
+    <nav class="tabbar" aria-label="Main navigation">
+      <button class="tab" data-nav="today"><i data-icon="today"></i><span>Today</span></button>
+      <button class="tab" data-nav="week"><i data-icon="week"></i><span>Week</span></button>
+      <button class="tab" data-nav="study"><i data-icon="study"></i><span>Study</span></button>
+      <button class="tab" data-nav="tasks"><i data-icon="tasks"></i><span>Tasks</span><span class="nav-count js-task-badge" hidden></span></button>
+      <button class="tab" data-nav="more"><i data-icon="more"></i><span>More</span></button>
+    </nav>
   </div>
-
-  <!-- Floating Navigation Bar -->
-  <nav class="bottom-nav" aria-label="التنقل الرئيسي">
-    <button class="nav-item active" id="navDayBtn" onclick="setView('day')">
-      <svg viewBox="0 0 24 24">
-        <path
-          d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z" />
-      </svg>
-      <span>Daily</span>
-    </button>
-
-    <button class="nav-item" id="navWeekBtn" onclick="setView('week')">
-      <svg viewBox="0 0 24 24">
-        <path d="M3 3v18h18V3H3zm8 16H5v-6h6v6zm0-8H5V5h6v6zm8 8h-6v-6h6v6zm0-8h-6V5h6v6z" />
-      </svg>
-      <span>Schedule</span>
-    </button>
-
-    <button class="nav-item" id="navGuideBtn" onclick="setView('guide')">
-      <svg viewBox="0 0 24 24">
-        <path
-          d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z" />
-      </svg>
-      <span>Guide</span>
-    </button>
-
-    <button class="nav-item" id="navDriveBtn" onclick="setView('drive')">
-      <svg viewBox="0 0 24 24">
-        <path
-          d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4 0-2.05 1.53-3.76 3.56-3.97l1.07-.11.5-.95C8.08 7.14 9.94 6 12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5 1.53.11c1.56.1 2.78 1.41 2.78 2.96 0 1.65-1.35 3-3 3z" />
-      </svg>
-      <span>Drive</span>
-    </button>
-
-    <button class="nav-item" id="navTaskBtn" onclick="setView('tasks')" style="position:relative;">
-      <svg viewBox="0 0 24 24">
-        <path
-          d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z" />
-      </svg>
-      <span>Tasks</span>
-      <span class="nav-task-badge" id="navTaskBadge" style="display:none;">0</span>
-    </button>
-
-    <button class="nav-item" id="navAlertBtn" onclick="openNotifModal()" style="position:relative;">
-      <svg viewBox="0 0 24 24">
-        <path
-          d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z" />
-      </svg>
-      <span>Alerts</span>
-      <span
-        style="position:absolute;top:4px;right:10px;width:7px;height:7px;border-radius:50%;background:#ef4444;display:none;"
-        id="navNotifDot"></span>
-    </button>
-  </nav>
 
   <!-- Modals & Slide-overs -->
   <div class="details-page-overlay" id="taskDetailsOverlay">
@@ -425,19 +327,11 @@
   </div>
 
   <!-- Application Logic Scripts -->
-  <script src="./data.js?v=144"></script>
+  <script src="./data.js?v=145"></script>
   <!-- Content the course teams edit at admin.mecha30.com; if it can't load, data.js is used as is -->
   <script src="/api/content.js"></script>
-  <script src="./app.js?v=144"></script>
-  <!-- Deep links من صفحة الميد (#tasks / #schedule) — app.js بيتعامل بس مع #guide و #cad -->
-  <script>
-    (function () {
-      var h = window.location.hash;
-      if (typeof setView !== 'function') return;
-      if (h.indexOf('#tasks') === 0) setView('tasks');
-      else if (h.indexOf('#schedule') === 0) setView('week');
-    })();
-  </script>
+  <script src="./app.js?v=145"></script>
+  <script src="./ui.js?v=1"></script>
 </body>
 
 </html>

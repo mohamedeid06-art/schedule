@@ -655,16 +655,12 @@ function getExactCountdown(deadlineInput) {
 
 
 function updateTaskBadge() {
-  const badge = document.getElementById("navTaskBadge");
-  if (!badge) return;
   const allTasks = getAllCombinedTasks();
   const count = allTasks.filter(t => !t.isDone && !t.countdown?.isPassed).length;
-  if (count > 0) {
+  document.querySelectorAll(".js-task-badge").forEach(badge => {
     badge.textContent = count;
-    badge.style.display = "block";
-  } else {
-    badge.style.display = "none";
-  }
+    badge.hidden = count === 0;
+  });
 }
 
 function getAllEventsForCalendar() {
@@ -1991,11 +1987,9 @@ function showCalendarDayDetails(dateIso) {
    ========================================================================== */
 
 function initNotifications() {
-  const dot = document.getElementById("navNotifDot");
-  if (!dot) return;
   const readIds = JSON.parse(localStorage.getItem("cufe_read_notifs") || "[]");
   const hasUnread = NOTIFICATIONS.some(n => !readIds.includes(n.id));
-  dot.style.display = hasUnread ? "block" : "none";
+  document.querySelectorAll(".js-notif-dot").forEach(dot => { dot.hidden = !hasUnread; });
 
   const list = document.getElementById("notifList");
   if (list) {
@@ -2026,8 +2020,8 @@ function openNotifModal() {
   document.getElementById("notifModal").classList.add("open");
   const allIds = NOTIFICATIONS.map(n => n.id);
   localStorage.setItem("cufe_read_notifs", JSON.stringify(allIds));
-  const dot = document.getElementById("navNotifDot");
-  if (dot) dot.style.display = "none";
+  document.querySelectorAll(".js-notif-dot").forEach(dot => { dot.hidden = true; });
+  if (activeView === "more") renderMoreScreen();
 }
 
 function closeNotifModal() { document.getElementById("notifModal").classList.remove("open"); }
@@ -2089,6 +2083,7 @@ function updateDayProgressBar() {
 }
 
 function updateLiveTracker() {
+  if (activeView === "day" && typeof renderTodayDeck === "function") renderTodayDeck();
   const now = new Date();
   const clockEl = document.getElementById("liveClock");
   if (clockEl) clockEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -3303,7 +3298,7 @@ function attachSwipeListeners() {
 function renderLegend() {
   const legend = document.getElementById("legend");
   if (!legend) return;
-  if (activeView === "drive" || activeView === "guide" || activeView === "tasks" || activeView === "cad") {
+  if (activeView !== "week") {
     legend.style.display = "none";
     return;
   }
@@ -4275,87 +4270,54 @@ async function toggleScreenWakeLock() {
 // Master Render Function
 function render() {
   updateTaskBadge();
+  const tab = VIEW_TAB[activeView] || 'today';
+  const mainContainer = document.getElementById("mainContainer");
+  if (mainContainer) mainContainer.setAttribute("data-view", activeView);
+  document.body.setAttribute("data-tab", tab);
+
+  document.querySelectorAll("[data-nav]").forEach(b => {
+    const on = b.getAttribute("data-nav") === tab;
+    b.classList.toggle("active", on);
+    if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  document.querySelectorAll("[data-study]").forEach(b => {
+    const on = b.getAttribute("data-study") === activeView;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+
+  const pastToggleBtn = document.getElementById("togglePastDaysBtn");
+  if (pastToggleBtn) {
+    pastToggleBtn.classList.toggle('active', showPastDays);
+    pastToggleBtn.setAttribute("aria-pressed", showPastDays ? "true" : "false");
+    pastToggleBtn.setAttribute("aria-label", showPastDays ? "Hide past days" : "Show past days");
+  }
+
+  const fwBanner = document.getElementById("firstWeekBanner");
+  if (fwBanner) fwBanner.style.display = (tab === 'today' && document.querySelectorAll('#bannerTrack .banner-card').length > 0) ? "block" : "none";
+
+  renderPageHead(tab);
   renderLegend();
   updateDynamicsBannerUI();
 
-  const mainContainer = document.getElementById("mainContainer");
-  const statusMetricsRow = document.getElementById("statusMetricsRow");
-  const controlBar = document.getElementById("scheduleControlBar");
-  const liveBox = document.getElementById("liveStatusBox");
-  const mainHeader = document.getElementById("mainHeader");
-  const daysBar = document.getElementById("daysBar");
-  const dynBanner = document.getElementById("dynamicsSwitcherBanner");
-  const legend = document.getElementById("legend");
-  const progressBox = document.getElementById("dayProgressContainer");
-  const fwBanner = document.getElementById("firstWeekBanner");
-  const pastToggleBtn = document.getElementById("togglePastDaysBtn");
-
-  if (mainContainer) {
-    mainContainer.setAttribute("data-view", activeView);
-  }
-
-  if (pastToggleBtn) {
-    pastToggleBtn.classList.toggle('active', showPastDays);
-    pastToggleBtn.innerHTML = showPastDays ? `<span>👁️ إخفاء الأيام السابقة</span>` : `<span>👁️ الأيام السابقة</span>`;
-  }
-
-  const navWeek = document.getElementById("navWeekBtn");
-  const navDay = document.getElementById("navDayBtn");
-  const navDrive = document.getElementById("navDriveBtn");
-  const navGuide = document.getElementById("navGuideBtn");
-  const navTask = document.getElementById("navTaskBtn");
-
-  if (navWeek) navWeek.classList.remove("active");
-  if (navDay) navDay.classList.remove("active");
-  if (navDrive) navDrive.classList.remove("active");
-  if (navGuide) navGuide.classList.remove("active");
-  if (navTask) navTask.classList.remove("active");
-
-  if (activeView === "drive" || activeView === "guide" || activeView === "tasks" || activeView === "quiz-guide" || activeView === "cad") {
-    if (statusMetricsRow) statusMetricsRow.style.display = "none";
-    if (controlBar) controlBar.style.display = "none";
-    if (liveBox) liveBox.style.display = "none";
-    if (mainHeader) mainHeader.style.display = "none";
-    if (daysBar) daysBar.style.display = "none";
-    if (dynBanner) dynBanner.style.display = "none";
-    if (fwBanner) fwBanner.style.display = "none";
-    if (legend) legend.style.display = "none";
-    if (progressBox) progressBox.style.display = "none";
-
-    if (activeView === "drive") {
-      if (navDrive) navDrive.classList.add("active");
-      renderDriveScreen();
-    } else if (activeView === "guide") {
-      if (navGuide) navGuide.classList.add("active");
-      renderGuideScreen();
-    } else if (activeView === "tasks") {
-      if (navTask) navTask.classList.add("active");
-      renderTasksScreen();
-    } else if (activeView === "quiz-guide") {
-      if (navTask) navTask.classList.add("active");
-      renderQuizPreparationGuideView(activeQuizGuideId);
-    } else if (activeView === "cad") {
-      renderCadHubScreen();
-    }
+  if (activeView === "week") {
+    renderWeekMatrix();
+  } else if (activeView === "drive") {
+    renderDriveScreen();
+  } else if (activeView === "guide") {
+    renderGuideScreen();
+  } else if (activeView === "cad") {
+    renderCadHubScreen();
+  } else if (activeView === "tasks") {
+    renderTasksScreen();
+  } else if (activeView === "quiz-guide") {
+    renderQuizPreparationGuideView(activeQuizGuideId);
+  } else if (activeView === "more") {
+    renderMoreScreen();
   } else {
-    if (statusMetricsRow) statusMetricsRow.style.display = "";
-    if (controlBar) controlBar.style.display = "flex";
-    if (liveBox) liveBox.style.display = "flex";
-    if (mainHeader) mainHeader.style.display = "flex";
-    if (fwBanner) fwBanner.style.display = document.querySelectorAll('#bannerTrack .banner-card').length > 0 ? "block" : "none";
-    if (legend) legend.style.display = "flex";
-    if (progressBox) progressBox.style.display = "flex";
-
-    if (activeView === "week") {
-      if (navWeek) navWeek.classList.add("active");
-      if (daysBar) daysBar.style.display = "none";
-      renderWeekMatrix();
-    } else {
-      if (navDay) navDay.classList.add("active");
-      if (daysBar) daysBar.style.display = "flex";
-      renderDaysBar();
-      renderDailyAgenda();
-    }
+    renderTodayDeck();
+    renderDaysBar();
+    renderDailyAgenda();
   }
 
   updateLiveTracker();
@@ -4363,22 +4325,40 @@ function render() {
   updateCountdowns();
 }
 
-function setView(mode, week, course) { 
-  triggerHaptic("light"); 
+// Which tab each screen belongs to
+const VIEW_TAB = { day: 'today', week: 'week', guide: 'study', drive: 'study', cad: 'study', tasks: 'tasks', 'quiz-guide': 'tasks', more: 'more' };
+// The address each screen gets, so back / share / reload land on the same place
+const VIEW_HASH = { day: '', week: '#week', guide: '#guide', drive: '#materials', cad: '#cad', tasks: '#tasks', more: '#more' };
+let lastStudyView = 'guide';
+
+function viewFromHash(h) {
+  h = (h || '').toLowerCase();
+  if (h.startsWith('#guide')) return 'guide';
+  if (h.startsWith('#cad')) return 'cad';
+  if (h.startsWith('#materials') || h.startsWith('#drive')) return 'drive';
+  if (h.startsWith('#tasks')) return 'tasks';
+  if (h.startsWith('#week') || h.startsWith('#schedule')) return 'week';
+  if (h.startsWith('#more')) return 'more';
+  return 'day';
+}
+
+function setView(mode, week, course) {
+  triggerHaptic("light");
+  if (mode === 'today' || mode === 'daily') mode = 'day';
+  if (mode === 'study') mode = lastStudyView;
   if (mode === "guide") {
     if (week) selectedGuideWeek = week;
     if (course) selectedGuideCourse = course;
-    if (window.location.hash !== "#guide") window.location.hash = "#guide";
-  } else if (mode === "cad") {
-    if (window.location.hash !== "#cad") window.location.hash = "#cad";
-  } else {
-    if (window.location.hash === "#cad" || window.location.hash === "#guide") {
-      history.replaceState(null, "", window.location.pathname + window.location.search);
-    }
   }
-  activeView = mode; 
-  render(); 
-  updateCountdowns();
+  if (VIEW_TAB[mode] === 'study') lastStudyView = mode;
+  const changed = mode !== activeView;
+  activeView = mode;
+  const want = VIEW_HASH[mode];
+  if (want !== undefined && (window.location.hash || '') !== want && !(mode === 'guide' && window.location.hash.startsWith('#guide'))) {
+    history.pushState(null, "", want || (window.location.pathname + window.location.search));
+  }
+  render();
+  if (changed) window.scrollTo({ top: 0, behavior: 'instant' in document.documentElement.style ? 'instant' : 'auto' });
 }
 
 function selectDay(day) { 
@@ -4389,99 +4369,69 @@ function selectDay(day) {
   updateDynamicsBannerUI(); 
 }
 
-// Controls Listeners
-const sSelect = document.getElementById("sectionSelect");
-if (sSelect) {
-  sSelect.value = activeGroup;
-  sSelect.addEventListener("change", e => {
-    triggerHaptic("heavy");
-    activeGroup = e.target.value;
-    localStorage.setItem("cufe_active_group", activeGroup);
-    render();
-  });
+// Section: the sidebar picker and the chip in the page head stay in step
+function setSection(group) {
+  if (!group || group === activeGroup) return;
+  triggerHaptic("heavy");
+  activeGroup = group;
+  localStorage.setItem("cufe_active_group", activeGroup);
+  render();
 }
+document.querySelectorAll(".js-section-select").forEach(sel => {
+  sel.value = activeGroup;
+  sel.addEventListener("change", e => setSection(e.target.value));
+});
 
+// The layout follows the screen width; the old "PC View" switch is gone
 function initDeviceMode() {
-  const saved = localStorage.getItem("cufe_device_mode");
-  setDeviceMode(saved || (window.innerWidth >= 900 ? "pc" : "mobile"), false);
-}
-function setDeviceMode(mode, persist = true) {
   const container = document.getElementById("mainContainer");
-  const btn = document.getElementById("deviceModeBtn");
-  const icon = document.getElementById("deviceModeIcon");
-  const text = document.getElementById("deviceModeText");
-
-  if (!container || !btn || !icon || !text) return;
-
-  if (mode === "pc") {
-    container.classList.add("pc-mode");
-    btn.classList.add("active-mode");
-    icon.textContent = "📱";
-    text.textContent = "Mobile View";
-    if (persist) localStorage.setItem("cufe_device_mode", "pc");
-  } else {
-    container.classList.remove("pc-mode");
-    btn.classList.remove("active-mode");
-    icon.textContent = "💻";
-    text.textContent = "PC View";
-    if (persist) localStorage.setItem("cufe_device_mode", "mobile");
-  }
-}
-
-const dModeBtn = document.getElementById("deviceModeBtn");
-if (dModeBtn) {
-  dModeBtn.addEventListener("click", () => {
-    triggerHaptic("light");
-    const isPc = document.getElementById("mainContainer").classList.contains("pc-mode");
-    setDeviceMode(isPc ? "mobile" : "pc", true);
-  });
+  const mq = window.matchMedia("(min-width: 900px)");
+  const apply = () => { if (container) container.classList.toggle("pc-mode", mq.matches); };
+  apply();
+  if (mq.addEventListener) mq.addEventListener("change", () => { apply(); if (activeView === 'week') renderWeekMatrix(); });
 }
 
 function updateStatusBarColor(theme) {
   const meta = document.getElementById("themeColorMeta");
-  if (meta) {
-    meta.setAttribute("content", theme === "dark" ? "#070b12" : "#f8fafc");
-  }
+  if (meta) meta.setAttribute("content", theme === "dark" ? "#000000" : "#F5F5F7");
 }
 
+// Appearance: 'light' (default), 'dark' or 'auto' (follows the phone)
+const darkMq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+function getThemePref() {
+  const t = localStorage.getItem("cufe_theme");
+  return (t === "dark" || t === "auto") ? t : "light";
+}
+function applyTheme() {
+  const pref = getThemePref();
+  const theme = pref === "auto" ? (darkMq && darkMq.matches ? "dark" : "light") : pref;
+  document.documentElement.setAttribute("data-theme", theme);
+  updateStatusBarColor(theme);
+  const names = { light: "Light", dark: "Dark", auto: "Automatic" };
+  document.querySelectorAll(".js-theme-label").forEach(el => { el.textContent = "Appearance · " + names[pref]; });
+}
+function setThemePref(pref) {
+  triggerHaptic("light");
+  localStorage.setItem("cufe_theme", pref);
+  applyTheme();
+  if (activeView === "more") renderMoreScreen();
+}
 function initTheme() {
-  const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
-  const saved = localStorage.getItem("cufe_theme") || (prefersLight ? "light" : "dark");
-  document.documentElement.setAttribute("data-theme", saved);
-  updateStatusBarColor(saved);
+  applyTheme();
+  if (darkMq && darkMq.addEventListener) darkMq.addEventListener("change", () => { if (getThemePref() === "auto") applyTheme(); });
+  document.querySelectorAll(".js-theme-cycle").forEach(btn => btn.addEventListener("click", () => {
+    const order = ["light", "dark", "auto"];
+    setThemePref(order[(order.indexOf(getThemePref()) + 1) % order.length]);
+  }));
 }
 
-const thmBtn = document.getElementById("themeBtn");
-if (thmBtn) {
-  thmBtn.addEventListener("click", () => {
-    triggerHaptic("light");
-    const current = document.documentElement.getAttribute("data-theme") || "dark";
-    const next = (current === "dark") ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    localStorage.setItem("cufe_theme", next);
-    updateStatusBarColor(next);
-  });
+function printTimetable() {
+  triggerHaptic("heavy");
+  if (activeView !== "week") setView("week");
+  setTimeout(() => {
+    try { window.print(); } catch (e) { window.open(window.location.href, '_blank'); }
+  }, 250);
 }
-
-const prtBtn = document.getElementById("printBtn");
-if (prtBtn) {
-  prtBtn.addEventListener("click", () => {
-    triggerHaptic("heavy");
-    if (activeView !== "week") {
-      setView("week");
-    }
-    setTimeout(() => {
-      try {
-        window.print();
-      } catch (e) {
-        window.open(window.location.href, '_blank');
-      }
-    }, 150);
-  });
-}
-
-const clnBtn = document.getElementById("calendarBtn");
-if (clnBtn) clnBtn.addEventListener("click", exportToCalendar);
 
 // Carousel Loop
 let currentBannerIdx = 0;
@@ -4578,7 +4528,6 @@ if (bannerTrack) {
 
 // PWA Install Engine
 let deferredInstallPrompt = null;
-const installBtn = document.getElementById("pwaTopInstallBtn");
 
 function isIosDevice() {
   return /iPad|iPhone|iPod/.test(navigator.userAgent) || 
@@ -4587,6 +4536,10 @@ function isIosDevice() {
 
 function isRunningStandalone() {
   return (window.matchMedia('(display-mode: standalone)').matches) || (window.navigator.standalone === true);
+}
+
+function canInstallApp() {
+  return !isRunningStandalone() && (!!deferredInstallPrompt || isIosDevice());
 }
 
 if ('serviceWorker' in navigator) {
@@ -4600,14 +4553,8 @@ if ('serviceWorker' in navigator) {
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
-  if (installBtn && !isRunningStandalone()) {
-    installBtn.style.display = "inline-flex";
-  }
+  if (activeView === "more") renderMoreScreen();
 });
-
-if (isIosDevice() && installBtn && !isRunningStandalone()) {
-  installBtn.style.display = "inline-flex";
-}
 
 function openIosInstallModal() {
   const modal = document.getElementById("iosInstallModal");
@@ -4626,53 +4573,44 @@ if (iosModal) {
   });
 }
 
-if (installBtn) {
-  installBtn.addEventListener("click", async () => {
-    triggerHaptic("heavy");
-
-    if (isIosDevice()) {
-      openIosInstallModal();
-      return;
-    }
-
-    if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
-      const { outcome } = await deferredInstallPrompt.userChoice;
-      if (outcome === "accepted") {
-        installBtn.style.display = "none";
-      }
-      deferredInstallPrompt = null;
-    }
-  });
+async function installApp() {
+  triggerHaptic("heavy");
+  if (isIosDevice()) { openIosInstallModal(); return; }
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    try { await deferredInstallPrompt.userChoice; } catch (e) {}
+    deferredInstallPrompt = null;
+    if (activeView === "more") renderMoreScreen();
+  }
 }
 
 window.addEventListener("appinstalled", () => {
-  if (installBtn) installBtn.style.display = "none";
+  deferredInstallPrompt = null;
+  if (activeView === "more") renderMoreScreen();
 });
 
-// Boot Sequence
-initDeviceMode();
-initTheme();
-if (window.location.hash.startsWith("#guide")) {
-  selectedGuideWeek = null; // current week, picked in renderGuideScreen
-  selectedGuideCourse = "EMC G101";
-  activeView = "guide";
-} else if (window.location.hash.startsWith("#cad")) {
-  activeView = "cad";
+// Boot sequence lives at the end of ui.js, which loads after this file.
+function bootApp() {
+  initDeviceMode();
+  initTheme();
+  activeView = viewFromHash(window.location.hash);
+  if (activeView === "guide") { selectedGuideWeek = null; selectedGuideCourse = "EMC G101"; }
+  if (VIEW_TAB[activeView] === 'study') lastStudyView = activeView;
+  render();
+  window.addEventListener("popstate", () => {
+    const v = viewFromHash(window.location.hash);
+    if (v !== activeView) { activeView = v; if (VIEW_TAB[v] === 'study') lastStudyView = v; render(); }
+  });
+  window.addEventListener("hashchange", () => {
+    const v = viewFromHash(window.location.hash);
+    if (v !== activeView) setView(v);
+  });
+  syncFromGoogleSheets();
+  setInterval(updateLiveTracker, 60000);
+  if (window._countdownInterval) clearInterval(window._countdownInterval);
+  window._countdownInterval = setInterval(updateCountdowns, 60000);
+  updateCountdowns();
 }
-render();
-window.addEventListener("hashchange", () => {
-  if (window.location.hash.startsWith("#guide")) {
-    setView("guide", selectedGuideWeek, selectedGuideCourse || "EMC G101");
-  } else if (window.location.hash.startsWith("#cad")) {
-    setView("cad");
-  }
-});
-syncFromGoogleSheets();
-setInterval(updateLiveTracker, 60000);
-if (window._countdownInterval) clearInterval(window._countdownInterval);
-window._countdownInterval = setInterval(updateCountdowns, 60000);
-updateCountdowns();
 
 
 /* ==========================================================================
