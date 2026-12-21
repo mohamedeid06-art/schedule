@@ -923,3 +923,72 @@ button.deck-card:active { transform: scale(0.97); }
 @media (min-width: 900px) { .days-row { max-width: 680px; } }
 .now-name { -webkit-line-clamp: 2; }
 @media (max-width: 420px) { .now-name { font-size: 17px; } }
+
+
+/* ==========================================================================
+   16. Review round 4
+   ========================================================================== */
+/* Task cards: one neutral card, the course colour only on its tag */
+#mainContainer .bento-task-card {
+  border: 0 !important; box-shadow: var(--shadow-1) !important;
+  padding: 14px 16px !important; gap: 10px !important; border-radius: 20px !important;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+[data-theme="dark"] #mainContainer .bento-task-card { background: var(--card) !important; box-shadow: inset 0 0 0 0.5px var(--border) !important; }
+#mainContainer .bento-task-card .bento-card-title { font-size: 15.5px !important; line-height: 1.35 !important; letter-spacing: -0.015em; padding: 0 !important; }
+#mainContainer .bento-subj-tag { background: var(--fill) !important; border: 0 !important; font-size: 11.5px !important; }
+#mainContainer .bento-type-pill { background: var(--fill) !important; border: 0 !important; color: var(--text-muted) !important; font-size: 11px !important; }
+#mainContainer .bento-card-inst, #mainContainer .bento-card-date { font-size: 12.5px !important; color: var(--text-muted) !important; }
+#mainContainer .bento-countdown-badge {
+  background: var(--fill) !important; border: 0 !important; box-shadow: none !important; color: var(--text-main) !important;
+  font-size: 12px !important; font-weight: 700 !important; border-radius: 10px !important; white-space: nowrap;
+}
+#mainContainer .bento-countdown-badge.urgent { background: rgba(255, 59, 48, 0.12) !important; color: var(--danger) !important; }
+#mainContainer .bento-countdown-badge.expired { background: var(--fill) !important; color: var(--text-muted) !important; }
+#mainContainer .btn-official-details, #mainContainer .btn-open-guide { min-height: 40px; font-size: 12.5px !important; border-radius: 12px !important; }
+.tasks-sec-h { margin-top: 4px; }
+.dash-filter-sort-bar { margin-bottom: 10px !important; gap: 10px !important; }
+.subj-pill-btn { min-height: 34px; font-size: 13px !important; padding: 0 14px !important; }
+.dash-sort-box { min-height: 36px; }
+
+/* Dynamics slot: one compact line, not a block */
+#mainContainer .dynamics-switcher-banner {
+  flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 14px; padding: 8px 8px 8px 14px; border-radius: 16px; margin-bottom: 14px;
+}
+.dyn-banner-top { font-size: 13px; flex: 1 1 auto; }
+.dyn-hint { display: none; }
+.dyn-pills-row { flex: 0 1 360px; min-width: 240px; padding: 2px; border-radius: 10px; }
+.dyn-pill-btn { min-height: 34px !important; padding: 2px 8px !important; flex-direction: row !important; gap: 6px; justify-content: center; }
+.dyn-pill-btn .time { font-size: 12.5px !important; }
+.dyn-pill-btn .room-tag { font-size: 11.5px !important; }
+@media (max-width: 480px) { .dyn-pills-row { flex: 1 1 100%; } }
+
+/* More: two columns when there is room */
+@media (min-width: 1100px) {
+  .more-wrap { max-width: none; display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; align-items: start; }
+  .more-foot { grid-column: 1 / -1; margin-top: 8px; }
+}
+.more-col + .more-col { margin-top: 22px; }
+@media (min-width: 1100px) { .more-col + .more-col { margin-top: 0; } }
+
+/* Week grid cards: same calm card as everywhere else, course colour on a slim top bar */
+#mainContainer .grid-card {
+  background: var(--card) !important; border: 0 !important; border-radius: 14px !important;
+  box-shadow: var(--shadow-1), inset 0 3px 0 var(--c, var(--accent)) !important;
+}
+[data-theme="dark"] #mainContainer .grid-card { box-shadow: inset 0 0 0 0.5px var(--border), inset 0 3px 0 var(--c, var(--accent)) !important; }
+#mainContainer .grid-card.has-attendance-check { box-shadow: var(--shadow-1), inset 0 3px 0 var(--c, var(--accent)) !important; }
+#mainContainer .grid-card .badge-live-now { height: 18px; font-size: 10px !important; }
+.matrix-head { font-weight: 700 !important; }
+.matrix-head.is-today { background: var(--accent-glow) !important; border-top-color: var(--accent) !important; }
+.matrix-head .today-pill { background: var(--accent) !important; color: #fff !important; border: 0 !important; }
+#mainContainer .grid-card.is-live-card { box-shadow: 0 0 0 2px #FF3B30, inset 0 3px 0 var(--c) !important; }
+@media (max-width: 480px) {
+  #mainContainer .bento-task-card { padding: 12px 14px !important; gap: 8px !important; border-radius: 18px !important; }
+  #mainContainer .bento-task-card .bento-card-title { font-size: 15px !important; }
+  #mainContainer .bento-card-inst, #mainContainer .bento-card-date { font-size: 12px !important; line-height: 1.35 !important; }
+  #mainContainer .btn-official-details, #mainContainer .btn-open-guide {
+    min-height: 36px; padding: 7px 10px !important; font-size: 12px !important; line-height: 1.2 !important; border-radius: 11px !important;
+  }
+}

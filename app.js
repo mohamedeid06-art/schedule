@@ -1245,14 +1245,14 @@ function renderBentoTaskCard(task) {
   const dueDateStr = dueDate || '';
 
   // Right Button Label & Action logic
-  let rightBtnLabel = '⚡ Open Quiz Study Guide ↗';
+  let rightBtnLabel = 'Study guide ↗';
   let rightBtnAction = `openQuizPreparationGuide('${task.id}')`;
 
   if (task.id === 'gen-quiz-3' || task.id === 'gen-quiz-2' || (task.code === 'GEN G119' && task.isQuiz)) {
-    rightBtnLabel = '🎮 Open Quiz Simulator ↗';
+    rightBtnLabel = 'Practice quiz ↗';
     rightBtnAction = `openMarketingQuiz3Modal()`;
   } else if (task.type === 'Assignment' || task.type?.toLowerCase().includes('assignment') || task.id.includes('assign')) {
-    rightBtnLabel = '📂 Open Assignment & Solution ↗';
+    rightBtnLabel = 'Assignment & solution ↗';
     rightBtnAction = `openQuizPreparationGuide('${task.id}')`;
   }
 
@@ -1285,7 +1285,7 @@ function renderBentoTaskCard(task) {
 
       <div class="bento-card-actions">
         <button class="btn-official-details" onclick="openOfficialExamModal('${task.id}')">
-          <span>Official Details & Files ℹ️</span>
+          <span>Details & files</span>
         </button>
         <button class="btn-open-guide" onclick="${rightBtnAction}">
           <span>${escHtml(rightBtnLabel)}</span>

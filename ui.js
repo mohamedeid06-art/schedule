@@ -348,6 +348,7 @@ function renderMoreScreen() {
 
   container.innerHTML = `
     <div class="more-wrap">
+     <div class="more-col">
       <section class="grp">
         <h3 class="grp-h">Your section</h3>
         <div class="grp-card pad">
@@ -371,6 +372,8 @@ function renderMoreScreen() {
         </div>
       </section>
 
+     </div>
+     <div class="more-col">
       <section class="grp">
         <h3 class="grp-h">Stay on top</h3>
         <div class="grp-card">
@@ -390,6 +393,7 @@ function renderMoreScreen() {
         </div>
       </section>
 
+     </div>
       <p class="more-foot">ME1 · Batch 30<br>Cairo University · Faculty of Engineering</p>
     </div>`;
 }
