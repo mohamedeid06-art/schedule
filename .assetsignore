@@ -4,3 +4,9 @@
 wrangler.jsonc
 node_modules
 .wrangler
+src
+migrations
+tools
+package.json
+package-lock.json
+.dev.vars

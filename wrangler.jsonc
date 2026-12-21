@@ -1,10 +1,30 @@
 {
-  // Cloudflare Worker that serves the site (mecha30.com) as static files.
-  // The API for the course teams' dashboard will be added to this Worker later.
+  // Cloudflare Worker for mecha30.com: the student site (static files),
+  // the course teams' dashboard at admin.mecha30.com, and its API.
   "name": "mecha30",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mecha30",
+      "database_id": "874d8766-562b-497b-8ffd-643139d9b8ce",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "ADMIN_HOST": "admin.mecha30.com"
+  },
+  "routes": [
+    { "pattern": "mecha30.com", "custom_domain": true },
+    { "pattern": "www.mecha30.com", "custom_domain": true },
+    { "pattern": "admin.mecha30.com", "custom_domain": true }
+  ],
+  "observability": { "enabled": true }
 }
