@@ -552,6 +552,8 @@ function validateItem(collection, id, data) {
     if (!String(data.question || '').trim()) fail(400, 'required', 'اكتب السؤال.');
     if (!Array.isArray(data.options) || data.options.length < 2 || data.options.some((o) => typeof o !== 'string' || !o.trim())) fail(400, 'bad_options', 'لازم اختيارين على الأقل ومفيش اختيار فاضي.');
     if (!int(data.answer, 0, data.options.length - 1)) fail(400, 'bad_answer', 'اختار الإجابة الصح.');
+    if (data.explanation !== undefined && (typeof data.explanation !== 'string' || data.explanation.length > 1000)) fail(400, 'bad_explanation', 'الشرح أطول من 1000 حرف. اختصره.');
+    if (data.slide !== undefined && !int(data.slide, 0, 999)) fail(400, 'bad_slide', 'صفحة السلايدات تبقى رقم بس.');
   }
   if ((collection === 'dynroadmap' || collection === 'matroadmap') && !int(data.week, 1, 20)) fail(400, 'bad_week', 'اختار الأسبوع.');
   if (collection === 'theexams' && !int(data.no, 1, 50)) fail(400, 'bad_no', 'اكتب رقم الـ THE.');

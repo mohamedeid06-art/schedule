@@ -190,6 +190,7 @@
     span: 'المدة', group: 'لمين', topic: 'الموضوع', status: 'الحالة', lecture: 'المحاضرة', tut: 'التوتوريال', lab: 'اللاب',
     no: 'رقم الـ THE', examSheet: 'لينك الشيت', sheetNum: 'رقم الشيت', tagline: 'سطر تحت العنوان', color: 'اللون', pdfs: 'الرسومات (PDF)',
     question: 'السؤال', options: 'الاختيارات', answer: 'الإجابة الصح', pageRef: 'رقم الصفحة في الكتاب', chapter: 'الشابتر',
+    explanation: 'الشرح (يظهر للطالب لما يغلط)', slide: 'صفحة السلايدات',
     button: 'كلام الزرار', end: 'يختفي من', style: 'اللون', hidden: 'مخفي من الموقع', hex: 'لون المادة', bldg: 'رقم المبنى',
     floor: 'الدور', hall: 'اسم القاعة زي ما يظهر', academicStart: 'أول يوم في Week 1', teachingEnd: 'آخر يوم محاضرات', mainDrive: 'لينك درايف الترم',
     quizBadge: 'شارة الكويز على المحاضرة', quizTaskId: 'الكويز المرتبط', hasNotice: 'فيه تنبيه على المحاضرة', noticeData: 'تفاصيل التنبيه',
@@ -253,7 +254,7 @@
     matroadmap: [{ title: 'الأسبوع', keys: ['week', 'date'] }, { title: 'الجدول', keys: ['lecture', 'tut', 'lab'] }],
     theexams: [{ title: 'الـ THE', keys: ['no', 'name', 'examSheet'] }, { title: 'المواعيد', keys: ['start', 'deadline'] }],
     cad: [{ title: 'الشيت', keys: ['sheetNum', 'title', 'tagline', 'badge', 'color'] }, { title: '', keys: ['pdfs', 'videos'] }],
-    questions: [{ title: 'السؤال', keys: ['chapter', 'type', 'question'] }, { title: '', keys: ['options'] }, { title: 'الإجابة', keys: ['answer', 'pageRef'] }],
+    questions: [{ title: 'السؤال', keys: ['chapter', 'type', 'question'] }, { title: '', keys: ['options'] }, { title: 'الإجابة', keys: ['answer', 'explanation', 'slide', 'pageRef'] }],
     banners: [{ title: 'البنر', keys: ['icon', 'title', 'text', 'style'] }, { title: 'الزرار', keys: ['button', 'url'] }, { title: 'يظهر إمتى', keys: ['start', 'end', 'hidden'] }],
     courses: [{ title: 'المادة', keys: ['name', 'instructor', 'hex', 'color'] }],
     rooms: [{ title: 'القاعة', keys: ['hall', 'bldg', 'floor', 'name'] }],
@@ -264,7 +265,7 @@
   const HIDDEN_KEYS = { guides: ['code'], quizzes: ['id', 'code'], assignments: ['id', 'code'], announcements: ['id'], capsules: ['code'],
     sessions: ['code'], finals: ['id', 'code'], studyguides: ['code'], dynslots: ['code', 'isDynSec', 'group'], questions: ['id'], cad: ['id'] };
   const REQUIRED = { guides: ['week', 'lectures'], quizzes: ['title'], assignments: ['title'], announcements: ['title'], banners: ['title'], cad: ['title'], studyguides: ['title'], questions: ['question'], sessions: ['type'], dynslots: ['type'] };
-  const LONG_KEYS = ['lectures', 'body', 'desc', 'tips', 'grading', 'content', 'note', 'status_note', 'sheet_note', 'slides_note', 'covered', 'remaining', 'the', 'description', 'practice'];
+  const LONG_KEYS = ['lectures', 'body', 'desc', 'tips', 'grading', 'content', 'note', 'status_note', 'sheet_note', 'slides_note', 'covered', 'remaining', 'the', 'description', 'practice', 'explanation'];
   const DATE_KEYS = ['start', 'deadline', 'dueDate', 'end'];
   const DAY_KEYS = ['academicStart', 'teachingEnd'];
   const ARRAY_TEMPLATES = {
@@ -291,7 +292,7 @@
     matroadmap: { week: 1, date: '', lecture: '', tut: '', lab: '' },
     theexams: { no: 1, name: '', start: '', deadline: '', examSheet: '' },
     cad: { id: '', sheetNum: '', title: '', tagline: '', badge: '', color: '#10b981', pdfs: [], videos: [] },
-    questions: { id: 0, chapter: 1, type: 'mcq', question: '', options: ['', '', '', ''], answer: 0, pageRef: 0 },
+    questions: { id: 0, chapter: 1, type: 'mcq', question: '', options: ['', '', '', ''], answer: 0, explanation: '', slide: 0, pageRef: 0 },
     banners: { icon: '📢', title: '', text: '', button: '', url: '', style: 'festive', start: '', end: '', hidden: false },
     courses: { name: '', instructor: '', hex: '#0284C7', color: '' },
     rooms: { hall: '', bldg: 0, floor: '', name: '' },
@@ -1952,7 +1953,7 @@
         const k = sel.value;
         if (!k) return;
         const tpl = ARRAY_TEMPLATES[coll + '.' + k];
-        data[k] = tpl !== undefined ? [] : k === 'minutes' ? { covered: '', remaining: '' } : k === 'deadlinesByGroup' ? { 'ME1-01': '', 'ME1-02': '', 'ME1-03': '', 'ME1-04': '' } : '';
+        data[k] = tpl !== undefined ? [] : k === 'minutes' ? { covered: '', remaining: '' } : k === 'deadlinesByGroup' ? { 'ME1-01': '', 'ME1-02': '', 'ME1-03': '', 'ME1-04': '' } : k === 'slide' || k === 'pageRef' ? 0 : '';
         ctx.rebuild();
         const el = document.querySelector(`[data-path="${CSS.escape(k)}"]`);
         if (el) el.focus();
@@ -2268,6 +2269,7 @@
       return h('div', { class: 'pv' }, head('Chapter ' + (d.chapter || '?'), `${d.type === 'tf' ? 'True / False' : 'MCQ'} · Q${d.id || 'جديد'}`),
         box(v(d.question, 'ltr'), h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '6px' } },
           (d.options || []).map((o, i) => h('span', { class: 'li', dir: 'ltr', style: i === d.answer ? { color: '#4ADE80', fontWeight: '600' } : null }, i === d.answer ? '✓ ' : '○ ', String(o) || '—')))),
+        d.explanation ? box(k('الشرح'), h('p', { dir: 'rtl', style: { margin: '4px 0 0' } }, d.explanation), Number(d.slide) > 0 ? h('p', { class: 'n' }, 'صفحة ' + d.slide + ' في السلايدات') : null) : null,
         d.pageRef ? h('p', { class: 'n' }, 'صفحة ' + d.pageRef + ' في الكتاب') : null);
     }
     // anything else: a readable list of what's filled in

@@ -27,6 +27,13 @@
   const icon = (name, size = 20, width = 1.9) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ar = (text) => `<span dir="rtl" lang="ar">${text}</span>`;
+  // Why the keyed answer is right, shown under a wrong one. `slide` is the page in the chapter's slides file.
+  const why = (q) => {
+    const text = String(q.explanation || '').trim();
+    if (!text) return '';
+    const page = Number(q.slide) > 0 ? `<small>صفحة ${Number(q.slide)} في سلايدات الشابتر</small>` : '';
+    return `<div class="tb-why" dir="rtl" lang="ar"><b>ليه؟</b><p>${esc(text)}</p>${page}</div>`;
+  };
   const percent = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
   const two = (n) => String(n).padStart(2, '0');
   const clockText = (s) => (s >= 3600 ? `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${two(Math.floor(s / 60))}:${two(s % 60)}`);
@@ -320,7 +327,7 @@
     }).join('');
 
     const feedback = !exam && answered
-      ? `<div class="tb-feedback ${pick === q.answer ? 'right' : 'wrong'}" role="status"><strong>${pick === q.answer ? 'Correct' : 'Not quite'}</strong>${ar(pick === q.answer ? 'إجابة صحيحة' : `الإجابة الصحيحة هي (${letters.charAt(q.answer)})`)}</div>`
+      ? `<div class="tb-feedback ${pick === q.answer ? 'right' : 'wrong'}" role="status"><strong>${pick === q.answer ? 'Correct' : 'Not quite'}</strong>${ar(pick === q.answer ? 'إجابة صحيحة' : `الإجابة الصحيحة هي (${letters.charAt(q.answer)})`)}</div>${pick === q.answer ? '' : why(q)}`
       : '';
 
     const flagAttrs = `data-act="flag" aria-pressed="${flagOn}" aria-label="Flag this question"`;
@@ -400,7 +407,7 @@
       store.a[key(q)] = k; save();
       buzz(k === q.answer ? 'light' : 'heavy');
       showQuiz();
-      const fb = root().querySelector('.tb-feedback');
+      const fb = root().querySelector('.tb-q .tb-why') || root().querySelector('.tb-feedback');
       if (fb) fb.scrollIntoView({ block: 'nearest' });
     } else {
       r.picks[r.i] = k;
@@ -544,6 +551,7 @@
         <p class="tb-item-q" dir="auto">${esc(it.q.question)}</p>
         ${it.pick === it.q.answer ? '' : answer(it, it.pick, false, it.pick === undefined ? 'No answer' : 'Your answer')}
         ${answer(it, it.q.answer, true, 'Correct answer')}
+        ${it.pick === it.q.answer ? '' : why(it.q)}
       </article>`).join('');
 
     paint(`
