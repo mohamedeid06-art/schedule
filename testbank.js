@@ -130,7 +130,7 @@
     const picks = {};
     r.list.forEach((q, k) => { if (r.picks[k] !== undefined) picks[key(q)] = r.picks[k]; });
     try {
-      if (Object.keys(picks).length) localStorage.setItem(r.draft, JSON.stringify({ picks, i: r.i }));
+      if (Object.keys(picks).length) localStorage.setItem(r.draft, JSON.stringify({ picks, i: r.i, order: r.list.map(key) }));
       else localStorage.removeItem(r.draft);
     } catch (e) { /* the quiz runs, it just won't survive a reload */ }
   }
@@ -138,6 +138,13 @@
     try { return JSON.parse(localStorage.getItem(name)); } catch (e) { return null; }
   }
   function dropDraft(name) { try { localStorage.removeItem(name); } catch (e) { /* nothing was saved */ } }
+  // The questions in the order saved with a draft; any added since go last.
+  function inOrder(list, order) {
+    if (!Array.isArray(order)) return list;
+    const at = new Map(order.map((k, n) => [k, n]));
+    const place = (q) => (at.has(key(q)) ? at.get(key(q)) : order.length);
+    return [...list].sort((a, b) => place(a) - place(b));
+  }
 
   /* ---------- state ---------- */
   const tb = { scope: 'all', screen: '', run: null, map: false, filter: 'wrong', again: [], shown: null, timer: 0, set: null };
@@ -220,7 +227,7 @@
 
   /* ---------- sessions ---------- */
   function startPractice(list, name, resume) {
-    if (tb.set) { startQuiz(list, name); return; }   // a retry from a vault.js set is answered the same way
+    if (tb.set) { startQuiz(list, name, '', true); return; }   // a retry from a vault.js set is answered the same way
     const questions = list || pool(tb.scope);
     if (!questions.length) { showStart(); return; }
     stopTimer();
@@ -235,14 +242,16 @@
 
   // A set from vault.js: an exam with no clock. Unless its group chose to see each
   // answer at once, nothing is marked until it is handed in. `draft` names the
-  // storage it waits in.
-  function startQuiz(list, name, draft) {
+  // storage it waits in. With `mix` the questions come in a new order, so that a
+  // retake isn't learnt by position; one left unfinished keeps its order.
+  function startQuiz(list, name, draft, mix) {
     if (!list.length) { showStart(); return; }
     stopTimer();
-    tb.run = { mode: 'exam', quiz: true, instant: instantSet(), name, list, picks: [], i: 0, done: false, draft: draft || '' };
     const old = draft && readDraft(draft);
+    const questions = old && old.picks ? inOrder(list, old.order) : mix ? shuffle(list) : list;
+    tb.run = { mode: 'exam', quiz: true, instant: instantSet(), name, list: questions, picks: [], i: 0, done: false, draft: draft || '' };
     if (old && old.picks) {
-      tb.run.picks = list.map((q) => { const p = old.picks[key(q)]; return Number.isInteger(p) && p >= 0 && p < q.options.length ? p : undefined; });
+      tb.run.picks = questions.map((q) => { const p = old.picks[key(q)]; return Number.isInteger(p) && p >= 0 && p < q.options.length ? p : undefined; });
       tb.run.i = Math.min(Math.max(0, old.i | 0), list.length - 1);
     }
     tb.map = false;
@@ -764,12 +773,12 @@
   }
 
   // A question set from vault.js: { name, mode: 'quiz'|'exam', instant(), onResult() };
-  // for a quiz: list, draft, highlight(); for the exam: resume, rules, make(), store, pool.
+  // for a quiz: list, draft, mix, highlight(); for the exam: resume, rules, make(), store, pool.
   function openSet(set) {
     if (!mount()) return;
     tb.set = set;
     tb.scope = 'all';
-    if (set.mode !== 'exam') startQuiz(set.list, set.name, set.draft);
+    if (set.mode !== 'exam') startQuiz(set.list, set.name, set.draft, set.mix);
     else if (set.resume) resumeFinal();
     else startExam();
   }

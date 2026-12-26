@@ -57,8 +57,12 @@
 
 /* quizzes: one grouped list */
 .v-group { overflow: hidden; border-radius: 20px; background: var(--card); box-shadow: var(--shadow-1); }
-.v-card { position: relative; display: flex; align-items: center; gap: 10px; min-height: 70px; padding: 10px 12px; text-align: right; }
-.v-card + .v-card::before { content: ''; position: absolute; top: 0; right: 64px; left: 0; border-top: 1px solid var(--sep); }
+.v-card { position: relative; display: flex; align-items: center; min-height: 70px; text-align: right; }
+.v-card + .v-card::before { content: ''; position: absolute; top: 0; right: 66px; left: 0; border-top: 1px solid var(--sep); }
+.vault .v-row { flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 12px; padding: 10px 12px; text-align: right; }
+.vault .v-row:focus-visible { outline-offset: -3px; }   /* the list clips anything outside */
+.vault .v-row:active, .vault .v-solved:active { background: var(--fill); }
+.vault .v-solved { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 52px; min-height: 52px; margin-inline-end: 8px; border-radius: 12px; font-size: 11px; font-weight: 600; color: var(--text-muted); }
 .v-num, .vault .v-ch b { color: var(--c); }
 .v-num { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; font-size: 16px; font-weight: 800; background: var(--fill); background: color-mix(in srgb, var(--c) 12%, transparent); }
 [data-theme="dark"] .v-num, [data-theme="dark"] .vault .v-ch b { color: color-mix(in srgb, var(--c) 55%, #FFFFFF); }
@@ -67,8 +71,7 @@
 .v-text small { display: block; margin-top: 1px; font-size: 12px; color: var(--text-muted); }
 .v-bar { display: block; height: 4px; margin-top: 5px; max-width: 130px; border-radius: 999px; background: var(--fill); overflow: hidden; }
 .v-bar i { display: block; height: 100%; border-radius: inherit; background: var(--c); }
-.vault .v-pill { flex: none; min-width: 54px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--fill); font-size: 13.5px; font-weight: 700; }
-.vault .v-pill.go { background: var(--accent-glow); color: var(--accent-text); }
+.v-text .v-do { font-weight: 800; color: var(--accent-text); }
 @media (max-width: 359px) { .v-num { display: none; } .v-card + .v-card::before { right: 12px; } }
 
 /* the chapter 6 summary */

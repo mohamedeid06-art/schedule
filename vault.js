@@ -22,7 +22,8 @@
     lock: '<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
     back: '<path d="m9 18 6-6-6-6"/>',
     open: '<path d="m15 18-6-6 6-6"/>',
-    shield: '<path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6z"/>'
+    shield: '<path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6z"/>',
+    eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'
   };
 
   const icon = (name) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
@@ -82,7 +83,7 @@
   function startQuiz(quiz) {
     window.openStudySet({
       name: `Quiz ${quiz.title.replace(/^\D+/, '')}`, mode: 'quiz', list: quiz.questions,
-      draft: DRAFT + quiz.id, highlight: marksOn, instant,
+      draft: DRAFT + quiz.id, mix: !!(read(SCORES) || {})[quiz.id], highlight: marksOn, instant,
       onResult: (r) => write(SCORES, { ...read(SCORES), [quiz.id]: { right: r.right, total: r.total, answered: r.answered } })
     });
   }
@@ -164,16 +165,17 @@
     const letter = (String(z.title).match(/[A-Z]$/) || [''])[0];   // chapter 1 has A and B
     const sofar = instant() ? `${percent(right, drafted)}% صح` : 'لسه مسلّمتش';   // kept for the end: no hint of the score
     const status = drafted ? `حليت ${drafted} من ${n} · ${sofar}` : score ? `آخر مرة ${score.right} من ${score.total} صح` : `${n} سؤال`;
-    const main = drafted ? 'كمّل' : score ? 'تاني' : 'حل';
+    const main = drafted ? 'كمّل' : score ? 'حل تاني' : 'حل';
     return `<article class="v-card" style="--c:${COLORS[z.chapter]}">
-      <span class="v-num" dir="ltr" aria-label="${esc(z.title)}">${z.chapter}${letter}</span>
-      <span class="v-text">
-        <strong dir="ltr">${CHAPTERS[z.chapter]}</strong>
-        <small>${status}</small>
-        ${answered ? `<span class="v-bar"><i style="width:${percent(answered, n)}%"></i></span>` : ''}
-      </span>
-      <button type="button" class="v-pill go" data-go="quiz" data-q="${esc(z.id)}" aria-label="${main} ${esc(z.title)}">${main}</button>
-      <button type="button" class="v-pill" data-go="sheet" data-q="${esc(z.id)}" aria-label="${esc(z.title)} محلول">محلول</button>
+      <button type="button" class="v-row" data-go="quiz" data-q="${esc(z.id)}" aria-label="${main} ${esc(z.title)}، ${status}">
+        <span class="v-num" dir="ltr">${z.chapter}${letter}</span>
+        <span class="v-text">
+          <strong dir="ltr">${CHAPTERS[z.chapter]}</strong>
+          <small><b class="v-do">${main}</b> · ${status}</small>
+          ${answered ? `<span class="v-bar"><i style="width:${percent(answered, n)}%"></i></span>` : ''}
+        </span>
+      </button>
+      <button type="button" class="v-solved" data-go="sheet" data-q="${esc(z.id)}" aria-label="${esc(z.title)} محلول">${icon('eye')}<span>محلول</span></button>
     </article>`;
   }
 
