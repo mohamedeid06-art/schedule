@@ -151,8 +151,8 @@ async function contentScript(request, env) {
     if (kind === 'array') code = `if (typeof ${name} !== "undefined") arr(${name}, d.${c});`;
     else if (kind === 'object' || kind === 'urlmap') code = `if (typeof ${name} !== "undefined") obj(${name}, d.${c});`;
     else if (kind === 'questions') {
-      code = 'var ch = {1: [], 2: [], 3: [], 4: []}; d.questions.forEach(function (q) { (ch[q.chapter] = ch[q.chapter] || []).push(q); });' +
-        ' window.marketingQuiz1Questions = ch[1]; window.marketingQuiz2Questions = ch[2]; window.marketingQuiz3Questions = ch[3]; window.marketingQuiz4Questions = ch[4];' +
+      code = 'var ch = {1: [], 2: [], 3: [], 4: [], 5: [], 6: []}; d.questions.forEach(function (q) { (ch[q.chapter] = ch[q.chapter] || []).push(q); });' +
+        ' [1, 2, 3, 4, 5, 6].forEach(function (n) { window["marketingQuiz" + n + "Questions"] = ch[n]; });' +
         ' window.marketingMidtermQuestions = [].concat(ch[1], ch[2], ch[3], ch[4]);';
     } else if (kind === 'settings') {
       code = 'var s = d.settings.site || {};' +
@@ -548,7 +548,7 @@ function validateItem(collection, id, data) {
     if (!String(data.type || '').trim()) fail(400, 'required', 'اكتب النوع (Lecture / Tutorial).');
   }
   if (collection === 'questions') {
-    if (!int(data.chapter, 1, 4)) fail(400, 'bad_chapter', 'اختار الشابتر (1 لـ 4).');
+    if (!int(data.chapter, 1, 6)) fail(400, 'bad_chapter', 'اختار الشابتر (1 لـ 6).');
     if (!String(data.question || '').trim()) fail(400, 'required', 'اكتب السؤال.');
     if (!Array.isArray(data.options) || data.options.length < 2 || data.options.some((o) => typeof o !== 'string' || !o.trim())) fail(400, 'bad_options', 'لازم اختيارين على الأقل ومفيش اختيار فاضي.');
     if (!int(data.answer, 0, data.options.length - 1)) fail(400, 'bad_answer', 'اختار الإجابة الصح.');

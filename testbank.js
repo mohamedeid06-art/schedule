@@ -1,13 +1,15 @@
 /* ==========================================================================
-   Marketing test bank simulator (GEN G119, chapters 1–4).
-   Questions: window.marketingQuiz1Questions … 4Questions (data.js, or the
+   Marketing test bank simulator (GEN G119, chapters 1–6).
+   Questions: window.marketingQuiz1Questions … 6Questions (data.js, or the
    dashboard). Loads after app.js; the openMarketing…Modal names at the bottom
    are what the rest of the site calls. Progress stays in this browser.
    ========================================================================== */
 (() => {
   const STORE = 'cufe_testbank_v1';   // { a: { "chapter:id": chosen option }, f: { "chapter:id": 1 } }
-  const CHAPTERS = { 1: 'Customer value', 2: 'Marketing strategy', 3: 'Marketing environment', 4: 'Information and insights' };
-  const EXAM_ALL = { count: 60, perChapter: 15, seconds: 3600, marks: 20, warn: 600, crit: 180 };
+  const FINAL = 'cufe_testbank_final_v1';   // the final in progress, so a reload doesn't lose two hours
+  const CHAPTERS = { 1: 'Customer value', 2: 'Marketing strategy', 3: 'Marketing environment', 4: 'Information and insights', 5: 'Consumer behavior', 6: 'Decisions and entrepreneurship' };
+  const NUMBERS = Object.keys(CHAPTERS).map(Number);
+  const EXAM_ALL = { perChapter: 20, seconds: 7200, marks: 40, warn: 600, crit: 180 };   // the final: 120 questions in 2 hours
   const EXAM_ONE = { count: 20, seconds: 300, marks: 10, warn: 100, crit: 45 };
   const ICONS = {
     x: '<path d="M18 6 6 18M6 6l12 12"/>',
@@ -26,7 +28,8 @@
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ar = (text) => `<span dir="rtl" lang="ar">${text}</span>`;
   const percent = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
-  const clockText = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  const two = (n) => String(n).padStart(2, '0');
+  const clockText = (s) => (s >= 3600 ? `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${two(Math.floor(s / 60))}:${two(s % 60)}`);
   const buzz = (kind) => { if (typeof triggerHaptic === 'function') triggerHaptic(kind); };
   const reviewLine = (n) => (n === 1 ? 'راجع الغلطة الوحيدة' : n === 2 ? 'راجع الغلطتين' : `راجع الـ ${n} ${n <= 10 ? 'غلطات' : 'غلطة'}`);
   const leftLine = (n) => (n === 1 ? 'فاضل سؤال واحد من غير إجابة' : n === 2 ? 'فاضل سؤالين من غير إجابة' : `فاضل ${n} ${n <= 10 ? 'أسئلة' : 'سؤال'} من غير إجابة`);
@@ -36,9 +39,12 @@
     return a;
   };
 
-  const toScope = (c) => (c === 'all' || c === 'midterm' ? 'all' : [1, 2, 3, 4].includes(Number(c)) ? Number(c) : 4);
+  const toScope = (c) => (c === 'all' || c === 'midterm' ? 'all' : NUMBERS.includes(Number(c)) ? Number(c) : 4);
   const chapterPool = (n) => window[`marketingQuiz${n}Questions`] || [];
-  const pool = (scope) => (scope === 'all' ? [1, 2, 3, 4].flatMap(chapterPool) : chapterPool(scope));
+  const pool = (scope) => (scope === 'all' ? NUMBERS.flatMap(chapterPool) : chapterPool(scope));
+  const examSize = (scope) => (scope === 'all'
+    ? NUMBERS.reduce((n, c) => n + Math.min(EXAM_ALL.perChapter, chapterPool(c).length), 0)
+    : Math.min(EXAM_ONE.count, chapterPool(scope).length));
   const scopeName = () => (tb.scope === 'all' ? 'All chapters' : `Chapter ${tb.scope}`);
 
   /* ---------- saved progress ---------- */
@@ -73,6 +79,33 @@
     return out;
   }
 
+  /* ---------- the final in progress ---------- */
+  function saveFinal() {
+    const r = tb.run;
+    if (!r || !r.final || r.done) return;
+    const picks = r.list.map((q, k) => (r.picks[k] === undefined ? null : r.picks[k]));
+    try { localStorage.setItem(FINAL, JSON.stringify({ keys: r.list.map(key), picks, i: r.i, began: r.began, endAt: r.endAt })); } catch (e) { /* the exam runs, it just won't survive a reload */ }
+  }
+  function dropFinal() { try { localStorage.removeItem(FINAL); } catch (e) { /* nothing was saved */ } }
+  // The saved attempt with its questions looked up again, or null.
+  function readFinal() {
+    let v;
+    try { v = JSON.parse(localStorage.getItem(FINAL)); } catch (e) { return null; }
+    if (!v || !Array.isArray(v.keys) || !Array.isArray(v.picks) || !(v.endAt > v.began)) return null;
+    const byKey = new Map(pool('all').map((q) => [key(q), q]));
+    const list = [];
+    const picks = [];
+    v.keys.forEach((k, n) => {
+      const q = byKey.get(k);
+      if (!q) return;   // the team has removed this question since
+      const p = v.picks[n];
+      if (Number.isInteger(p) && p >= 0 && p < q.options.length) picks[list.length] = p;
+      list.push(q);
+    });
+    return list.length ? { list, picks, i: Math.min(Math.max(0, v.i | 0), list.length - 1), began: v.began, endAt: v.endAt } : null;
+  }
+  const answeredIn = (picks) => picks.filter((p) => p !== undefined).length;
+
   /* ---------- state ---------- */
   const tb = { scope: 'all', screen: '', run: null, map: false, filter: 'wrong', again: [], shown: null, timer: 0 };
   const wide = window.matchMedia('(min-width: 1024px)');
@@ -106,9 +139,12 @@
     tb.run = null; tb.screen = 'start'; tb.map = false;
     const list = pool(tb.scope);
     const s = stats(list);
-    const rules = tb.scope === 'all' ? EXAM_ALL : EXAM_ONE;
-    const count = Math.min(rules.count, list.length);
-    const minutes = rules.seconds / 60;
+    const all = tb.scope === 'all';
+    const count = examSize(tb.scope);
+    const saving = readFinal();
+    const over = saving && Date.now() >= saving.endAt;
+    const resume = saving ? `<div class="tb-list">${row('resume', 'timer', 'flag', over ? 'Final exam: time is up' : 'Continue final exam',
+      ar(`${answeredIn(saving.picks)} من ${saving.list.length} متجاوبين · ${over ? 'شوف النتيجة' : `بيخلص <bdi dir="ltr">${new Date(saving.endAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</bdi>`}`), '')}</div>` : '';
     const name = tb.scope === 'all' ? 'All chapters' : `Ch ${tb.scope} · ${CHAPTERS[tb.scope]}`;
     const main = !s.solved ? ['practice', 'Start practice'] : s.next < 0 ? ['practice', 'Practice again'] : ['continue', `Continue · question ${s.next + 1}`];
     paint(`
@@ -119,9 +155,10 @@
       <div class="tb-scroll" data-scroll>
         <div class="tb-col">
           <h1 class="tb-title">Test Bank</h1>
-          <p class="tb-sub">${ar(`بنك أسئلة الماركتنج · ${pool('all').length} سؤال من 4 شباتر`)}</p>
+          <p class="tb-sub">${ar(`بنك أسئلة الماركتنج · ${pool('all').length} سؤال من ${NUMBERS.length} شباتر`)}</p>
+          ${resume}
           <div class="tb-seg" role="group" aria-label="Chapter">
-            ${['all', 1, 2, 3, 4].map((c) => `<button type="button" data-act="scope" data-v="${c}" aria-pressed="${c === tb.scope}">${c === 'all' ? 'All' : `Ch ${c}`}</button>`).join('')}
+            ${['all', ...NUMBERS].map((c) => `<button type="button" data-act="scope" data-v="${c}" aria-pressed="${c === tb.scope}">${c === 'all' ? 'All' : `Ch ${c}`}</button>`).join('')}
           </div>
           <div class="tb-card tb-progress">
             <div class="tb-progress-head"><strong>${name}</strong><span>${s.solved} of ${s.total} solved</span></div>
@@ -130,7 +167,7 @@
           </div>
           <div class="tb-list">
             ${row('practice', 'book', 'course', 'Practice', ar('كل الأسئلة · تصحيح فوري'), '')}
-            ${row('exam', 'timer', 'accent', 'Exam', ar(`${count} سؤال عشوائي · ${minutes} ${minutes <= 10 ? 'دقايق' : 'دقيقة'}`), '')}
+            ${row('exam', 'timer', 'accent', all ? 'Final exam' : 'Exam', ar(all ? `${count} سؤال · ${EXAM_ALL.perChapter} من كل شابتر · ساعتين` : `${count} سؤال عشوائي · ${EXAM_ONE.seconds / 60} دقايق`), '')}
           </div>
           <h2 class="tb-head">Review</h2>
           <div class="tb-list">
@@ -161,22 +198,43 @@
     showQuiz();
   }
 
+  // All chapters is the final: the same share of every chapter, mixed together.
   function startExam() {
-    const rules = tb.scope === 'all' ? EXAM_ALL : EXAM_ONE;
-    const questions = tb.scope === 'all'
-      ? shuffle([1, 2, 3, 4].flatMap((c) => shuffle(chapterPool(c)).slice(0, rules.perChapter))).slice(0, rules.count)
+    const final = tb.scope === 'all';
+    const rules = final ? EXAM_ALL : EXAM_ONE;
+    const questions = final
+      ? shuffle(NUMBERS.flatMap((c) => shuffle(chapterPool(c)).slice(0, rules.perChapter)))
       : shuffle(pool(tb.scope)).slice(0, rules.count);
     if (!questions.length) { showStart(); return; }
+    const old = final && readFinal();
+    if (old && answeredIn(old.picks) && !confirm('عندك فاينل محفوظ، ولو بدأت واحد جديد هيتمسح. تبدأ جديد؟')) {
+      if (tb.screen !== 'start') showStart();
+      return;
+    }
     stopTimer();
     const now = Date.now();
-    tb.run = { mode: 'exam', name: scopeName(), list: questions, picks: [], i: 0, done: false, rules, began: now, endAt: now + rules.seconds * 1000 };
+    tb.run = { mode: 'exam', final, name: final ? 'Final' : scopeName(), list: questions, picks: [], i: 0, done: false, rules, began: now, endAt: now + rules.seconds * 1000 };
     tb.map = false;
+    saveFinal();
+    showQuiz();
+    tb.timer = setInterval(tick, 250);
+  }
+
+  // Carries on a saved final. The clock kept running while it was away.
+  function resumeFinal() {
+    const a = readFinal();
+    if (!a) { dropFinal(); showStart(); return; }
+    stopTimer();
+    tb.scope = 'all';
+    tb.run = { mode: 'exam', final: true, name: 'Final', list: a.list, picks: a.picks, i: a.i, done: false, rules: EXAM_ALL, began: a.began, endAt: a.endAt };
+    tb.map = false;
+    if (secondsLeft() <= 0) { submit(true); return; }
     showQuiz();
     tb.timer = setInterval(tick, 250);
   }
 
   const secondsLeft = () => Math.max(0, Math.ceil((tb.run.endAt - Date.now()) / 1000));
-  const answeredCount = () => tb.run.picks.filter((p) => p !== undefined).length;
+  const answeredCount = () => answeredIn(tb.run.picks);
   function stopTimer() { clearInterval(tb.timer); tb.timer = 0; }
   function clockClass(left) { return left <= tb.run.rules.crit ? ' crit' : left <= tb.run.rules.warn ? ' warn' : ''; }
   function tick() {
@@ -274,7 +332,7 @@
         <button type="button" class="tb-side-back" data-act="start">${icon('left', 20, 2.2)} Test Bank</button>
         <div class="tb-side-head">
           <span class="tb-pill">GEN G119</span>
-          <p class="tb-side-title">${r.name} · ${exam ? 'Exam' : 'Practice'}</p>
+          <p class="tb-side-title">${r.final ? 'Final exam' : `${r.name} · ${exam ? 'Exam' : 'Practice'}`}</p>
           ${exam
             ? `<div class="tb-side-clock">${clock}<small>Time left</small></div><button type="button" class="tb-btn primary" data-act="submit">Submit exam</button>`
             : `<p class="tb-side-pos">${position}</p><div class="tb-track"><i style="width:${progress}%"></i></div>`}
@@ -346,6 +404,7 @@
       if (fb) fb.scrollIntoView({ block: 'nearest' });
     } else {
       r.picks[r.i] = k;
+      saveFinal();
       buzz('light');
       showQuiz();
     }
@@ -355,6 +414,7 @@
     if (!tb.run || i < 0 || i >= tb.run.list.length) return;
     tb.run.i = i;
     tb.map = false;
+    saveFinal();
     showQuiz();
   }
 
@@ -382,6 +442,7 @@
     const left = r.list.length - answeredCount();
     if (!timedOut && left && !confirm(`${leftLine(left)}. تسلّم الامتحان؟`)) return;
     r.done = true;
+    if (r.final) dropFinal();
     r.timedOut = timedOut || secondsLeft() <= 0;
     r.spent = Math.round((Math.min(Date.now(), r.endAt) - r.began) / 1000);
     stopTimer();
@@ -413,7 +474,7 @@
     const advice = !s.counted.length ? 'لسه محلتش ولا سؤال في الجولة دي' : s.missed.length ? reviewLine(s.missed.length) : 'كله صح';
     const ring = 2 * Math.PI * 74;
     const tile = (value, label, cls) => `<div class="tb-card tb-tile"><strong class="${cls}">${value}</strong><small>${label}</small></div>`;
-    const chapters = [1, 2, 3, 4].map((c) => {
+    const chapters = NUMBERS.map((c) => {
       const mine = s.counted.filter((it) => it.q.chapter === c);
       return mine.length ? { c, pct: percent(mine.filter((it) => it.pick === it.q.answer).length, mine.length) } : null;
     }).filter(Boolean);
@@ -504,10 +565,12 @@
   }
 
   /* ---------- input ---------- */
+  // A final can be left and continued later (its clock keeps running); a short chapter exam can't.
   function canLeave() {
     const r = tb.run;
-    if (!r || r.mode !== 'exam' || r.done || !answeredCount()) return true;
-    return confirm('هتخرج من الامتحان؟ إجاباتك مش هتتسجل.');
+    if (!r || r.mode !== 'exam' || r.done) return true;
+    if (!answeredCount()) { if (r.final) dropFinal(); return true; }
+    return confirm(r.final ? 'تخرج من الفاينل؟ إجاباتك محفوظة وتقدر تكمّل، بس الوقت هيفضل ماشي.' : 'هتخرج من الامتحان؟ إجاباتك مش هتتسجل.');
   }
 
   function onClick(e) {
@@ -520,6 +583,7 @@
       practice: () => startPractice(),
       continue: () => startPractice(null, null, true),
       exam: () => startExam(),
+      resume: () => resumeFinal(),
       mistakes: () => showReview('mistakes'),
       flagged: () => startPractice(stats(pool(tb.scope)).flags, 'Flagged'),
       start: () => { if (canLeave()) showStart(); },
@@ -606,8 +670,16 @@
     return true;
   }
 
+  // Course content links to the simulator as javascript:openMarketing…Modal(), and several
+  // places render content links with target="_blank", which would open an empty tab.
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest && e.target.closest('a[href^="javascript:openMarketing"]');
+    const name = link && /^javascript:(\w+)\(\)$/.exec(link.getAttribute('href'));
+    if (name && typeof window[name[1]] === 'function') { e.preventDefault(); window[name[1]](); }
+  }, true);
+
   // These are also used as javascript: links, so none of them may return a value.
-  window.openMarketingQuizArenaModal = openSim;
+  window.openMarketingQuizArenaModal = (mode = null, chapter = 'all') => openSim(mode, chapter);
   window.openMarketingQuiz1Modal = (mode = null) => openSim(mode, 1);
   window.openMarketingQuiz2Modal = (mode = null) => openSim(mode, 2);
   window.openMarketingQuiz3Modal = (mode = null) => openSim(mode, 3);

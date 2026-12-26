@@ -163,7 +163,7 @@
   const CHOICES_BY_COLL = {
     sessions: CHOICES, dynslots: CHOICES,
     dynroadmap: { status: [['completed', 'خلص ✓'], ['upcoming', 'لسه']] },
-    questions: { chapter: [[1, 'Chapter 1'], [2, 'Chapter 2'], [3, 'Chapter 3'], [4, 'Chapter 4']], type: [['mcq', 'اختيار من متعدد'], ['tf', 'صح وغلط']] },
+    questions: { chapter: [[1, 'Chapter 1'], [2, 'Chapter 2'], [3, 'Chapter 3'], [4, 'Chapter 4'], [5, 'Chapter 5'], [6, 'Chapter 6']], type: [['mcq', 'اختيار من متعدد'], ['tf', 'صح وغلط']] },
     banners: { style: [['festive', 'أخضر · احتفال أو خبر حلو'], ['task', 'برتقالي · مهمة أو تنبيه'], ['dynamics', 'بنفسجي · Dynamics']] }
   };
 
