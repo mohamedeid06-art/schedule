@@ -9,6 +9,8 @@
   const FINAL = 'cufe_vault_final_v1';      // the final in progress
   const RESULTS = 'cufe_vault_results_v1';  // finished finals, newest first
   const MARKS = 'cufe_vault_marks_v1';      // 'off' hides بصمجة
+  const DRAFT = 'cufe_vault_draft_v1:';     // + quiz id: answered but not handed in yet
+  const SCORES = 'cufe_vault_scores_v1';    // { quiz id: { right, total, answered } }, as last handed in
   const RULES = { seconds: 7200, marks: 40, warn: 600, crit: 180 };
   const PER_CHAPTER = 20;
   const NUMBERS = [1, 2, 3, 4, 5, 6];
@@ -45,7 +47,6 @@
   const bank = (n) => window[`marketingQuiz${n}Questions`] || [];
   const quizzes = () => (data && data.content && data.content.quizzes) || [];
   const marksOn = () => read(MARKS) !== 'off';
-  const answers = () => (read('cufe_testbank_v1') || {}).a || {};   // the simulator saves practice picks here
 
   /* ---------- the final ---------- */
   // 20 of every chapter from its quizzes (chapter 1 has two), topped up from the
@@ -75,13 +76,21 @@
     });
   }
 
-  function startPractice(quiz) {
-    const done = answers();
-    const solved = quiz.questions.filter((q) => done[q.uid] !== undefined).length;
+  // A quiz is marked only when it is handed in; until then it waits in its draft.
+  function startQuiz(quiz) {
     window.openStudySet({
-      name: `Quiz ${quiz.title.replace(/^\D+/, '')}`, mode: 'practice', list: quiz.questions,
-      resume: solved > 0 && solved < quiz.questions.length, highlight: marksOn
+      name: `Quiz ${quiz.title.replace(/^\D+/, '')}`, mode: 'quiz', list: quiz.questions,
+      draft: DRAFT + quiz.id, highlight: marksOn,
+      onResult: (r) => write(SCORES, { ...read(SCORES), [quiz.id]: { right: r.right, total: r.total, answered: r.answered } })
     });
+  }
+
+  // Where a quiz stands. A draft says how far it got, never how much of it is right.
+  function progress(z) {
+    const picks = (read(DRAFT + z.id) || {}).picks || {};
+    const drafted = z.questions.filter((q) => picks[q.uid] !== undefined).length;
+    const score = drafted ? null : (read(SCORES) || {})[z.id];
+    return { drafted, score, answered: drafted || (score ? Math.min(score.answered, z.questions.length) : 0) };
   }
 
   /* ---------- home ---------- */
@@ -128,15 +137,15 @@
   }
 
   // One card for the exam: the time left, the progress and the final.
-  function hero(done) {
-    const all = quizzes().flatMap((z) => z.questions);
-    const solved = all.filter((q) => done[q.uid] !== undefined).length;
+  function hero() {
+    const total = quizzes().reduce((n, z) => n + z.questions.length, 0);
+    const solved = quizzes().reduce((n, z) => n + progress(z).answered, 0);
     const saved = read(FINAL);
     const running = saved && Array.isArray(saved.keys) && Array.isArray(saved.picks);
     const over = running && Date.now() >= saved.endAt;
     const results = (read(RESULTS) || []).filter((r) => r && typeof r.marks === 'number');
     return `<section class="v-hero">
-      <div class="v-hero-top"><div id="vaultCountdown">${countdown()}</div>${ring(solved, all.length)}</div>
+      <div class="v-hero-top"><div id="vaultCountdown">${countdown()}</div>${ring(solved, total)}</div>
       <div class="v-actions">
         ${running ? `<button type="button" class="v-btn light" data-go="resume">${over ? 'الوقت خلص · شوف النتيجة' : `كمّل الفاينل · ${saved.picks.filter((p) => p !== null).length} من ${saved.keys.length}`}</button>` : ''}
         <button type="button" class="v-btn ${running ? 'glass' : 'light'}" data-go="final">${running ? 'فاينل جديد' : 'ابدأ الفاينل'}</button>
@@ -146,21 +155,20 @@
     </section>`;
   }
 
-  function quizRow(z, done) {
+  function quizRow(z) {
     const n = z.questions.length;
-    const solved = z.questions.filter((q) => done[q.uid] !== undefined);
-    const right = solved.filter((q) => done[q.uid] === q.answer).length;
+    const { drafted, score, answered } = progress(z);
     const letter = (String(z.title).match(/[A-Z]$/) || [''])[0];   // chapter 1 has A and B
-    const status = solved.length ? `حليت ${solved.length} من ${n} · ${percent(right, solved.length)}% صح` : `${n} سؤال`;
-    const main = !solved.length ? 'حل' : solved.length < n ? 'كمّل' : 'تاني';
+    const status = drafted ? `حليت ${drafted} من ${n} · لسه مسلّمتش` : score ? `آخر مرة ${score.right} من ${score.total} صح` : `${n} سؤال`;
+    const main = drafted ? 'كمّل' : score ? 'تاني' : 'حل';
     return `<article class="v-card" style="--c:${COLORS[z.chapter]}">
       <span class="v-num" dir="ltr" aria-label="${esc(z.title)}">${z.chapter}${letter}</span>
       <span class="v-text">
         <strong dir="ltr">${CHAPTERS[z.chapter]}</strong>
         <small>${status}</small>
-        ${solved.length ? `<span class="v-bar"><i style="width:${percent(solved.length, n)}%"></i></span>` : ''}
+        ${answered ? `<span class="v-bar"><i style="width:${percent(answered, n)}%"></i></span>` : ''}
       </span>
-      <button type="button" class="v-pill go" data-go="practice" data-q="${esc(z.id)}" aria-label="${main} ${esc(z.title)}">${main}</button>
+      <button type="button" class="v-pill go" data-go="quiz" data-q="${esc(z.id)}" aria-label="${main} ${esc(z.title)}">${main}</button>
       <button type="button" class="v-pill" data-go="sheet" data-q="${esc(z.id)}" aria-label="${esc(z.title)} محلول">محلول</button>
     </article>`;
   }
@@ -181,7 +189,6 @@
   }
 
   function home() {
-    const done = answers();
     return `
       <header class="v-top">
         <button type="button" class="v-icon" data-go="close" aria-label="اقفل الصفحة">${icon('x')}</button>
@@ -194,9 +201,9 @@
           <h1>الصفحة السرية</h1>
           <p>${examLine()}</p>
         </div>
-        ${hero(done)}
+        ${hero()}
         <div class="v-head"><h2>الكويزات</h2>${marksSwitch()}</div>
-        <div class="v-group">${quizzes().map((z) => quizRow(z, done)).join('')}</div>
+        <div class="v-group">${quizzes().map(quizRow).join('')}</div>
         ${summaryCard()}
         <div class="v-head"><h2>بنك الأسئلة</h2></div>
         <div class="v-chapters">
@@ -266,7 +273,7 @@
     else if (go === 'sheet' && quiz) { homeTop = root().querySelector('[data-scroll]').scrollTop; page = { name: 'sheet', quiz: quiz.id }; render(); }
     else if (go === 'view') { page.compact = b.dataset.q === 'answer'; render(true); }
     else if (go === 'marks') { write(MARKS, marksOn() ? 'off' : 'on'); render(true); }
-    else if (go === 'practice' && quiz) startPractice(quiz);
+    else if (go === 'quiz' && quiz) startQuiz(quiz);
     else if (go === 'final') startFinal(false);
     else if (go === 'resume') startFinal(true);
     else if (go === 'bank') window.openMarketingQuizArenaModal(null, Number(b.dataset.q));

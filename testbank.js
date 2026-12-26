@@ -4,7 +4,8 @@
    dashboard). Loads after app.js; the openMarketing…Modal names at the bottom
    are what the rest of the site calls. Progress stays in this browser.
    vault.js (3 taps on the course code) runs its own question sets through
-   openStudySet, and each of its questions carries its own `uid`.
+   openStudySet, and each of its questions carries its own `uid`. Nothing in
+   those is marked before it is handed in.
    ========================================================================== */
 (() => {
   const STORE = 'cufe_testbank_v1';   // { a: { "chapter:id": chosen option }, f: { "chapter:id": 1 } }
@@ -118,6 +119,23 @@
   }
   const answeredIn = (picks) => picks.filter((p) => p !== undefined).length;
 
+  /* ---------- a quiz being answered ---------- */
+  // Kept until it is handed in, so leaving it loses nothing.
+  function saveDraft() {
+    const r = tb.run;
+    if (!r || !r.draft || r.done) return;
+    const picks = {};
+    r.list.forEach((q, k) => { if (r.picks[k] !== undefined) picks[key(q)] = r.picks[k]; });
+    try {
+      if (Object.keys(picks).length) localStorage.setItem(r.draft, JSON.stringify({ picks, i: r.i }));
+      else localStorage.removeItem(r.draft);
+    } catch (e) { /* the quiz runs, it just won't survive a reload */ }
+  }
+  function readDraft(name) {
+    try { return JSON.parse(localStorage.getItem(name)); } catch (e) { return null; }
+  }
+  function dropDraft(name) { try { localStorage.removeItem(name); } catch (e) { /* nothing was saved */ } }
+
   /* ---------- state ---------- */
   const tb = { scope: 'all', screen: '', run: null, map: false, filter: 'wrong', again: [], shown: null, timer: 0, set: null };
   const wide = window.matchMedia('(min-width: 1024px)');
@@ -199,6 +217,7 @@
 
   /* ---------- sessions ---------- */
   function startPractice(list, name, resume) {
+    if (tb.set) { startQuiz(list, name); return; }   // a retry from a vault.js set is answered the same way
     const questions = list || pool(tb.scope);
     if (!questions.length) { showStart(); return; }
     stopTimer();
@@ -206,6 +225,21 @@
     if (resume) {
       tb.run.picks = questions.map(saved);
       tb.run.i = Math.max(0, tb.run.picks.indexOf(undefined));
+    }
+    tb.map = false;
+    showQuiz();
+  }
+
+  // A set from vault.js: answered like an exam with no clock, so nothing is
+  // marked until it is handed in. `draft` names the storage it waits in.
+  function startQuiz(list, name, draft) {
+    if (!list.length) { showStart(); return; }
+    stopTimer();
+    tb.run = { mode: 'exam', quiz: true, name, list, picks: [], i: 0, done: false, draft: draft || '' };
+    const old = draft && readDraft(draft);
+    if (old && old.picks) {
+      tb.run.picks = list.map((q) => { const p = old.picks[key(q)]; return Number.isInteger(p) && p >= 0 && p < q.options.length ? p : undefined; });
+      tb.run.i = Math.min(Math.max(0, old.i | 0), list.length - 1);
     }
     tb.map = false;
     showQuiz();
@@ -264,10 +298,10 @@
   }
 
   /* ---------- question screen ---------- */
-  // "بصمجة": in vault.js's practice sets, the words to remember are marked in the question.
+  // "بصمجة": in vault.js's quizzes, the words to remember are marked in the question.
   function questionText(q) {
     const text = String(q.question);
-    const on = q.hl && tb.set && tb.set.highlight && tb.run.mode === 'practice' && tb.set.highlight();
+    const on = q.hl && tb.run.quiz && tb.set && tb.set.highlight && tb.set.highlight();
     const at = on ? text.toLowerCase().indexOf(String(q.hl).toLowerCase()) : -1;
     if (at < 0) return esc(text);
     const end = at + String(q.hl).length;
@@ -311,7 +345,7 @@
         </div>
         <div class="tb-grid">${cells()}</div>
         ${exam
-          ? `${left ? `<p class="tb-hint">${ar(leftLine(left))}</p>` : ''}<button type="button" class="tb-btn primary" data-act="submit">Submit exam</button>`
+          ? `${left ? `<p class="tb-hint">${ar(leftLine(left))}</p>` : ''}<button type="button" class="tb-btn primary" data-act="submit">Submit ${r.quiz ? 'quiz' : 'exam'}</button>`
           : `<button type="button" class="tb-btn fill" data-act="finish">Finish and see my score</button>`}
       </div>`;
   }
@@ -323,12 +357,13 @@
     const q = r.list[r.i];
     tb.shown = q;
     const exam = r.mode === 'exam';
+    const timed = exam && !r.quiz;
     const pick = r.picks[r.i];
     const answered = pick !== undefined;
     const last = r.i === r.list.length - 1;
     const letters = q.type === 'tf' ? 'TF' : 'ABCDEFGH';
     const mixed = r.list.some((x) => x.chapter !== q.chapter);
-    const left = exam ? secondsLeft() : 0;
+    const left = timed ? secondsLeft() : 0;
     const flagOn = flagged(q);
     const position = `${r.i + 1} of ${r.list.length}`;
     const kind = q.type === 'tf' ? 'True or false' : 'Multiple choice';
@@ -350,17 +385,17 @@
 
     const flagAttrs = `data-act="flag" aria-pressed="${flagOn}" aria-label="Flag this question"`;
     const progress = exam ? percent(answeredCount(), r.list.length) : percent(r.i + 1, r.list.length);
-    const clock = exam ? `<strong class="tb-clock${clockClass(left)}" role="timer">${clockText(left)}</strong>` : '';
+    const clock = timed ? `<strong class="tb-clock${clockClass(left)}" role="timer">${clockText(left)}</strong>` : '';
 
     const side = wide.matches ? `
       <aside class="tb-side">
         <button type="button" class="tb-side-back" data-act="start">${icon('left', 20, 2.2)} ${tb.set ? 'Back' : 'Test Bank'}</button>
         <div class="tb-side-head">
           <span class="tb-pill">GEN G119</span>
-          <p class="tb-side-title">${r.final ? 'Final exam' : `${r.name} · ${exam ? 'Exam' : 'Practice'}`}</p>
-          ${exam
+          <p class="tb-side-title">${r.final ? 'Final exam' : r.quiz ? r.name : `${r.name} · ${exam ? 'Exam' : 'Practice'}`}</p>
+          ${timed
             ? `<div class="tb-side-clock">${clock}<small>Time left</small></div><button type="button" class="tb-btn primary" data-act="submit">Submit exam</button>`
-            : `<p class="tb-side-pos">${position}</p><div class="tb-track"><i style="width:${progress}%"></i></div>`}
+            : `<p class="tb-side-pos">${position}</p><div class="tb-track"><i style="width:${progress}%"></i></div>${exam ? '<button type="button" class="tb-btn primary" data-act="submit">Submit</button>' : ''}`}
         </div>
         <div class="tb-side-map">${cells()}</div>
         ${exam ? '' : '<button type="button" class="tb-btn fill" data-act="finish">Finish and see my score</button>'}
@@ -372,8 +407,8 @@
         <div class="tb-main">
           <div class="tb-bar">
             ${exam
-              ? `<span class="tb-slot"><button type="button" class="tb-x" data-act="start" aria-label="Leave the exam"><i>${icon('x', 18, 2.2)}</i></button></span>
-                 <div class="tb-bar-mid">${clock}<small>Time left</small></div>
+              ? `<span class="tb-slot"><button type="button" class="tb-x" data-act="start" aria-label="${r.quiz ? 'Back' : 'Leave the exam'}"><i>${icon('x', 18, 2.2)}</i></button></span>
+                 <div class="tb-bar-mid">${timed ? `${clock}<small>Time left</small>` : `<strong>${position}</strong><small>${r.name}</small>`}</div>
                  <span class="tb-slot end"><button type="button" class="tb-link" data-act="submit">Submit</button></span>`
               : `<button type="button" class="tb-back" data-act="start" aria-label="Back">${icon('left', 24, 2.2)}</button>
                  <div class="tb-bar-mid"><strong>${position}</strong><small>${r.name} · Practice</small></div>
@@ -389,10 +424,10 @@
               <p class="tb-qtext" dir="auto">${questionText(q)}</p>
               <div class="tb-opts">${options}</div>
               ${feedback}
-              ${exam ? `<p class="tb-hint">${ar('النتيجة بتظهر بعد ما تسلّم')}</p>` : ''}
+              ${exam ? `<p class="tb-hint">${ar(r.quiz ? 'الإجابات بتظهر بعد ما تسلّم' : 'النتيجة بتظهر بعد ما تسلّم')}</p>` : ''}
               <div class="tb-desk-nav">
                 <button type="button" class="tb-btn fill" data-act="prev"${r.i ? '' : ' disabled'}>${icon('left', 18, 2.2)} Previous</button>
-                <button type="button" class="tb-btn primary" data-act="next">${last ? (exam ? 'Submit exam' : 'Finish') : 'Next question'} ${last ? '' : icon('right', 18, 2.2)}</button>
+                <button type="button" class="tb-btn primary" data-act="next">${last ? (timed ? 'Submit exam' : exam ? 'Submit' : 'Finish') : 'Next question'} ${last ? '' : icon('right', 18, 2.2)}</button>
               </div>
               <p class="tb-keys">Keyboard: ${q.type === 'tf' ? 'T or F' : `1–${q.options.length} or A–${letters.charAt(q.options.length - 1)}`} to answer · ← → to move · M to flag · Esc to close</p>
             </div>
@@ -430,6 +465,7 @@
     } else {
       r.picks[r.i] = k;
       saveFinal();
+      saveDraft();
       buzz('light');
       showQuiz();
     }
@@ -440,6 +476,7 @@
     tb.run.i = i;
     tb.map = false;
     saveFinal();
+    saveDraft();
     showQuiz();
   }
 
@@ -465,17 +502,22 @@
     const r = tb.run;
     if (!r || r.done || r.mode !== 'exam') return;
     const left = r.list.length - answeredCount();
-    if (!timedOut && left && !confirm(`${leftLine(left)}. تسلّم الامتحان؟`)) return;
+    if (!timedOut && left && !confirm(`${leftLine(left)}. تسلّم ${r.quiz ? 'الكويز' : 'الامتحان'}؟`)) return;
     r.done = true;
     if (r.final) dropFinal();
-    r.timedOut = timedOut || secondsLeft() <= 0;
-    r.spent = Math.round((Math.min(Date.now(), r.endAt) - r.began) / 1000);
+    if (r.draft) dropDraft(r.draft);
+    if (!r.quiz) {
+      r.timedOut = timedOut || secondsLeft() <= 0;
+      r.spent = Math.round((Math.min(Date.now(), r.endAt) - r.began) / 1000);
+    }
     stopTimer();
     r.list.forEach((q, k) => { if (r.picks[k] !== undefined) store.a[key(q)] = r.picks[k]; });
     save();
-    if (tb.set && tb.set.onResult) {
+    // A final or a whole quiz, not a retry of its mistakes.
+    if (tb.set && tb.set.onResult && (r.final || r.draft)) {
       const s = score();
-      tb.set.onResult({ right: s.right, total: s.counted.length, marks: Math.round((s.right / s.counted.length) * r.rules.marks * 10) / 10, outOf: r.rules.marks });
+      const marks = r.rules ? { marks: Math.round((s.right / s.counted.length) * r.rules.marks * 10) / 10, outOf: r.rules.marks } : {};
+      tb.set.onResult({ right: s.right, total: s.counted.length, answered: answeredCount(), ...marks });
     }
     showResults(true);
   }
@@ -499,7 +541,7 @@
     const s = score();
     const title = s.pct >= 95 ? 'Outstanding' : s.pct >= 80 ? 'Great work' : s.pct >= 60 ? 'Good work' : 'Keep going';
     const tone = s.pct >= 80 ? 'ok' : s.pct >= 60 ? 'accent' : 'flag';
-    const marks = s.exam ? Math.round((s.right / s.counted.length) * r.rules.marks * 10) / 10 : 0;
+    const marks = r.rules ? Math.round((s.right / s.counted.length) * r.rules.marks * 10) / 10 : 0;
     const advice = !s.counted.length ? 'لسه محلتش ولا سؤال في الجولة دي' : s.missed.length ? reviewLine(s.missed.length) : 'كله صح';
     const ring = 2 * Math.PI * 74;
     const tile = (value, label, cls) => `<div class="tb-card tb-tile"><strong class="${cls}">${value}</strong><small>${label}</small></div>`;
@@ -507,7 +549,7 @@
       const mine = s.counted.filter((it) => it.q.chapter === c);
       return mine.length ? { c, pct: percent(mine.filter((it) => it.pick === it.q.answer).length, mine.length) } : null;
     }).filter(Boolean);
-    const again = s.exam
+    const again = r.rules
       ? '<button type="button" class="tb-btn" data-act="exam">New exam</button>'
       : `<button type="button" class="tb-btn" data-act="start">${tb.set ? 'Back' : 'Back to Test Bank'}</button>`;
 
@@ -525,12 +567,12 @@
           </div>
           <div class="tb-verdict">
             <h2>${title}</h2>
-            <p>${ar(`${s.exam ? `الدرجة التقديرية ${marks} من ${r.rules.marks} · ` : ''}${advice}`)}</p>
+            <p>${ar(`${r.rules ? `الدرجة التقديرية ${marks} من ${r.rules.marks} · ` : ''}${advice}`)}</p>
           </div>
           <div class="tb-tiles">
             ${tile(s.right, 'Correct', 'ok')}
-            ${tile(s.counted.length - s.right, 'Wrong', 'bad')}
-            ${s.exam ? tile(clockText(r.spent), 'Time', '') : tile(s.skipped, 'Skipped', '')}
+            ${tile(s.counted.length - s.right - (r.quiz ? s.skipped : 0), 'Wrong', 'bad')}
+            ${r.rules ? tile(clockText(r.spent), 'Time', '') : tile(s.skipped, 'Skipped', '')}
           </div>
           ${chapters.length > 1 ? `
             <div class="tb-card tb-chapters">
@@ -541,7 +583,7 @@
       </div>
       <div class="tb-bottom">
         <div class="tb-col tb-actions">
-          ${s.missed.length ? `<button type="button" class="tb-btn primary" data-act="retry">${icon('retry', 19)} Practice my ${s.missed.length === 1 ? 'mistake' : `${s.missed.length} mistakes`}</button>` : ''}
+          ${s.missed.length ? `<button type="button" class="tb-btn primary" data-act="retry">${icon('retry', 19)} ${tb.set ? 'Redo' : 'Practice'} my ${s.missed.length === 1 ? 'mistake' : `${s.missed.length} mistakes`}</button>` : ''}
           ${s.counted.length ? '<button type="button" class="tb-btn fill" data-act="review">Review all answers</button>' : ''}
           ${again}
         </div>
@@ -590,17 +632,18 @@
       </div>
       ${wrong.length ? `
         <div class="tb-bottom">
-          <div class="tb-col"><button type="button" class="tb-btn primary" data-act="again">${icon('retry', 19)} Practice these again</button></div>
+          <div class="tb-col"><button type="button" class="tb-btn primary" data-act="again">${icon('retry', 19)} ${tb.set ? 'Redo these' : 'Practice these again'}</button></div>
         </div>` : ''}`);
   }
 
   /* ---------- input ---------- */
-  // A final can be left and continued later (its clock keeps running); a short chapter exam can't.
+  // A quiz is kept as it is answered. A final can be continued later (its clock
+  // keeps running); a short chapter exam or a retry can't.
   function canLeave() {
     const r = tb.run;
-    if (!r || r.mode !== 'exam' || r.done) return true;
+    if (!r || r.mode !== 'exam' || r.done || r.draft) return true;
     if (!answeredCount()) { if (r.final) dropFinal(); return true; }
-    return confirm(r.final ? 'تخرج من الفاينل؟ إجاباتك محفوظة وتقدر تكمّل، بس الوقت هيفضل ماشي.' : 'هتخرج من الامتحان؟ إجاباتك مش هتتسجل.');
+    return confirm(r.final ? 'تخرج من الفاينل؟ إجاباتك محفوظة وتقدر تكمّل، بس الوقت هيفضل ماشي.' : `هتخرج من ${r.quiz ? 'الكويز' : 'الامتحان'}؟ إجاباتك مش هتتسجل.`);
   }
 
   // Three quick taps on the course code open the study group's page (vault.js).
@@ -704,13 +747,13 @@
     else showStart();
   }
 
-  // A question set from vault.js: { name, mode: 'practice'|'exam', list, resume,
-  // highlight(), and for the exam: rules, make(), store, pool, onResult() }.
+  // A question set from vault.js: { name, mode: 'quiz'|'exam', onResult() }; for a
+  // quiz: list, draft, highlight(); for the exam: resume, rules, make(), store, pool.
   function openSet(set) {
     if (!mount()) return;
     tb.set = set;
     tb.scope = 'all';
-    if (set.mode !== 'exam') startPractice(set.list, set.name, set.resume);
+    if (set.mode !== 'exam') startQuiz(set.list, set.name, set.draft);
     else if (set.resume) resumeFinal();
     else startExam();
   }
