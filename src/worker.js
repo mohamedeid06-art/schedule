@@ -11,6 +11,7 @@ const SITE_GLOBALS = {
   guides: ['DEFAULT_WEEKLY_GUIDES', 'array'],
   quizzes: ['MASTER_QUIZZES', 'array'],
   assignments: ['COURSE_STATIC_ASSIGNMENTS', 'array'],
+  finals: ['FINAL_EXAMS', 'array', 'keep'],
   announcements: ['DEFAULT_NOTIFICATIONS', 'array'],
   links: ['COURSE_CUSTOM_LINKS', 'object'],
   capsules: ['COURSE_CAPSULES', 'object'],
@@ -156,7 +157,8 @@ async function contentScript(request, env) {
     } else if (kind === 'settings') {
       code = 'var s = d.settings.site || {};' +
         ' if (s.academicStart && typeof ACADEMIC_YEAR_START !== "undefined") { var p = String(s.academicStart).split("-"); ACADEMIC_YEAR_START.setTime(new Date(+p[0], p[1] - 1, +p[2]).getTime()); }' +
-        ' if (s.mainDrive && typeof MAIN_SEMESTER_DRIVE !== "undefined") MAIN_SEMESTER_DRIVE = s.mainDrive;';
+        ' if (s.mainDrive && typeof MAIN_SEMESTER_DRIVE !== "undefined") MAIN_SEMESTER_DRIVE = s.mainDrive;' +
+        ' if (s.teachingEnd && typeof TEACHING_END !== "undefined") TEACHING_END = s.teachingEnd;';
     }
     return `  try { ${code} } catch (e) { console.warn("mecha30: ${c} not applied", e); }\n`;
   };
@@ -474,6 +476,7 @@ function itemTitle(collection, id, data) {
   if (collection === 'sessions' || collection === 'dynslots') return `${data.type || ''} · ${data.day || ''} · ${data.group || ''}`;
   if (collection === 'dynroadmap' || collection === 'matroadmap') return `Week ${data.week} · ${data.title || data.lecture || ''}`.slice(0, 140);
   if (collection === 'theexams') return `THE ${data.no} · ${data.name || ''}`;
+  if (collection === 'finals') return `فاينال ${data.code} · ${String(data.start || '').replace('T', ' ')}`;
   if (collection === 'cad') return `${data.sheetNum || ''} · ${data.title || ''}`;
   if (collection === 'questions') return `Ch ${data.chapter} · ${String(data.question || '').slice(0, 90)}`;
   if (collection === 'courses') return `${id} · ${data.name || ''}`;
@@ -552,10 +555,17 @@ function validateItem(collection, id, data) {
   }
   if ((collection === 'dynroadmap' || collection === 'matroadmap') && !int(data.week, 1, 20)) fail(400, 'bad_week', 'اختار الأسبوع.');
   if (collection === 'theexams' && !int(data.no, 1, 50)) fail(400, 'bad_no', 'اكتب رقم الـ THE.');
+  if (collection === 'finals') {
+    const when = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+    if (![data.start, data.end].every((v) => when.test(v || '') && !Number.isNaN(Date.parse(v)))) fail(400, 'bad_date', 'اختار يوم الامتحان وميعاد بدايته ونهايته.');
+    if (data.end <= data.start || data.end.slice(0, 10) !== data.start.slice(0, 10)) fail(400, 'bad_time', 'ميعاد النهاية لازم يبقى بعد البداية في نفس اليوم.');
+    if (data.marks && !/^\d{1,3}$/.test(String(data.marks))) fail(400, 'bad_marks', 'الدرجة تبقى رقم بس.');
+  }
   if (collection === 'buildings' && !/^https:\/\//.test(String(data.url || ''))) fail(400, 'bad_url', 'حط لينك جوجل ماب للمبنى.');
   if (collection === 'settings') {
     if (id !== 'site') fail(400, 'bad_id');
     if (data.academicStart && !/^\d{4}-\d{2}-\d{2}$/.test(data.academicStart)) fail(400, 'bad_date', 'تاريخ بداية الترم مش مظبوط.');
+    if (data.teachingEnd && !/^\d{4}-\d{2}-\d{2}$/.test(data.teachingEnd)) fail(400, 'bad_date', 'تاريخ آخر يوم محاضرات مش مظبوط.');
   }
   if (collection === 'banners' && (data.style || '') && !['festive', 'task', 'dynamics'].includes(data.style)) fail(400, 'bad_style', 'اختار شكل البنر.');
   checkData(collection, data);

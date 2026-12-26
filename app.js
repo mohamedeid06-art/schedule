@@ -589,7 +589,8 @@ function getActiveSectionAssessments() {
   const staticList = [];
   if (typeof COURSE_STATIC_ASSIGNMENTS !== 'undefined') {
     COURSE_STATIC_ASSIGNMENTS.forEach(asgn => {
-      const deadline = asgn.deadlinesByGroup[activeGroup] || asgn.deadlinesByGroup["ME1-01"];
+      // An assignment from the dashboard may have one deadline and no per-section list
+      const deadline = (asgn.deadlinesByGroup && (asgn.deadlinesByGroup[activeGroup] || asgn.deadlinesByGroup["ME1-01"])) || asgn.deadline;
       if (isAssessmentUpcoming(deadline) && asgn.type && asgn.type.toLowerCase().includes("quiz")) {
         staticList.push({
           code: asgn.code,
@@ -679,6 +680,12 @@ function getAllEventsForCalendar() {
     const d = getParsedDateObj(a.date);
     if (d) allEvents.push({ date: d, code: a.code, title: a.title, type: a.type || 'Task', color: COURSES[a.code]?.hex || '#ea580c' });
   });
+
+  if (typeof finalsList === 'function') {
+    finalsList().forEach(f => {
+      if (!addedIds.has(f.id)) allEvents.push({ date: f.from, code: f.code, title: 'Final exam', type: `Final · ${fxRange(f)}`, color: COURSES[f.code]?.hex || '#FF2D55' });
+    });
+  }
   return allEvents;
 }
 
@@ -779,7 +786,12 @@ function getAllCombinedTasks() {
     });
   }
 
-  // Keep only official tasks: MASTER_QUIZZES (confirmed exams & quizzes) and COURSE_STATIC_ASSIGNMENTS
+  // 3. Final exams (finals.js)
+  if (typeof finalTasks === 'function') {
+    finalTasks().forEach(t => { if (!addedIds.has(t.id)) { list.push(t); addedIds.add(t.id); } });
+  }
+
+  // Keep only official tasks: confirmed exams & quizzes, assignments and finals
   return list;
 }
 
@@ -817,7 +829,7 @@ function isSessionBadgeVisible(s, badgeType) {
   const badgeText = (badgeType === 'quiz' ? s.quizBadge : s.assignmentBadge) || '';
   if (!badgeText) return false;
 
-  const allTasks = getAllCombinedTasks();
+  const allTasks = getAllCombinedTasks().filter(t => !t.isFinal);
   const courseTasks = allTasks.filter(t => t.code === s.code);
   if (!courseTasks.length) return true;
 
@@ -1223,7 +1235,7 @@ function renderBentoTaskCard(task) {
     : instructorName;
   const locationIcon = task.room ? '📍' : '👤';
 
-  const cd = getExactCountdown(task);
+  const cd = task.isFinal ? task.countdown : getExactCountdown(task);
   const cdText = cd.text;
   const isUrgent = cd.isUrgent;
   const isExpired = cd.isPassed;
@@ -1233,7 +1245,9 @@ function renderBentoTaskCard(task) {
   let rightBtnLabel = 'Study guide ↗';
   let rightBtnAction = `openQuizPreparationGuide('${task.id}')`;
 
-  if (task.id === 'gen-quiz-3' || task.id === 'gen-quiz-2' || (task.code === 'GEN G119' && task.isQuiz)) {
+  if (task.isFinal) {
+    rightBtnLabel = 'Revision list ↗';
+  } else if (task.id === 'gen-quiz-3' || task.id === 'gen-quiz-2' || (task.code === 'GEN G119' && task.isQuiz)) {
     rightBtnLabel = 'Practice quiz ↗';
     rightBtnAction = `openMarketingQuiz3Modal()`;
   } else if (task.type === 'Assignment' || task.type?.toLowerCase().includes('assignment') || task.id.includes('assign')) {
@@ -1263,14 +1277,14 @@ function renderBentoTaskCard(task) {
           <span class="cal-mini-icon">📅</span>
           <span>${escHtml(formattedDate)}</span>
         </div>
-        <span class="bento-countdown-badge ${isExpired ? 'expired' : (isUrgent ? 'urgent' : '')}" data-due="${escHtml(dueDateStr)}" style="${isExpired ? 'border-color:#ef4444;color:#f87171;background:rgba(239,68,68,0.15);box-shadow:0 0 10px rgba(239,68,68,0.25);' : ''}">
+        <span class="bento-countdown-badge ${isExpired ? 'expired' : (isUrgent ? 'urgent' : '')}" data-due="${escHtml(dueDateStr)}" data-end="${task.isFinal ? escHtml(task.end) : ''}" style="${isExpired ? 'border-color:#ef4444;color:#f87171;background:rgba(239,68,68,0.15);box-shadow:0 0 10px rgba(239,68,68,0.25);' : ''}">
           ${escHtml(isExpired ? 'منتهي / Expired' : cdText)}
         </span>
       </div>
 
       <div class="bento-card-actions">
-        <button class="btn-official-details" onclick="openOfficialExamModal('${task.id}')">
-          <span>Details & files</span>
+        <button class="btn-official-details" onclick="${task.isFinal ? `openFinal('${task.id}')` : `openOfficialExamModal('${task.id}')`}">
+          <span>${task.isFinal ? 'Exam timetable' : 'Details & files'}</span>
         </button>
         <button class="btn-open-guide" onclick="${rightBtnAction}">
           <span>${escHtml(rightBtnLabel)}</span>
@@ -1288,6 +1302,11 @@ function updateCountdowns() {
     if (!dueStr) return;
     const cd = getExactCountdown(dueStr);
     const card = badge.closest(".bento-task-card");
+    const end = badge.getAttribute("data-end");
+    if (cd.isPassed && end && new Date() < new Date(end)) {
+      badge.textContent = "Exam now";
+      return;
+    }
     if (cd.isPassed) {
       badge.textContent = "منتهي / Expired";
       badge.classList.add("expired");
@@ -1338,8 +1357,10 @@ function handleSortOptionChange(val) {
    PAGE 2: Quiz Preparation Guide View
    ========================================================================== */
 
+let quizGuideFrom = "tasks";
 function openQuizPreparationGuide(taskId) {
   triggerHaptic("heavy");
+  if (activeView !== "quiz-guide") quizGuideFrom = activeView;
   activeQuizGuideId = taskId;
   setView("quiz-guide");
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1356,7 +1377,7 @@ window.openQuizPrepGuide = openQuizPrepGuide;
 
 function backToTasksView() {
   triggerHaptic("light");
-  setView("tasks");
+  setView(quizGuideFrom);
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -1395,7 +1416,7 @@ function renderQuizPreparationGuideView(taskId) {
       <div class="qg-top-bar">
         <button class="btn-back-tasks" onclick="backToTasksView()">
           <span class="back-arrow">←</span>
-          <span>Back to Tasks</span>
+          <span>Back to ${{ finals: 'Finals', day: 'Today' }[quizGuideFrom] || 'Tasks'}</span>
         </button>
       </div>
 
@@ -2174,12 +2195,14 @@ function exportToCalendar() {
 }
 
 function renderDailyAgenda() {
+  if (typeof finalsTakeover === 'function' && finalsTakeover()) return renderFinalsToday();
   const container = document.getElementById("viewContainer");
   const effectiveSessions = getActiveEffectiveSessions();
   const daySessions = effectiveSessions.filter(s => s.day === activeDay).sort((a, b) => a.start - b.start);
 
   const dayTasks = getDayAssessments(activeDay);
-  let html = '';
+  const dayFinal = typeof finalOnDay === 'function' ? finalOnDay(activeDay) : null;
+  let html = dayFinal ? finalDayBannerHtml(dayFinal) : '';
 
   const now = new Date();
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
@@ -3247,12 +3270,13 @@ function renderDaysBar() {
     const isPast = isDayInPast(d.dayIdx);
     const dayTasks = activeAssessments.filter(a => a.day === d.full && isAssessmentInCurrentWeek(a.date, d.full));
     const hasQuiz = dayTasks.length > 0;
+    const hasFinal = typeof finalOnDay === 'function' && !!finalOnDay(d.full);
 
     return `
-      <button class="day-btn ${d.full === activeDay ? 'active' : ''} ${hasQuiz ? 'has-quiz' : ''} ${isPast ? 'is-past-day' : ''}" onclick="selectDay('${d.full}')">
+      <button class="day-btn ${d.full === activeDay ? 'active' : ''} ${hasQuiz || hasFinal ? 'has-quiz' : ''} ${isPast ? 'is-past-day' : ''}" onclick="selectDay('${d.full}')">
         <span class="day-name">${d.short}</span>
         <span class="day-num">${dateNum}</span>
-        ${hasQuiz ? '<span class="quiz-badge-dot">⚡ QUIZ</span>' : (isToday ? '<span class="today-tag">TODAY</span>' : '')}
+        ${hasFinal ? '<span class="quiz-badge-dot">FINAL</span>' : hasQuiz ? '<span class="quiz-badge-dot">⚡ QUIZ</span>' : (isToday ? '<span class="today-tag">TODAY</span>' : '')}
       </button>`;
   }).join("");
 }
@@ -4209,7 +4233,9 @@ function render() {
   document.body.setAttribute("data-tab", tab);
 
   document.querySelectorAll("[data-nav]").forEach(b => {
-    const on = b.getAttribute("data-nav") === tab;
+    // Finals sits under the Week tab on a phone and has its own line in the sidebar
+    const key = activeView === "finals" && b.classList.contains("sb-item") ? "finals" : tab;
+    const on = b.getAttribute("data-nav") === key;
     b.classList.toggle("active", on);
     if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
@@ -4232,9 +4258,12 @@ function render() {
   renderPageHead(tab);
   renderLegend();
   updateDynamicsBannerUI();
+  if (typeof updateFinalsChrome === 'function') updateFinalsChrome();
 
   if (activeView === "week") {
     renderWeekMatrix();
+  } else if (activeView === "finals") {
+    renderFinalsScreen();
   } else if (activeView === "drive") {
     renderDriveScreen();
   } else if (activeView === "guide") {
@@ -4259,9 +4288,9 @@ function render() {
 }
 
 // Which tab each screen belongs to
-const VIEW_TAB = { day: 'today', week: 'week', guide: 'study', drive: 'study', cad: 'study', tasks: 'tasks', 'quiz-guide': 'tasks', more: 'more' };
+const VIEW_TAB = { day: 'today', week: 'week', finals: 'week', guide: 'study', drive: 'study', cad: 'study', tasks: 'tasks', 'quiz-guide': 'tasks', more: 'more' };
 // The address each screen gets, so back / share / reload land on the same place
-const VIEW_HASH = { day: '', week: '#week', guide: '#guide', drive: '#materials', cad: '#cad', tasks: '#tasks', more: '#more' };
+const VIEW_HASH = { day: '', week: '#week', finals: '#finals', guide: '#guide', drive: '#materials', cad: '#cad', tasks: '#tasks', more: '#more' };
 let lastStudyView = 'guide';
 
 function viewFromHash(h) {
@@ -4271,6 +4300,7 @@ function viewFromHash(h) {
   if (h.startsWith('#materials') || h.startsWith('#drive')) return 'drive';
   if (h.startsWith('#tasks')) return 'tasks';
   if (h.startsWith('#week') || h.startsWith('#schedule')) return 'week';
+  if (h.startsWith('#finals')) return 'finals';
   if (h.startsWith('#more')) return 'more';
   return 'day';
 }

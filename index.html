@@ -29,7 +29,7 @@
   <!-- Design refresh layer: accessibility floor, tokens, touch targets (loads last) -->
   <link rel="stylesheet" href="design-refresh.css?v=2">
   <!-- 2026 restructure: Apple-style shell and tokens (loads last) -->
-  <link rel="stylesheet" href="ui.css?v=16">
+  <link rel="stylesheet" href="ui.css?v=17">
 
 </head>
 
@@ -45,6 +45,7 @@
       <nav class="sb-nav" data-nav-group>
         <button class="sb-item" data-nav="today"><i data-icon="today"></i><span>Today</span></button>
         <button class="sb-item" data-nav="week"><i data-icon="week"></i><span>Week</span></button>
+        <button class="sb-item" data-nav="finals" id="sbFinals" hidden><i data-icon="exam"></i><span>Finals</span><span class="sb-when" id="sbFinalsWhen"></span></button>
         <button class="sb-item" data-nav="study"><i data-icon="study"></i><span>Study</span></button>
         <button class="sb-item" data-nav="tasks"><i data-icon="tasks"></i><span>Tasks</span><span class="nav-count js-task-badge" hidden></span></button>
         <button class="sb-item" data-nav="more"><i data-icon="more"></i><span>More</span></button>
@@ -96,6 +97,12 @@
           <button role="tab" data-study="guide">Guide</button>
           <button role="tab" data-study="drive">Materials</button>
           <button role="tab" data-study="cad">CAD</button>
+        </div>
+
+        <!-- Week: the class timetable or the finals -->
+        <div class="seg seg-week" role="tablist" aria-label="Week">
+          <button role="tab" data-week="week">Classes</button>
+          <button role="tab" data-week="finals">Finals</button>
         </div>
 
         <!-- Today: now / progress / next deadline -->
@@ -327,11 +334,12 @@
   </div>
 
   <!-- Application Logic Scripts -->
-  <script src="./data.js?v=145"></script>
+  <script src="./data.js?v=146"></script>
   <!-- Content the course teams edit at admin.mecha30.com; if it can't load, data.js is used as is -->
   <script src="/api/content.js"></script>
-  <script src="./app.js?v=154"></script>
-  <script src="./ui.js?v=7"></script>
+  <script src="./app.js?v=155"></script>
+  <script src="./finals.js?v=1"></script>
+  <script src="./ui.js?v=8"></script>
 </body>
 
 </html>

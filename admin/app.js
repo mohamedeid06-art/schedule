@@ -28,6 +28,7 @@
     elec: 'M13 2L4 14h7l-1 8 9-12h-7z',
     gen: 'M3 17l6-6 4 4 8-8M15 7h6v6',
     cad: 'M4 20h16M6 16l10-10 2 2-10 10H6z',
+    exam: 'M9 12l2 2 4-4.5M6.5 3h11A2.5 2.5 0 0 1 20 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-13A2.5 2.5 0 0 1 6.5 3z',
     eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
     external: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
     fwd: 'M15 6l-6 6 6 6',
@@ -81,6 +82,7 @@
     drive: { label: 'الدرايف', short: 'الدرايف', one: 'لينكات الدرايف', icon: 'external', single: true },
     announcements: { label: 'الإعلانات', short: 'الإعلانات', one: 'إعلان', icon: 'megaphone' },
     sessions: { label: 'مواعيد الجدول', short: 'المواعيد', one: 'ميعاد', icon: 'cal' },
+    finals: { label: 'جدول الفاينال', short: 'الفاينال', one: 'امتحان', icon: 'exam' },
     dynslots: { label: 'سكاشن يوم الإتنين', short: 'سكاشن الإتنين', one: 'سكشن', icon: 'clock' },
     dynroadmap: { label: 'خطة Dynamics أسبوع بأسبوع', short: 'الخطة', one: 'أسبوع', icon: 'grid' },
     matroadmap: { label: 'خطة Materials أسبوع بأسبوع', short: 'الخطة', one: 'أسبوع', icon: 'grid' },
@@ -130,6 +132,7 @@
   const groupsFor = (code) => (code ? COURSE_GROUPS.map((g) => ({ ...g, colls: g.colls.filter((c) => courseTabs(code).includes(c)) })) : SITE_GROUPS).filter((g) => g.colls.length);
   const FIXED_COURSE = { dynslots: 'EMC G101', dynroadmap: 'EMC G101', theexams: 'EMC G101', matroadmap: 'MDP G121', cad: 'MDP G111', questions: 'GEN G119' };
   const SECTION_NOTES = {
+    settings: 'بعد آخر يوم محاضرات، صفحة Today عند الطلبة بتعرض جدول الفاينال بدل محاضرات اليوم.',
     sessions: 'كل محاضرة أو سكشن في جدول الطلبة. غيّر اليوم أو الساعة أو القاعة وهيتغيّر عند الكل.',
     dynslots: 'سكاشن Dynamics يوم الإتنين اللي بتتبدّل بين الـ Slots.',
     banners: 'البنرات اللي بتلف فوق في الصفحة الرئيسية. حدد يظهر من إمتى لإمتى أو سيبها فاضية يفضل ظاهر.',
@@ -188,7 +191,7 @@
     no: 'رقم الـ THE', examSheet: 'لينك الشيت', sheetNum: 'رقم الشيت', tagline: 'سطر تحت العنوان', color: 'اللون', pdfs: 'الرسومات (PDF)',
     question: 'السؤال', options: 'الاختيارات', answer: 'الإجابة الصح', pageRef: 'رقم الصفحة في الكتاب', chapter: 'الشابتر',
     button: 'كلام الزرار', end: 'يختفي من', style: 'اللون', hidden: 'مخفي من الموقع', hex: 'لون المادة', bldg: 'رقم المبنى',
-    floor: 'الدور', hall: 'اسم القاعة زي ما يظهر', academicStart: 'أول يوم في Week 1', mainDrive: 'لينك درايف الترم',
+    floor: 'الدور', hall: 'اسم القاعة زي ما يظهر', academicStart: 'أول يوم في Week 1', teachingEnd: 'آخر يوم محاضرات', mainDrive: 'لينك درايف الترم',
     quizBadge: 'شارة الكويز على المحاضرة', quizTaskId: 'الكويز المرتبط', hasNotice: 'فيه تنبيه على المحاضرة', noticeData: 'تفاصيل التنبيه',
     slots: 'الميعاد والمكان', requirements: 'المطلوب', taskId: 'الكويز المرتبط', isDynSec: 'سكشن Dynamics'
   };
@@ -198,6 +201,7 @@
     capsules: { playlists: 'بلاي ليستس' },
     sessions: { start: 'الساعة', type: 'النوع', room: 'القاعة' },
     dynslots: { start: 'الساعة', type: 'النوع', room: 'القاعة' },
+    finals: { start: 'بداية الامتحان', end: 'نهاية الامتحان', room: 'مكان الامتحان', marks: 'الدرجة', note: 'ملاحظة للطلبة' },
     dynroadmap: { week: 'الأسبوع', date: 'التاريخ', title: 'العنوان', slides: 'السلايدات' },
     matroadmap: { week: 'الأسبوع', date: 'التاريخ' },
     theexams: { name: 'الاسم', start: 'يبدأ', deadline: 'آخر ميعاد تسليم' },
@@ -254,15 +258,15 @@
     courses: [{ title: 'المادة', keys: ['name', 'instructor', 'hex', 'color'] }],
     rooms: [{ title: 'القاعة', keys: ['hall', 'bldg', 'floor', 'name'] }],
     buildings: [{ title: 'المكان', keys: ['url'] }],
-    settings: [{ title: 'الترم', keys: ['academicStart'] }, { title: 'الدرايف', keys: ['mainDrive'] }],
+    settings: [{ title: 'الترم', keys: ['academicStart', 'teachingEnd'] }, { title: 'الدرايف', keys: ['mainDrive'] }],
     studyguides: [{ title: 'العنوان', keys: ['title'] }, { title: '', keys: ['slides', 'reference', 'sheet', 'refQuestions', 'playlists'] }, { title: 'الختام', keys: ['closing', 'closingEmoji'] }]
   };
   const HIDDEN_KEYS = { guides: ['code'], quizzes: ['id', 'code'], assignments: ['id', 'code'], announcements: ['id'], capsules: ['code'],
-    sessions: ['code'], studyguides: ['code'], dynslots: ['code', 'isDynSec', 'group'], questions: ['id'], cad: ['id'] };
+    sessions: ['code'], finals: ['id', 'code'], studyguides: ['code'], dynslots: ['code', 'isDynSec', 'group'], questions: ['id'], cad: ['id'] };
   const REQUIRED = { guides: ['week', 'lectures'], quizzes: ['title'], assignments: ['title'], announcements: ['title'], banners: ['title'], cad: ['title'], studyguides: ['title'], questions: ['question'], sessions: ['type'], dynslots: ['type'] };
   const LONG_KEYS = ['lectures', 'body', 'desc', 'tips', 'grading', 'content', 'note', 'status_note', 'sheet_note', 'slides_note', 'covered', 'remaining', 'the', 'description', 'practice'];
   const DATE_KEYS = ['start', 'deadline', 'dueDate', 'end'];
-  const DAY_KEYS = ['academicStart'];
+  const DAY_KEYS = ['academicStart', 'teachingEnd'];
   const ARRAY_TEMPLATES = {
     'guides.playlists': { title: '', url: '' }, 'guides.summaries': { title: '', url: '' }, 'guides.lecture_videos': { title: '', url: '' },
     'guides.lecture_extra_pills': { ico: '📄', text: '', url: '' }, 'guides.sheet_extra_pills': { ico: '📄', text: '', url: '' },
@@ -281,6 +285,7 @@
     capsules: { code: '', name: '', hours: '', grading: '', tips: '', links: [], playlists: [] },
     drive: { folder: '', lectures: '', sheets: '', exams: '' },
     sessions: { day: 'Sunday', start: 0, span: 2, group: 'ALL', code: '', type: 'Lecture', room: '' },
+    finals: { id: '', code: '', start: '', end: '', room: '', marks: '', note: '' },
     dynslots: { day: 'Monday', start: 0, span: 3, group: 'SEC', isDynSec: true, code: 'EMC G101', type: 'Tutorial', room: '' },
     dynroadmap: { week: 1, date: '', title: '', topic: '', slides: '', status: 'upcoming' },
     matroadmap: { week: 1, date: '', lecture: '', tut: '', lab: '' },
@@ -291,7 +296,7 @@
     courses: { name: '', instructor: '', hex: '#0284C7', color: '' },
     rooms: { hall: '', bldg: 0, floor: '', name: '' },
     buildings: { url: '' },
-    settings: { academicStart: '', mainDrive: '' },
+    settings: { academicStart: '', teachingEnd: '', mainDrive: '' },
     studyguides: { code: '', title: 'Study Guide for lecture ', slides: { url: '', note: '' }, reference: { note: '', url: '' },
       sheet: { name: 'AC Sheet', note: '', url: '' }, refQuestions: { note: '', url: '' }, playlists: [], closing: 'Best wishes', closingEmoji: '♥️' }
   };
@@ -460,7 +465,9 @@
 
   async function api(method, path, body) {
     const opts = { method, credentials: 'same-origin', headers: {} };
-    if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+    // The server takes writes as JSON only, a DELETE with no body included
+    if (method !== 'GET') opts.headers['Content-Type'] = 'application/json';
+    if (body !== undefined) opts.body = JSON.stringify(body);
     let res;
     try { res = await fetch('/api/' + path, opts); } catch (e) {
       throw Object.assign(new Error('مفيش اتصال بالإنترنت. اتأكد من النت وجرّب تاني.'), { code: 'offline' });
@@ -560,6 +567,7 @@
     if (coll === 'sessions' || coll === 'dynslots') return by((a, b) => DAY_ORDER.indexOf(a.day) - DAY_ORDER.indexOf(b.day) || a.start - b.start || String(a.group).localeCompare(String(b.group)));
     if (coll === 'dynroadmap' || coll === 'matroadmap') return by((a, b) => a.week - b.week);
     if (coll === 'theexams') return by((a, b) => a.no - b.no);
+    if (coll === 'finals') return by((a, b) => String(a.start).localeCompare(String(b.start)));
     if (coll === 'questions') return by((a, b) => a.chapter - b.chapter || a.id - b.id);
     if (COLLECTIONS[coll].keyed) return list.slice().sort((a, b) => String(a.id).localeCompare(String(b.id), 'en', { numeric: true }));
     return list.slice().sort((a, b) => a.position - b.position);
@@ -570,6 +578,7 @@
     if (COLLECTIONS[coll].single) return COLLECTIONS[coll].label;
     if (coll === 'sessions' || coll === 'dynslots') return `${DAY_AR[d.day] || d.day || '?'} ${SLOT_HOURS[d.start] != null ? SLOT_HOURS[d.start] + ':00' : ''}${coll === 'sessions' && d.group && d.group !== 'ALL' ? ' · ' + d.group : ''}`;
     if (coll === 'dynroadmap' || coll === 'matroadmap') return 'Week ' + (d.week || '?');
+    if (coll === 'finals') return d.start ? 'فاينال ' + examDay(d.start) : 'امتحان جديد';
     if (coll === 'theexams') return `THE ${d.no || '?'}${d.name ? ' · ' + d.name : ''}`;
     if (coll === 'questions') return `Ch${d.chapter || '?'} · Q${d.id || '?'}`;
     if (coll === 'cad') return d.sheetNum || d.title || 'شيت';
@@ -605,6 +614,7 @@
       const code = codeFromSlug(b);
       if (!code) return { name: 'courses' };
       if (c === 'sessions') return { name: 'schedule', code };
+      if (c === 'finals') return { name: 'finals' };
       if (!c || !courseTabs(code).includes(c)) return isPhone() ? { name: 'courseIndex', code } : { name: 'course', code, coll: 'guides', id: null };
       return { name: 'course', code, coll: c, id: d || null };
     }
@@ -613,6 +623,7 @@
       return { name: 'course', code: null, coll: b, id: c || null };
     }
     if (a === 'schedule') return { name: 'schedule', code: codeFromSlug(b) || null };
+    if (a === 'finals') return { name: 'finals' };
     if (a === 'announcements') return { name: 'course', code: null, coll: 'announcements', id: b || null };
     if (a === 'me' || a === 'settings') return { name: 'settings' };
     if (['activity', 'members', 'courses'].includes(a)) return { name: a };
@@ -868,7 +879,7 @@
     if (route.name === 'members' && !isAdmin() && !leadCourses().length && !activeCourses().length) route.name = 'home';
     if (route.name === 'course' && route.code === null && !isAdmin() && (route.coll !== 'announcements' || !itemsOf('announcements').length)) route.name = 'home';
     S.route = route;
-    const views = { home: viewHome, courses: viewCourses, course: viewCourse, courseIndex: viewCourseIndex, schedule: viewSchedule, activity: viewActivity, members: viewMembers, settings: viewSettings };
+    const views = { home: viewHome, courses: viewCourses, course: viewCourse, courseIndex: viewCourseIndex, schedule: viewSchedule, finals: viewFinals, activity: viewActivity, members: viewMembers, settings: viewSettings };
     const main = h('main', { id: 'main', class: 'main', tabindex: '-1' });
     $('#app').replaceChildren(h('div', { class: 'shell' }, sidebar(route), main, tabbar(route), h('div', { class: 'fade-bottom', 'aria-hidden': 'true' })));
     views[route.name](main, route);
@@ -919,7 +930,8 @@
         h('div', { class: 'brand-text' }, h('b', null, 'mecha30'), h('span', null, 'لوحة تحكم التيمات')), themeButton()),
       h('nav', { class: 'nav', 'aria-label': 'الأساسي' },
         item('#/', 'الرئيسية', 'home', route.name === 'home'),
-        item('#/schedule', 'الجدول الأسبوعي', 'cal', route.name === 'schedule')),
+        item('#/schedule', 'الجدول الأسبوعي', 'cal', route.name === 'schedule'),
+        item('#/finals', 'جدول الفاينال', 'exam', route.name === 'finals')),
       h('nav', { class: 'nav', 'aria-label': 'المواد' },
         h('span', { class: 'nav-label' }, isAdmin() ? 'المواد' : 'موادك'),
         mine.map(course),
@@ -943,7 +955,7 @@
       badge ? h('span', { class: 'badge' }, String(badge), sr(' طلبات مستنية')) : null);
     return h('nav', { class: 'tabbar', 'aria-label': 'التنقل' },
       tab('#/', 'الرئيسية', 'home', route.name === 'home'),
-      tab('#/schedule', 'الجدول', 'cal', route.name === 'schedule'),
+      tab('#/schedule', 'الجدول', 'cal', route.name === 'schedule' || route.name === 'finals'),
       tab('#/courses', 'المواد', 'book', ['courses', 'course', 'courseIndex', 'members'].includes(route.name), S.pendingRequests),
       tab('#/activity', 'السجل', 'clock', route.name === 'activity'));
   }
@@ -987,6 +999,15 @@
             short: h('bdi', null, q.data.title), shortSub: [nameNode(code), ' · ', days === 0 ? 'النهارده' : days === 1 ? 'بكرة' : 'بعد ' + plural(days, 'يوم', 'يومين', 'أيام', 'يوم')], action: 'راجع', href: courseHash(code, 'quizzes', q.id) });
         }
       }
+    }
+    const noHall = upcomingFinals().filter((f) => canEditCourse(f.data.code) && !String(f.data.room || '').trim());
+    if (noHall.length && Date.parse(noHall[0].data.start) - Date.now() < 30 * 864e5) {
+      const only = noHall.length === 1 ? noHall[0].data.code : null;
+      const title = only ? ['امتحان ', nameNode(only), ' من غير مكان']
+        : [`${plural(noHall.length, 'امتحان واحد', 'امتحانين', 'امتحانات', 'امتحان')} من غير مكان`];
+      list.push({ kind: 'finals', code: only, weight: 95, icon: 'pin', tone: 'warn', title,
+        sub: 'الطلبة لسه مش شايفين مكان اللجنة. اكتبه أول ما ينزل.', short: title, shortSub: 'اكتب مكان اللجنة أول ما ينزل',
+        action: 'اكتب المكان', href: '#/finals' });
     }
     if (S.pendingRequests) {
       list.push({ kind: 'members', code: null, weight: 90, icon: 'userplus', tone: 'info',
@@ -1087,6 +1108,7 @@
       h('span', { class: 'text' }, h('b', null, label), h('span', null, sub)));
     return h('section', { class: 'group', 'aria-label': 'اختصارات' }, h('div', { class: 'shortcuts' },
       card('#/schedule', 'غيّر ميعاد', 'محاضرة أو سكشن أو قاعة', 'cal', '#007AFF'),
+      upcomingFinals().length ? card('#/finals', 'جدول الفاينال', 'المواعيد وأماكن اللجان', 'exam', '#FF3B30') : null,
       first ? card(courseHash(first, 'guides', 'new'), 'ضيف أسبوع', 'الدليل الأسبوعي لمادتك', 'book', '#34C759') : null,
       first ? card(courseHash(first, 'quizzes', 'new'), 'ضيف كويز', 'كويز أو امتحان بميعاده', 'quiz', '#FF9500') : null,
       isAdmin() ? card(courseHash(null, 'banners', 'new'), 'ضيف بنر', 'فوق في الصفحة الرئيسية', 'flag', '#FF2D55') : null));
@@ -1109,7 +1131,7 @@
       return [verb, ' ', t(e.title)];
     }
     const title = e.collection === 'guides' ? (e.title || '').split(' · ')[0] : (e.title || e.item_id);
-    return [verb, ' ', t(title), e.collection === 'guides' ? '' : ' · ' + COLLECTIONS[e.collection].short, course ? [' في ', course] : ''];
+    return [verb, ' ', t(title), e.collection === 'guides' || e.collection === 'finals' ? '' : ' · ' + COLLECTIONS[e.collection].short, course ? [' في ', course] : ''];
   }
 
   // ------------------------------------------------------------------ courses list (phone tab, also works on desktop)
@@ -1263,6 +1285,7 @@
       h('div', { class: 'page-head' }, h('h1', null, 'الجدول الأسبوعي'),
         h('p', null, focus ? ['مواعيد ', nameNode(focus), ' ظاهرة بلونها والباقي باهت. دوس على أي محاضرة عشان تغيّر ميعادها أو قاعتها.'] : 'دوس على أي محاضرة عشان تغيّر ميعادها أو قاعتها، أو على خانة فاضية عشان تضيف ميعاد.'),
         focus ? h('a', { href: '#/schedule', class: 'clear-focus' }, 'اعرض كل المواد') : null),
+      schedSwitch('classes'),
       isPhone() ? schedList(items, focus) : schedGrid(items, focus),
       h('div', { class: 'legend' }, COURSE_LIST.map((c) => h('a', { href: focus === c.code ? '#/schedule' : '#/schedule/' + slugOf(c.code), class: focus && focus !== c.code ? 'off' : '' },
         h('i', { style: { background: c.color } }), h('bdi', null, c.name)))));
@@ -1386,6 +1409,121 @@
           h('button', { type: 'button', class: 'btn btn-plain', onClick: () => close(null) }, 'إلغاء'), saveBtn) : null);
       form.dataset.orig = orig ? '1' : '';
       setTimeout(() => { const f = form.querySelector('#ss-day'); if (f) f.focus(); }, 0);
+      return form;
+    });
+  }
+
+  // ------------------------------------------------------------------ finals timetable
+
+  const examDay = (iso) => { const d = new Date(String(iso).slice(0, 10) + 'T00:00'); return `${AR_DAYS[d.getDay()]} ${d.getDate()} ${AR_MONTHS[d.getMonth()]}`; };
+  const examTimes = (d) => `${String(d.start).slice(11, 16)} – ${String(d.end).slice(11, 16)}`;
+  const finalsByDate = () => sortItems('finals', itemsOf('finals'));
+  const upcomingFinals = () => finalsByDate().filter((it) => Date.parse(it.data.end) > Date.now());
+  const schedSwitch = (on) => h('nav', { class: 'segmented sched-switch', 'aria-label': 'اختار الجدول' },
+    h('a', { href: '#/schedule', 'aria-current': on === 'classes' ? 'page' : null }, 'المحاضرات'),
+    h('a', { href: '#/finals', 'aria-current': on === 'finals' ? 'page' : null }, 'الفاينال'));
+
+  function viewFinals(main) {
+    const items = finalsByDate();
+    const canAdd = isAdmin() || activeCourses().length > 0;
+    const addBtn = canAdd ? h('button', { type: 'button', class: 'btn btn-primary round', 'aria-label': 'أضف امتحان', onClick: () => finalSheet(null) },
+      icon('plus', 'icon-sm'), h('span', { class: 'label' }, 'أضف امتحان')) : null;
+    main.append(topbar({ backHref: '#/', crumbs: [h('b', null, 'جدول الفاينال')], right: addBtn }));
+
+    const row = (it) => {
+      const d = it.data, c = COURSES[d.code] || { color: '#8E8E93', name: d.code };
+      const day = new Date(String(d.start).slice(0, 10) + 'T00:00');
+      const done = Date.parse(d.end) <= Date.now();
+      return h('button', { type: 'button', class: 'row fin-row' + (done ? ' done' : ''), onClick: () => finalSheet(it) },
+        h('span', { class: 'fin-date', style: { '--c': c.color } },
+          h('i', null, AR_DAYS[day.getDay()]), h('b', null, String(day.getDate())), h('i', null, AR_MONTHS[day.getMonth()])),
+        h('span', { class: 'text' },
+          h('span', { class: 't' }, h('bdi', null, c.name), done ? h('span', { class: 'pill fin-done' }, 'خلص') : null),
+          h('span', { class: 's' }, ltr(examTimes(d)), ' · ', ltr(d.code), d.marks ? ` · ${d.marks} درجة` : ''),
+          h('span', { class: 's' }, d.room ? ['المكان: ', h('bdi', null, d.room)] : h('span', { class: 'pill warn' }, 'من غير مكان'))),
+        icon(canEditCourse(d.code) ? 'fwd' : 'eye', 'icon-sm'));
+    };
+
+    main.append(h('div', { class: 'content finals' },
+      h('div', { class: 'page-head' }, h('h1', null, 'جدول الفاينال'),
+        h('p', null, 'المواعيد والأماكن اللي الطلبة شايفينها. دوس على أي امتحان عشان تعدّله.')),
+      schedSwitch('finals'),
+      h('div', { class: 'list' }, items.length ? items.map(row)
+        : h('div', { class: 'empty' }, h('span', { class: 'big' }, icon('exam')), h('b', null, 'لسه مفيش امتحانات'),
+          h('span', null, canAdd ? 'دوس «أضف امتحان» وحط الميعاد.' : 'هتظهر هنا أول ما التيمات تضيفها.')))));
+  }
+
+  // One exam: day, from, to, hall. Each course team edits its own.
+  function finalSheet(it) {
+    const editableCodes = myCourses().filter((c) => canEditCourse(c));
+    const taken = new Set(itemsOf('finals').map((x) => x.data.code));
+    const d = clone(it ? it.data : BLANK_ITEMS.finals);
+    if (!it) d.code = editableCodes.find((c) => !taken.has(c)) || editableCodes[0];
+    const editable = canEditCourse(d.code);
+    const when = { day: String(d.start).slice(0, 10), from: String(d.start).slice(11, 16) || '08:30', to: String(d.end).slice(11, 16) || '10:30' };
+    const err = errorNote('fs-err');
+    const timeLine = h('p', { class: 'ss-time' });
+    const sync = () => { timeLine.replaceChildren(...(when.day ? [examDay(when.day), ' · ', ltr(`${when.from} – ${when.to}`)] : ['اختار اليوم والساعة'])); };
+    sync();
+    const field = (label, control, id) => h('div', { class: 'field' }, h('label', { for: id }, label), control,
+      control.tagName === 'SELECT' ? h('span', { class: 'chev' }, icon('down', 'icon-sm')) : null);
+    const input = (id, type, value, set, more) => h('input', Object.assign({ id, type, value, disabled: !editable, onInput: (e) => { set(e.target.value); sync(); } }, more));
+    return dialog((close) => {
+      const saveLabel = it ? 'حفظ ونشر' : 'أضف الامتحان';
+      const saveBtn = h('button', { type: 'submit', class: 'btn btn-primary' }, saveLabel);
+      const onSubmit = async (e) => {
+        e.preventDefault();
+        if (!editable) return;
+        if (!d.code) return showError(err, 'اختار المادة.');
+        if (!when.day) return showError(err, 'اختار يوم الامتحان.');
+        if (!when.from || !when.to) return showError(err, 'اكتب ميعاد البداية والنهاية.');
+        if (when.to <= when.from) return showError(err, 'ميعاد النهاية لازم يبقى بعد البداية.');
+        if (!it && taken.has(d.code) && !(await confirmDialog({ title: 'المادة دي ليها امتحان متسجل', text: 'تضيف امتحان تاني لنفس المادة؟', confirm: 'أضف' }))) return;
+        const base = 'final-' + slugOf(d.code);
+        const id = it ? it.id : findItem('finals', base) ? `${base}-${Date.now().toString(36)}` : base;
+        const data = Object.assign({}, d, { id, start: `${when.day}T${when.from}`, end: `${when.day}T${when.to}`,
+          room: String(d.room || '').trim(), marks: String(d.marks || '').trim(), note: String(d.note || '').trim() });
+        busyButton(saveBtn, true, 'بينشر…');
+        try {
+          const r = await api('PUT', `items/finals/${encodeURIComponent(id)}`, { data, baseUpdatedAt: it ? it.updatedAt : null, create: !it });
+          if (it) Object.assign(it, { data, updatedAt: r.updatedAt || it.updatedAt, updatedBy: S.me.name });
+          else S.items.push({ collection: 'finals', id, course: d.code, position: 1e6, data, updatedAt: r.updatedAt || Date.now(), updatedBy: S.me.name, canEdit: true });
+          close(true); render();
+          toast(r.unchanged ? 'مفيش تغيير' : 'اتنشر ✓ جدول الفاينال اتغيّر عند الطلبة');
+        } catch (ex) {
+          busyButton(saveBtn, false, saveLabel);
+          if (ex.code === 'conflict') { showError(err, 'حد تاني عدّل الامتحان ده دلوقتي. اقفل وافتح تاني عشان تشوف آخر نسخة.'); try { await loadContent(); } catch (e2) { /* offline */ } return; }
+          showError(err, ex.message);
+        }
+      };
+      const remove = async () => {
+        if (!(await confirmDialog({ title: 'تمسح الامتحان ده؟', text: 'هيختفي من جدول الفاينال عند الطلبة فوراً. تقدر ترجّعه من السجل.', confirm: 'امسح', danger: true }))) return;
+        try {
+          await api('DELETE', `items/finals/${encodeURIComponent(it.id)}`);
+          S.items = S.items.filter((x) => x !== it); close(true); render(); toast('اتمسح الامتحان');
+        } catch (ex) { showError(err, ex.message); }
+      };
+      const form = h('form', { class: 'dialog wide sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'fs-t', novalidate: true, onSubmit },
+        h('div', { class: 'ss-head' },
+          h('span', { class: 'swatch md', style: { background: (COURSES[d.code] || {}).color || '#8E8E93' } }, icon((COURSES[d.code] || {}).icon || 'exam')),
+          h('div', null, h('h2', { id: 'fs-t' }, it ? h('bdi', null, `فاينال ${courseName(d.code)}`) : 'امتحان جديد'), timeLine),
+          h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'اقفل', onClick: () => close(null) }, icon('x'))),
+        !editable ? h('p', { class: 'readonly-note' }, icon('eye', 'icon-sm'), 'مشاهدة بس — المادة دي مش بتاعة تيمك') : null,
+        h('div', { class: 'group-box' },
+          !it ? field('المادة', h('select', { id: 'fs-code', onChange: (e) => { d.code = e.target.value; } }, editableCodes.map((c) => h('option', { value: c, selected: d.code === c }, courseName(c)))), 'fs-code') : null,
+          field('اليوم', input('fs-day', 'date', when.day, (v) => { when.day = v; }, { dir: 'ltr' }), 'fs-day'),
+          field('من', input('fs-from', 'time', when.from, (v) => { when.from = v; }, { dir: 'ltr' }), 'fs-from'),
+          field('لحد', input('fs-to', 'time', when.to, (v) => { when.to = v; }, { dir: 'ltr' }), 'fs-to')),
+        h('div', { class: 'group-box' },
+          field('المكان', input('fs-room', 'text', d.room || '', (v) => { d.room = v; }, { dir: 'auto', list: 'fs-rooms', autocomplete: 'off', placeholder: 'مدرج أو لجنة' }), 'fs-room'),
+          field('الدرجة', input('fs-marks', 'text', d.marks || '', (v) => { d.marks = v; }, { dir: 'ltr', inputmode: 'numeric' }), 'fs-marks'),
+          field('ملاحظة', input('fs-note', 'text', d.note || '', (v) => { d.note = v; }, { dir: 'auto', placeholder: 'اختياري' }), 'fs-note')),
+        h('datalist', { id: 'fs-rooms' }, itemsOf('rooms').map((r) => h('option', { value: r.id }))),
+        err,
+        editable ? h('div', { class: 'ss-actions' },
+          it ? h('button', { type: 'button', class: 'btn btn-danger', onClick: remove }, icon('trash', 'icon-sm'), 'امسح') : h('span'),
+          h('span', { style: { flex: '1' } }),
+          h('button', { type: 'button', class: 'btn btn-plain', onClick: () => close(null) }, 'إلغاء'), saveBtn) : null);
       return form;
     });
   }

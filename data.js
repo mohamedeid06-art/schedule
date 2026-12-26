@@ -21,6 +21,22 @@ const DYNAMICS_SCHEDULE_CSV_URL = `https://docs.google.com/spreadsheets/d/${DYNA
 // { id, icon, title, text, button, url, style: festive|task|dynamics, start, end }
 const SITE_BANNERS = [];
 
+// Last day of lectures and sections this term. After it, Today shows the finals.
+// "let" so the dashboard can change it (settings → teachingEnd).
+let TEACHING_END = "2026-12-24";
+
+// Final exams of the term, from the faculty's timetable. Times are Cairo time.
+// Managed from the dashboard (admin.mecha30.com).
+// { id, code, start, end, room, marks, note }
+const FINAL_EXAMS = [
+  { id: "final-gen-g119", code: "GEN G119", start: "2026-12-28T08:30", end: "2026-12-28T10:30", room: "", marks: "40", note: "" },
+  { id: "final-epe-g113", code: "EPE G113", start: "2027-01-02T08:30", end: "2027-01-02T10:30", room: "", marks: "50", note: "" },
+  { id: "final-emc-g101", code: "EMC G101", start: "2027-01-04T08:30", end: "2027-01-04T10:30", room: "", marks: "40", note: "" },
+  { id: "final-mth-g102", code: "MTH G102", start: "2027-01-09T08:30", end: "2027-01-09T10:30", room: "", marks: "", note: "" },
+  { id: "final-mdp-g111", code: "MDP G111", start: "2027-01-13T08:30", end: "2027-01-13T11:30", room: "", marks: "40", note: "" },
+  { id: "final-mdp-g121", code: "MDP G121", start: "2027-01-16T08:30", end: "2027-01-16T10:30", room: "", marks: "40", note: "" }
+];
+
 // "let" so the dashboard can change it (see /api/content.js).
 let MAIN_SEMESTER_DRIVE = "https://drive.google.com/drive/folders/1GsVU0lpQXxKWLFeoVfjvTov1XmsNbn8o?usp=drive_link";
 const ARCHIVE_BATCH29_DRIVE = "https://drive.google.com/drive/folders/1n2rhGtD9BSuusZEH__ix5ZYnHFuNgrv4";

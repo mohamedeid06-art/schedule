@@ -1,7 +1,7 @@
 /* ==========================================================================
    ME1 · Batch 30 — app shell (2026 restructure)
    Five places: Today · Week · Study · Tasks · More.
-   Loads after app.js and boots the app at the end of this file.
+   Loads after app.js and finals.js, and boots the app at the end of this file.
    ========================================================================== */
 
 const ICONS = {
@@ -73,10 +73,16 @@ function renderPageHead(tab) {
 
   const now = new Date();
   const sec = "Section " + activeGroup.slice(-2);
+  const takeover = finalsTakeover();
   let e = "", t = "";
   if (tab === "today") {
-    e = `${now.toLocaleDateString('en-US', { weekday: 'long' })} · ${now.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })} · Week ${currentDisplayWeek}`;
+    e = `${now.toLocaleDateString('en-US', { weekday: 'long' })} · ${now.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })} · ${takeover ? 'Finals' : 'Week ' + currentDisplayWeek}`;
     t = greetingWord();
+  } else if (activeView === "finals") {
+    const list = finalsList();
+    const day = (f) => `${f.from.getDate()} ${f.from.toLocaleDateString('en-US', { month: 'short' })}`;
+    e = list.length ? `${list.length} exams · ${day(list[0])} – ${day(list[list.length - 1])}` : "Exam timetable";
+    t = "Finals";
   } else if (tab === "week") {
     e = `Week ${currentDisplayWeek} · ${sec}`;
     t = "Week";
@@ -94,7 +100,7 @@ function renderPageHead(tab) {
   eyebrow.textContent = e;
   title.textContent = t;
   if (mini) mini.textContent = tab === "today" ? "Today" : t;
-  if (chip) chip.style.display = (tab === "today" || tab === "week") ? "" : "none";
+  if (chip) chip.style.display = ((tab === "today" && !takeover) || (tab === "week" && activeView !== "finals")) ? "" : "none";
   document.querySelectorAll(".js-section-select").forEach(sel => { sel.value = activeGroup; });
 }
 
@@ -235,8 +241,9 @@ function progressCardHtml(st) {
 }
 
 function nextTask() {
+  const heroShowsExam = ['soon', 'exams'].includes(finalsState().phase);
   return getAllCombinedTasks()
-    .filter(t => !t.isDone && !t.countdown?.isPassed && (t.dueDate || t.deadline))
+    .filter(t => !t.isDone && !t.countdown?.isPassed && (t.dueDate || t.deadline) && !(t.isFinal && heroShowsExam))
     .sort(sortByDeadline)[0] || null;
 }
 
@@ -256,7 +263,7 @@ function deadlineCardHtml() {
   const quiz = isQuizTask(t);
   return `
     <button class="deck-card due-card ${cd.isUrgent ? 'is-urgent' : ''}" style="--c:${c.hex}" onclick="openQuizPreparationGuide('${escHtml(t.id)}')">
-      <div class="deck-kicker">Next ${quiz ? 'quiz' : 'deadline'}</div>
+      <div class="deck-kicker">Next ${t.isFinal ? 'exam' : quiz ? 'quiz' : 'deadline'}</div>
       <div class="due-count" data-due="${escHtml(t.dueDate || t.deadline || '')}">${escHtml(lead)}</div>
       <div class="due-title"><span class="due-code">${escHtml(t.code || '')}</span>${escHtml(t.title || '')}</div>
     </button>`;
@@ -265,6 +272,11 @@ function deadlineCardHtml() {
 function renderTodayDeck() {
   const deck = document.getElementById("todayDeck");
   if (!deck) return;
+  const finals = finalsState();
+  if (['soon', 'exams', 'done'].includes(finals.phase)) {
+    deck.innerHTML = finalsDeckHtml(finals);
+    return;
+  }
   const st = getTodayState();
   deck.innerHTML = nowCardHtml(st) + `<div class="deck-side">${progressCardHtml(st)}${deadlineCardHtml()}</div>`;
 }
@@ -458,6 +470,12 @@ function renderMoreScreen() {
   if (!container) return;
   const readIds = JSON.parse(localStorage.getItem("cufe_read_notifs") || "[]");
   const unread = NOTIFICATIONS.filter(n => !readIds.includes(n.id)).length;
+  const finals = finalsState();
+  const when = finals.next ? finals.next.from : null;
+  const finalsRow = !finals.list.length ? '' : rowHtml({
+    icon: 'exam', color: '#FF2D55', title: 'Finals timetable', onclick: "setView('finals')",
+    sub: when ? `${finals.done ? 'الامتحان الجاي' : 'أول امتحان'}: ${FX_AR_DAYS[when.getDay()]} ${when.getDate()}/${when.getMonth() + 1}` : 'كل الامتحانات خلصت'
+  });
 
   container.innerHTML = `
     <div class="more-wrap">
@@ -490,6 +508,7 @@ function renderMoreScreen() {
       <section class="grp">
         <h3 class="grp-h">Stay on top</h3>
         <div class="grp-card">
+          ${finalsRow}
           ${rowHtml({ icon: 'bell', color: '#FF9500', title: 'Notices', sub: 'إعلانات الدفعة', onclick: 'openNotifModal()', end: unread ? `<span class="row-badge">${unread}</span>` : '' })}
           ${rowHtml({ icon: 'calendar', color: '#FF3B30', title: 'Exam calendar', sub: 'كل الكويزات والامتحانات في الشهر', onclick: 'openMonthCalendarModal()' })}
           ${rowHtml({ icon: 'calendarPlus', color: '#0A84FF', title: 'Add to my calendar', sub: 'Google / Apple Calendar (.ics)', onclick: 'exportToCalendar()' })}
@@ -520,12 +539,20 @@ function wireShell() {
   document.querySelectorAll("[data-nav]").forEach(btn => {
     btn.addEventListener("click", () => {
       const nav = btn.getAttribute("data-nav");
-      if ((VIEW_TAB[activeView] || 'today') === nav && activeView !== 'quiz-guide') {
+      const sidebar = btn.classList.contains("sb-item");
+      const here = sidebar && activeView === 'finals' ? 'finals' : (VIEW_TAB[activeView] || 'today');
+      if (here === nav && activeView !== 'quiz-guide') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
+      // Once classes are over, the phone's Week tab opens on the finals
+      if (nav === 'week' && !sidebar && finalsTakeover()) return setView('finals');
       setView(nav === 'today' ? 'day' : nav === 'study' ? lastStudyView : nav);
     });
+  });
+
+  document.querySelectorAll("[data-week]").forEach(btn => {
+    btn.addEventListener("click", () => setView(btn.getAttribute("data-week")));
   });
 
   document.querySelectorAll("[data-study]").forEach(btn => {
