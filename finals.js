@@ -100,6 +100,9 @@ function finalOnDay(dayName) {
 
 /* ---------- Cards ---------- */
 
+// Marketing is the one course with a question bank (testbank.js)
+const canPractise = (f) => f.code === 'GEN G119' && (window.marketingQuiz1Questions || []).length > 0;
+
 function finalsHeroHtml(st) {
   if (!st.next) {
     return `
@@ -132,6 +135,7 @@ function finalsHeroHtml(st) {
       </div>
       ${w.live ? `<div class="now-bar" role="progressbar" aria-valuenow="${w.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${w.pct}%"></i></div>` : ''}
       <div class="now-actions">
+        ${canPractise(f) ? `<button class="now-room now-cta" onclick="openMarketingQuizArenaModal(null, 'all')">${icon('target')}<span>Practice</span></button>` : ''}
         ${f.room ? `<button class="now-room" data-room="${escHtml(f.room)}" onclick="showRoomDetails(this.dataset.room)">${icon('pin')}<span>${escHtml(f.room)}</span></button>` : ''}
         <button class="${f.room ? 'now-ghost' : 'now-room'}" onclick="openQuizPreparationGuide('${escHtml(f.id)}')">${f.room ? '' : icon('check')}<span>Revision list</span></button>
         ${drive.folder ? `<a class="now-ghost" href="${escHtml(drive.folder)}" target="_blank" rel="noopener noreferrer">Materials</a>` : ''}
@@ -207,7 +211,7 @@ function finalCardHtml(f, i, st) {
         <button class="fx-chip is-main" onclick="openQuizPreparationGuide('${escHtml(f.id)}')">${icon('check')}<span>Revise · ${p.pct}%</span></button>
         ${drive.folder ? link(drive.folder, 'folder', 'Materials') : ''}
         ${ownPast ? link(drive.exams, 'archive', 'Past exams') : ''}
-        ${f.code === 'GEN G119' && (window.marketingQuiz1Questions || []).length ? `<button class="fx-chip" onclick="openMarketingQuizArenaModal(null, 'all')">${icon('target')}<span>Practice</span></button>` : ''}
+        ${canPractise(f) ? `<button class="fx-chip" onclick="openMarketingQuizArenaModal(null, 'all')">${icon('target')}<span>Practice</span></button>` : ''}
         <button class="fx-chip" onclick="openCourseCapsule('${escHtml(f.code)}')">${icon('book')}<span>Course</span></button>
       </div>`;
   }

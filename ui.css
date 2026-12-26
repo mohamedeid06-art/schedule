@@ -401,6 +401,8 @@ body[data-tab="today"] .up-next-hero { display: none !important; }
 .now-ghost { background: transparent; border: 1px solid rgba(255, 255, 255, 0.4); }
 .now-room:active, .now-ghost:active { transform: scale(0.95); }
 .now-room:hover, .now-ghost:hover { background: rgba(255, 255, 255, 0.3); }
+/* the card's main action */
+.now-room.now-cta, .now-room.now-cta:hover { background: #fff; color: color-mix(in srgb, var(--c) 68%, #000); font-weight: 700; text-shadow: none; }
 .now-next {
   display: flex; align-items: center; gap: 10px; margin-top: 16px;
   background: rgba(255, 255, 255, 0.15); border-radius: 14px; padding: 11px 14px;
