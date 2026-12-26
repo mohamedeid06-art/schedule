@@ -6,7 +6,7 @@ try {
   // push notifications unavailable; caching below still works
 }
 // في ملف sw.js غير اسم الكاش لـ v2 أو v3
-const CACHE_NAME = 'cufe-me1-v44';
+const CACHE_NAME = 'cufe-me1-v45';
 const ASSETS = [
   './',
   './index.html',
@@ -37,6 +37,10 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   // تجاهل أي طلب مش GET أو أي رابط خارجي مش تابع لنفس النطاق (زي Google Drive)
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) {
+    return;
+  }
+  // The study group's page is behind a password: never keep a copy of it.
+  if (new URL(e.request.url).pathname.startsWith('/api/vault')) {
     return;
   }
 

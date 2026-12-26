@@ -51,6 +51,7 @@ export default {
     const adminHost = isAdminHost(url.hostname, env);
     try {
       if (url.pathname === '/api/content.js') return await contentScript(request, env);
+      if (url.pathname === '/api/vault' || url.pathname.startsWith('/api/vault/')) return await vault(request, env, url);
       if (url.pathname.startsWith('/api/')) {
         if (!adminHost) return json({ error: 'not_found' }, 404);
         return await api(request, env, url);
@@ -172,6 +173,70 @@ async function contentScript(request, env) {
     '  window.MECHA30_CONTENT_REV = ' + JSON.stringify(rev) + ';\n' +
     '})();\n';
   return new Response(body, { headers });
+}
+
+// ---------------------------------------------------------------- the study group's page
+// vault.js opens it from the test bank. Its questions, its PDF and the password
+// hash are rows of the vault table (see migrations/0007), never files here.
+
+const VAULT_DAYS = 60;
+
+// Long values are split into name:000, name:001, … to stay under D1's statement size.
+async function vaultParts(env, name) {
+  const { results } = await env.DB.prepare('SELECT value FROM vault WHERE key >= ? AND key < ? ORDER BY key')
+    .bind(name + ':', name + ';').all();
+  return results.map((r) => r.value).join('');
+}
+
+// A pass is "<expiry>.<signature>", signed with the password hash, so a new password locks everyone out.
+async function vaultSignature(secret, expires) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return hex(await crypto.subtle.sign('HMAC', key, enc.encode('vault:' + expires)));
+}
+async function vaultPassOk(secret, token) {
+  const [expires, signature] = String(token || '').split('.');
+  if (!(Number(expires) > Date.now()) || !signature) return false;
+  return safeEqual(signature, await vaultSignature(secret, expires));
+}
+
+async function vault(request, env, url) {
+  const row = await env.DB.prepare("SELECT value FROM vault WHERE key = 'auth'").first();
+  if (!row) fail(404, 'not_found', 'الصفحة لسه مش جاهزة.');
+  const { salt, hash } = JSON.parse(row.value);
+
+  if (request.method === 'GET' && url.pathname === '/api/vault/ch6.pdf') {
+    if (!(await vaultPassOk(hash, url.searchParams.get('t')))) fail(401, 'locked', 'افتح الصفحة السرية تاني وبعدين نزّل الملف.');
+    const b64 = await vaultParts(env, 'pdf');
+    if (!b64) fail(404, 'not_found', 'الملف لسه مترفعش.');
+    const text = atob(b64);
+    const bytes = new Uint8Array(text.length);
+    for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+    return new Response(bytes, { headers: {
+      'Content-Type': 'application/pdf', 'Content-Disposition': 'inline; filename="marketing-ch6-summary.pdf"',
+      'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex'
+    } });
+  }
+
+  if (request.method !== 'POST' || url.pathname !== '/api/vault') fail(404, 'not_found');
+  const origin = request.headers.get('Origin');
+  if (origin && origin !== url.origin) fail(403, 'bad_origin');
+  if (!(request.headers.get('Content-Type') || '').startsWith('application/json')) fail(415, 'json_only');
+  const body = await readJson(request);
+
+  let token = String(body.token || '');
+  if (typeof body.password === 'string') {
+    const who = 'v:' + (request.headers.get('CF-Connecting-IP') || 'local');
+    if (await tooManyAttempts(env, who)) fail(429, 'slow_down', 'محاولات كتير غلط. استنى ربع ساعة وجرّب تاني.');
+    if (!safeEqual(await sha256(salt + ':' + body.password.trim().toLowerCase()), hash)) {
+      await noteFailure(env, who);
+      fail(401, 'bad_password', 'الباسورد غلط يا نجم! ركّز كده 😂');
+    }
+    const expires = Date.now() + VAULT_DAYS * 864e5;
+    token = expires + '.' + (await vaultSignature(hash, expires));
+  } else if (!(await vaultPassOk(hash, token))) {
+    fail(401, 'locked', 'اكتب الباسورد تاني.');
+  }
+  return json({ token, content: JSON.parse((await vaultParts(env, 'content')) || 'null') });
 }
 
 // ---------------------------------------------------------------- crypto helpers

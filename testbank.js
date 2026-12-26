@@ -3,6 +3,8 @@
    Questions: window.marketingQuiz1Questions … 6Questions (data.js, or the
    dashboard). Loads after app.js; the openMarketing…Modal names at the bottom
    are what the rest of the site calls. Progress stays in this browser.
+   vault.js (3 taps on the course code) runs its own question sets through
+   openStudySet, and each of its questions carries its own `uid`.
    ========================================================================== */
 (() => {
   const STORE = 'cufe_testbank_v1';   // { a: { "chapter:id": chosen option }, f: { "chapter:id": 1 } }
@@ -68,6 +70,7 @@
   }
   // Question ids restart in every chapter, so the key carries the chapter too.
   function key(q) {
+    if (q.uid) return q.uid;
     if (q.id != null) return `${q.chapter}:${q.id}`;
     let h = 0;
     for (const c of String(q.question)) h = (h * 31 + c.charCodeAt(0)) | 0;
@@ -87,19 +90,21 @@
   }
 
   /* ---------- the final in progress ---------- */
+  // A set from vault.js keeps its final apart from the test bank's.
+  const finalKey = () => (tb.set && tb.set.store) || FINAL;
   function saveFinal() {
     const r = tb.run;
     if (!r || !r.final || r.done) return;
     const picks = r.list.map((q, k) => (r.picks[k] === undefined ? null : r.picks[k]));
-    try { localStorage.setItem(FINAL, JSON.stringify({ keys: r.list.map(key), picks, i: r.i, began: r.began, endAt: r.endAt })); } catch (e) { /* the exam runs, it just won't survive a reload */ }
+    try { localStorage.setItem(finalKey(), JSON.stringify({ keys: r.list.map(key), picks, i: r.i, began: r.began, endAt: r.endAt })); } catch (e) { /* the exam runs, it just won't survive a reload */ }
   }
-  function dropFinal() { try { localStorage.removeItem(FINAL); } catch (e) { /* nothing was saved */ } }
+  function dropFinal() { try { localStorage.removeItem(finalKey()); } catch (e) { /* nothing was saved */ } }
   // The saved attempt with its questions looked up again, or null.
   function readFinal() {
     let v;
-    try { v = JSON.parse(localStorage.getItem(FINAL)); } catch (e) { return null; }
+    try { v = JSON.parse(localStorage.getItem(finalKey())); } catch (e) { return null; }
     if (!v || !Array.isArray(v.keys) || !Array.isArray(v.picks) || !(v.endAt > v.began)) return null;
-    const byKey = new Map(pool('all').map((q) => [key(q), q]));
+    const byKey = new Map(((tb.set && tb.set.pool) || pool('all')).map((q) => [key(q), q]));
     const list = [];
     const picks = [];
     v.keys.forEach((k, n) => {
@@ -114,7 +119,7 @@
   const answeredIn = (picks) => picks.filter((p) => p !== undefined).length;
 
   /* ---------- state ---------- */
-  const tb = { scope: 'all', screen: '', run: null, map: false, filter: 'wrong', again: [], shown: null, timer: 0 };
+  const tb = { scope: 'all', screen: '', run: null, map: false, filter: 'wrong', again: [], shown: null, timer: 0, set: null };
   const wide = window.matchMedia('(min-width: 1024px)');
   const root = () => document.getElementById('marketingQuiz2Modal');
 
@@ -141,6 +146,7 @@
   }
 
   function showStart() {
+    if (tb.set) { closeSim(true); return; }   // a set from vault.js goes back to its own page
     stopTimer();
     const same = tb.screen === 'start';
     tb.run = null; tb.screen = 'start'; tb.map = false;
@@ -157,7 +163,7 @@
     paint(`
       <div class="tb-top">
         <button type="button" class="tb-x" data-act="close" aria-label="Close simulator"><i>${icon('x', 18, 2.2)}</i></button>
-        <span class="tb-pill">GEN G119 · Marketing</span>
+        <button type="button" class="tb-pill" data-act="secret">GEN G119 · Marketing</button>
       </div>
       <div class="tb-scroll" data-scroll>
         <div class="tb-col">
@@ -206,12 +212,13 @@
   }
 
   // All chapters is the final: the same share of every chapter, mixed together.
+  // A set from vault.js makes its own questions.
   function startExam() {
-    const final = tb.scope === 'all';
-    const rules = final ? EXAM_ALL : EXAM_ONE;
-    const questions = final
-      ? shuffle(NUMBERS.flatMap((c) => shuffle(chapterPool(c)).slice(0, rules.perChapter)))
-      : shuffle(pool(tb.scope)).slice(0, rules.count);
+    const final = tb.set ? true : tb.scope === 'all';
+    const rules = tb.set ? tb.set.rules : final ? EXAM_ALL : EXAM_ONE;
+    const questions = tb.set ? tb.set.make()
+      : final ? shuffle(NUMBERS.flatMap((c) => shuffle(chapterPool(c)).slice(0, rules.perChapter)))
+        : shuffle(pool(tb.scope)).slice(0, rules.count);
     if (!questions.length) { showStart(); return; }
     const old = final && readFinal();
     if (old && answeredIn(old.picks) && !confirm('عندك فاينل محفوظ، ولو بدأت واحد جديد هيتمسح. تبدأ جديد؟')) {
@@ -220,7 +227,8 @@
     }
     stopTimer();
     const now = Date.now();
-    tb.run = { mode: 'exam', final, name: final ? 'Final' : scopeName(), list: questions, picks: [], i: 0, done: false, rules, began: now, endAt: now + rules.seconds * 1000 };
+    const name = tb.set ? tb.set.name : final ? 'Final' : scopeName();
+    tb.run = { mode: 'exam', final, name, list: questions, picks: [], i: 0, done: false, rules, began: now, endAt: now + rules.seconds * 1000 };
     tb.map = false;
     saveFinal();
     showQuiz();
@@ -233,7 +241,7 @@
     if (!a) { dropFinal(); showStart(); return; }
     stopTimer();
     tb.scope = 'all';
-    tb.run = { mode: 'exam', final: true, name: 'Final', list: a.list, picks: a.picks, i: a.i, done: false, rules: EXAM_ALL, began: a.began, endAt: a.endAt };
+    tb.run = { mode: 'exam', final: true, name: tb.set ? tb.set.name : 'Final', list: a.list, picks: a.picks, i: a.i, done: false, rules: tb.set ? tb.set.rules : EXAM_ALL, began: a.began, endAt: a.endAt };
     tb.map = false;
     if (secondsLeft() <= 0) { submit(true); return; }
     showQuiz();
@@ -256,6 +264,16 @@
   }
 
   /* ---------- question screen ---------- */
+  // "بصمجة": in vault.js's practice sets, the words to remember are marked in the question.
+  function questionText(q) {
+    const text = String(q.question);
+    const on = q.hl && tb.set && tb.set.highlight && tb.run.mode === 'practice' && tb.set.highlight();
+    const at = on ? text.toLowerCase().indexOf(String(q.hl).toLowerCase()) : -1;
+    if (at < 0) return esc(text);
+    const end = at + String(q.hl).length;
+    return `${esc(text.slice(0, at))}<mark class="tb-key">${esc(text.slice(at, end))}</mark>${esc(text.slice(end))}`;
+  }
+
   function cells() {
     const r = tb.run;
     return r.list.map((q, k) => {
@@ -336,7 +354,7 @@
 
     const side = wide.matches ? `
       <aside class="tb-side">
-        <button type="button" class="tb-side-back" data-act="start">${icon('left', 20, 2.2)} Test Bank</button>
+        <button type="button" class="tb-side-back" data-act="start">${icon('left', 20, 2.2)} ${tb.set ? 'Back' : 'Test Bank'}</button>
         <div class="tb-side-head">
           <span class="tb-pill">GEN G119</span>
           <p class="tb-side-title">${r.final ? 'Final exam' : `${r.name} · ${exam ? 'Exam' : 'Practice'}`}</p>
@@ -357,7 +375,7 @@
               ? `<span class="tb-slot"><button type="button" class="tb-x" data-act="start" aria-label="Leave the exam"><i>${icon('x', 18, 2.2)}</i></button></span>
                  <div class="tb-bar-mid">${clock}<small>Time left</small></div>
                  <span class="tb-slot end"><button type="button" class="tb-link" data-act="submit">Submit</button></span>`
-              : `<button type="button" class="tb-back" data-act="start" aria-label="Back to Test Bank">${icon('left', 24, 2.2)}</button>
+              : `<button type="button" class="tb-back" data-act="start" aria-label="Back">${icon('left', 24, 2.2)}</button>
                  <div class="tb-bar-mid"><strong>${position}</strong><small>${r.name} · Practice</small></div>
                  <button type="button" class="tb-flag-btn" ${flagAttrs}>${icon('flag', 21)}</button>`}
           </div>
@@ -368,7 +386,7 @@
                 <span>${exam ? `Question ${position} · ${kind}` : `${mixed ? `Ch ${q.chapter} · ` : ''}${kind}${q.pageRef ? ` · Book page ${esc(q.pageRef)}` : ''}`}</span>
                 <button type="button" class="tb-flag-chip" ${flagAttrs}>${icon('flag', 17)} Flag</button>
               </div>
-              <p class="tb-qtext" dir="auto">${esc(q.question)}</p>
+              <p class="tb-qtext" dir="auto">${questionText(q)}</p>
               <div class="tb-opts">${options}</div>
               ${feedback}
               ${exam ? `<p class="tb-hint">${ar('النتيجة بتظهر بعد ما تسلّم')}</p>` : ''}
@@ -455,6 +473,10 @@
     stopTimer();
     r.list.forEach((q, k) => { if (r.picks[k] !== undefined) store.a[key(q)] = r.picks[k]; });
     save();
+    if (tb.set && tb.set.onResult) {
+      const s = score();
+      tb.set.onResult({ right: s.right, total: s.counted.length, marks: Math.round((s.right / s.counted.length) * r.rules.marks * 10) / 10, outOf: r.rules.marks });
+    }
     showResults(true);
   }
 
@@ -487,7 +509,7 @@
     }).filter(Boolean);
     const again = s.exam
       ? '<button type="button" class="tb-btn" data-act="exam">New exam</button>'
-      : '<button type="button" class="tb-btn" data-act="start">Back to Test Bank</button>';
+      : `<button type="button" class="tb-btn" data-act="start">${tb.set ? 'Back' : 'Back to Test Bank'}</button>`;
 
     paint(`
       ${topBar(`<button type="button" class="tb-x" data-act="start" aria-label="Close results"><i>${icon('x', 18, 2.2)}</i></button>`, s.exam ? 'Results' : 'Practice summary')}
@@ -581,6 +603,15 @@
     return confirm(r.final ? 'تخرج من الفاينل؟ إجاباتك محفوظة وتقدر تكمّل، بس الوقت هيفضل ماشي.' : 'هتخرج من الامتحان؟ إجاباتك مش هتتسجل.');
   }
 
+  // Three quick taps on the course code open the study group's page (vault.js).
+  let taps = [];
+  function secretTap() {
+    const now = Date.now();
+    taps = taps.filter((t) => now - t < 1800).concat(now);
+    buzz(taps.length >= 3 ? 'heavy' : 'light');
+    if (taps.length >= 3 && typeof window.openVault === 'function') { taps = []; window.openVault(); }
+  }
+
   function onClick(e) {
     const b = e.target.closest('[data-act]');
     if (!b || b.disabled) return;
@@ -608,7 +639,8 @@
       review: () => { tb.filter = score().missed.length ? 'wrong' : 'all'; showReview('run'); },
       filter: () => { tb.filter = v; showReview('run'); },
       results: () => showResults(false),
-      again: () => startPractice(tb.again, 'My mistakes')
+      again: () => startPractice(tb.again, 'My mistakes'),
+      secret: () => secretTap()
     };
     if (actions[b.dataset.act]) actions[b.dataset.act]();
   }
@@ -643,13 +675,10 @@
     document.body.classList.toggle('modal-open', on);
   }
 
-  function openSim(mode = null, chapter = 4) {
-    buzz('heavy');
-    const scope = toScope(chapter);
-    if (!pool(scope).length) { alert('بنك أسئلة الماركتنج غير محمل بعد!'); return; }
-    if (root() && !closeSim()) return;
+  // An empty simulator on top of the page, replacing one that is already open.
+  function mount() {
+    if (root() && !closeSim()) return false;
     load();
-    tb.scope = scope;
     const el = document.createElement('div');
     el.id = 'marketingQuiz2Modal';
     el.className = 'tb';
@@ -661,20 +690,41 @@
     document.body.appendChild(el);
     lockPage(true);
     document.addEventListener('keydown', onKey);
+    return true;
+  }
+
+  function openSim(mode = null, chapter = 4) {
+    buzz('heavy');
+    const scope = toScope(chapter);
+    if (!pool(scope).length) { alert('بنك أسئلة الماركتنج غير محمل بعد!'); return; }
+    if (!mount()) return;
+    tb.scope = scope;
     if (mode === 'exam') startExam();
     else if (mode === 'practice') startPractice();
     else showStart();
   }
 
-  function closeSim() {
+  // A question set from vault.js: { name, mode: 'practice'|'exam', list, resume,
+  // highlight(), and for the exam: rules, make(), store, pool, onResult() }.
+  function openSet(set) {
+    if (!mount()) return;
+    tb.set = set;
+    tb.scope = 'all';
+    if (set.mode !== 'exam') startPractice(set.list, set.name, set.resume);
+    else if (set.resume) resumeFinal();
+    else startExam();
+  }
+
+  function closeSim(force) {
     const el = root();
     if (!el) return true;
-    if (!canLeave()) return false;
+    if (!force && !canLeave()) return false;
     stopTimer();
     el.remove();
     document.removeEventListener('keydown', onKey);
     lockPage(false);
-    tb.run = null; tb.screen = ''; tb.map = false;
+    tb.run = null; tb.screen = ''; tb.map = false; tb.set = null;
+    document.dispatchEvent(new CustomEvent('testbank:closed'));
     return true;
   }
 
@@ -686,6 +736,7 @@
     if (name && typeof window[name[1]] === 'function') { e.preventDefault(); window[name[1]](); }
   }, true);
 
+  window.openStudySet = (set) => { openSet(set); };
   // These are also used as javascript: links, so none of them may return a value.
   window.openMarketingQuizArenaModal = (mode = null, chapter = 'all') => openSim(mode, chapter);
   window.openMarketingQuiz1Modal = (mode = null) => openSim(mode, 1);
