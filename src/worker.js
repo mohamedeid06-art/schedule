@@ -205,7 +205,7 @@ async function vault(request, env, url) {
   const { salt, hash } = JSON.parse(row.value);
 
   if (request.method === 'GET' && url.pathname === '/api/vault/ch6.pdf') {
-    if (!(await vaultPassOk(hash, url.searchParams.get('t')))) fail(401, 'locked', 'افتح الصفحة السرية تاني وبعدين نزّل الملف.');
+    if (!(await vaultPassOk(hash, url.searchParams.get('t')))) fail(401, 'locked', 'سجّل الدخول تاني وبعدين نزّل الملف.');
     const b64 = await vaultParts(env, 'pdf');
     if (!b64) fail(404, 'not_found', 'الملف لسه مترفعش.');
     const text = atob(b64);
@@ -229,12 +229,12 @@ async function vault(request, env, url) {
     if (await tooManyAttempts(env, who)) fail(429, 'slow_down', 'محاولات كتير غلط. استنى ربع ساعة وجرّب تاني.');
     if (!safeEqual(await sha256(salt + ':' + body.password.trim().toLowerCase()), hash)) {
       await noteFailure(env, who);
-      fail(401, 'bad_password', 'الباسورد غلط يا نجم! ركّز كده 😂');
+      fail(401, 'bad_password', 'كلمة السر غلط.');
     }
     const expires = Date.now() + VAULT_DAYS * 864e5;
     token = expires + '.' + (await vaultSignature(hash, expires));
   } else if (!(await vaultPassOk(hash, token))) {
-    fail(401, 'locked', 'اكتب الباسورد تاني.');
+    fail(401, 'locked', 'اكتب كلمة السر تاني.');
   }
   return json({ token, content: JSON.parse((await vaultParts(env, 'content')) || 'null') });
 }

@@ -18,7 +18,8 @@
     x: '<path d="M18 6 6 18M6 6l12 12"/>',
     lock: '<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
     back: '<path d="m9 18 6-6-6-6"/>',
-    open: '<path d="m15 18-6-6 6-6"/>'
+    open: '<path d="m15 18-6-6 6-6"/>',
+    shield: '<path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6z"/>'
   };
 
   const icon = (name) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
@@ -329,6 +330,7 @@
     write(KEY, data);
   }
 
+  // Anyone who finds it by mistake should see only a dull admin sign-in.
   function gate() {
     const el = document.createElement('div');
     el.id = 'vaultGate';
@@ -339,13 +341,13 @@
     el.setAttribute('aria-modal', 'true');
     el.setAttribute('aria-labelledby', 'vaultGateTitle');
     el.innerHTML = `<form class="v-gate-card" novalidate>
-      <div class="v-gate-icon">${icon('lock')}</div>
-      <h2 id="vaultGateTitle">الصفحة السرية</h2>
-      <p>اكتب الباسورد يا صاحبي 👀</p>
-      <input type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="الباسورد" dir="ltr">
+      <div class="v-gate-icon">${icon('shield')}</div>
+      <h2 id="vaultGateTitle">صفحة الأدمنز</h2>
+      <p>الدخول للأدمنز فقط</p>
+      <input type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="كلمة السر" placeholder="كلمة السر" dir="ltr">
       <p class="v-gate-error" role="alert"></p>
-      <button type="submit" class="v-btn solid">افتح</button>
-      <button type="button" class="v-gate-cancel">مش دلوقتي</button>
+      <button type="submit" class="v-btn solid">دخول</button>
+      <button type="button" class="v-gate-cancel">رجوع</button>
     </form>`;
     const form = el.querySelector('form');
     const input = el.querySelector('input');
@@ -371,7 +373,7 @@
       } catch (err) {
         error.textContent = err.message;
         button.disabled = false;
-        button.textContent = 'افتح';
+        button.textContent = 'دخول';
         form.classList.remove('shake');
         void form.offsetWidth;   // restart the animation
         form.classList.add('shake');
