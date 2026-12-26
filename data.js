@@ -3306,7 +3306,7 @@ const marketingQuiz2Questions = [
     ],
     "answer": 1,
     "pageRef": 40,
-    "explanation": "التيست بانك معتبرها False، بس الاسلايدات بتقول إن الـ mission بيتحول لأهداف تفصيلية لكل مستوى في الإدارة. الإجابة دي محتاجة مراجعة.",
+    "explanation": "ملحوظة: التيست بانك معتبرها False، بس الصح على الأغلب True. السلايدات بتقول إن الـ mission بيتحول لأهداف تفصيلية لكل مستوى في الإدارة.",
     "slide": 8
   },
   {
@@ -3540,7 +3540,7 @@ const marketingQuiz2Questions = [
     ],
     "answer": 1,
     "pageRef": 52,
-    "explanation": "التيست بانك معتبرها False، بس المعروف في المنهج إن الـ 4Ps وجهة نظر البائع، وعلشان كده اتعمل الـ 4Cs للمشتري. الإجابة دي محتاجة مراجعة."
+    "explanation": "ملحوظة: التيست بانك معتبرها False، بس الصح على الأغلب True. الـ 4Ps بتعبّر عن وجهة نظر البائع، والـ 4Cs هي وجهة نظر المشتري."
   },
   {
     "id": 100,
@@ -3552,7 +3552,7 @@ const marketingQuiz2Questions = [
     ],
     "answer": 1,
     "pageRef": 53,
-    "explanation": "التيست بانك معتبرها False، بس رسمة الاسلايدات بتقول إن وظائف إدارة التسويق هي analysis, planning, implementation, control. الإجابة دي محتاجة مراجعة.",
+    "explanation": "ملحوظة: التيست بانك معتبرها False، بس الصح True. رسمة السلايدات بتقول إن وظائف إدارة التسويق الأربعة هي analysis, planning, implementation, control.",
     "slide": 34
   },
   {
@@ -5908,7 +5908,7 @@ const marketingQuiz1Questions = [
     ],
     "answer": 0,
     "pageRef": 3,
-    "explanation": "التيست بانك معتبرها market offering (اللي الشركة بتقدمه علشان تشبع الاحتياج). خد بالك: الاسلايدات بتعرّف \"مجموعة المنافع اللي الشركة بتوعد بيها\" إنها value proposition.",
+    "explanation": "ملحوظة: التيست بانك معتبرها market offering، بس الصح حسب السلايدات هو value proposition: مجموعة المنافع اللي الشركة بتوعد العميل بيها علشان تشبع احتياجه.",
     "slide": 13
   },
   {
@@ -8020,7 +8020,7 @@ const marketingQuiz6Questions = [
   { "id": 65, "type": "mcq", "question": "When Jerry, a purchasing agent, was looking for ice cream suppliers for JT' Frozen Treats, he got bids from the top two dairies in the area as opposed to all the available suppliers. What type of a decision does he have to make?", "options": ["Programmed", "Intuition", "Judgement", "Satisficing", "Optimizing"], "answer": 3, "pageRef": 221, "explanation": "اكتفى بعرضين بدل كل الموردين = satisficing.", "slide": 19 },
   { "id": 66, "type": "mcq", "question": "Paramount Kitchen Countertops decides to ask three advertising agencies to pitch a proposal to handle the organization's business, instead of asking all of the advertising agencies in the city where this organization's headquarters are located to pitch the account. What type of decision does this represent?", "options": ["Programmed", "Nonprogrammed", "Satisficing", "Certainty", "Rational"], "answer": 2, "pageRef": 221, "explanation": "طلب عرض من 3 وكالات بس مش كلهم = satisficing.", "slide": 19 },
   { "id": 67, "type": "mcq", "question": "The purchasing manager for Ford Motor Co. decides to call three suppliers of automobile windshields to ask for bids on an order for windshields for a new Ford car, instead of calling fifty possible windshield suppliers for such a bid. What type of decision does this represent for the purchasing manager?", "options": ["Nonprogrammed", "Illusion of control", "Certainty", "Programmed", "Satisficing"], "answer": 4, "pageRef": 221, "explanation": "كلم 3 موردين بدل 50 = satisficing.", "slide": 19 },
-  { "id": 68, "type": "mcq", "question": "Which of the following is NOT a reason for managers to pursue a satisficing strategy?", "options": ["Bounded rationality", "Certain future", "Unquantifiable risks", "Considerable ambiguity", "High information costs"], "answer": 2, "pageRef": 221, "explanation": "التيست بانك معلّم Unquantifiable risks، لكن الشرح في نفس الملف بيعتبرها من أسباب الـ satisficing. منطقيًا اللي مش سبب هو Certain future. الإجابة دي محتاجة مراجعة.", "slide": 19 },
+  { "id": 68, "type": "mcq", "question": "Which of the following is NOT a reason for managers to pursue a satisficing strategy?", "options": ["Bounded rationality", "Certain future", "Unquantifiable risks", "Considerable ambiguity", "High information costs"], "answer": 2, "pageRef": 221, "explanation": "ملحوظة: التيست بانك معلّم Unquantifiable risks، بس الصح على الأغلب Certain future. المخاطر اللي متتقاسش (uncertainty) من أسباب الـ satisficing، والمستقبل المضمون مش سبب.", "slide": 13 },
   { "id": 69, "type": "mcq", "question": "Based on the work of March & Simon's Administrative Model, the first step in the managerial decision-making process is to:", "options": ["Choose among alternatives.", "Assess alternatives.", "Implement the chosen alternative.", "Recognize the need for a decision.", "Generate alternatives."], "answer": 3, "pageRef": 222, "explanation": "أول خطوة: تعرف إن فيه احتياج لقرار.", "slide": 21 },
   { "id": 70, "type": "mcq", "question": "Which of the following is NOT one of the four criteria managers use to evaluate the pros and cons of alternative courses of action?", "options": ["Legality", "Rationality", "Economic feasibility", "Practicality", "Ethicalness"], "answer": 1, "pageRef": 224, "explanation": "المعايير الأربعة: legality, ethicalness, economic feasibility, practicality. مفيش \"rationality\".", "slide": 23 },
   { "id": 71, "type": "mcq", "question": "A marketing manager wants to budget the advertising for a new product launch. She is trying to determine the amount of money that her company can afford to spend on advertising this new product. Which criterion of decision-making is this marketing manager focusing?", "options": ["Legality", "Ethicalness", "Economic feasibility", "Practicality", "Unbounded rationality"], "answer": 2, "pageRef": 224, "explanation": "هل الشركة تقدر تصرف المبلغ ده؟ ده معيار economic feasibility.", "slide": 23 },
