@@ -4,8 +4,8 @@
    dashboard). Loads after app.js; the openMarketing…Modal names at the bottom
    are what the rest of the site calls. Progress stays in this browser.
    vault.js (3 taps on the course code) runs its own question sets through
-   openStudySet, and each of its questions carries its own `uid`. Nothing in
-   those is marked before it is handed in.
+   openStudySet, and each of its questions carries its own `uid`. Its group
+   chooses when those are marked: as each is picked, or once handed in.
    ========================================================================== */
 (() => {
   const STORE = 'cufe_testbank_v1';   // { a: { "chapter:id": chosen option }, f: { "chapter:id": 1 } }
@@ -118,6 +118,9 @@
     return list.length ? { list, picks, i: Math.min(Math.max(0, v.i | 0), list.length - 1), began: v.began, endAt: v.endAt } : null;
   }
   const answeredIn = (picks) => picks.filter((p) => p !== undefined).length;
+  // vault.js's choice for its own sets, read when a run starts.
+  const instantSet = () => !!(tb.set && tb.set.instant && tb.set.instant());
+  const shows = (r) => r.mode === 'practice' || !!r.instant;
 
   /* ---------- a quiz being answered ---------- */
   // Kept until it is handed in, so leaving it loses nothing.
@@ -230,12 +233,13 @@
     showQuiz();
   }
 
-  // A set from vault.js: answered like an exam with no clock, so nothing is
-  // marked until it is handed in. `draft` names the storage it waits in.
+  // A set from vault.js: an exam with no clock. Unless its group chose to see each
+  // answer at once, nothing is marked until it is handed in. `draft` names the
+  // storage it waits in.
   function startQuiz(list, name, draft) {
     if (!list.length) { showStart(); return; }
     stopTimer();
-    tb.run = { mode: 'exam', quiz: true, name, list, picks: [], i: 0, done: false, draft: draft || '' };
+    tb.run = { mode: 'exam', quiz: true, instant: instantSet(), name, list, picks: [], i: 0, done: false, draft: draft || '' };
     const old = draft && readDraft(draft);
     if (old && old.picks) {
       tb.run.picks = list.map((q) => { const p = old.picks[key(q)]; return Number.isInteger(p) && p >= 0 && p < q.options.length ? p : undefined; });
@@ -262,7 +266,7 @@
     stopTimer();
     const now = Date.now();
     const name = tb.set ? tb.set.name : final ? 'Final' : scopeName();
-    tb.run = { mode: 'exam', final, name, list: questions, picks: [], i: 0, done: false, rules, began: now, endAt: now + rules.seconds * 1000 };
+    tb.run = { mode: 'exam', final, instant: instantSet(), name, list: questions, picks: [], i: 0, done: false, rules, began: now, endAt: now + rules.seconds * 1000 };
     tb.map = false;
     saveFinal();
     showQuiz();
@@ -275,7 +279,7 @@
     if (!a) { dropFinal(); showStart(); return; }
     stopTimer();
     tb.scope = 'all';
-    tb.run = { mode: 'exam', final: true, name: tb.set ? tb.set.name : 'Final', list: a.list, picks: a.picks, i: a.i, done: false, rules: tb.set ? tb.set.rules : EXAM_ALL, began: a.began, endAt: a.endAt };
+    tb.run = { mode: 'exam', final: true, instant: instantSet(), name: tb.set ? tb.set.name : 'Final', list: a.list, picks: a.picks, i: a.i, done: false, rules: tb.set ? tb.set.rules : EXAM_ALL, began: a.began, endAt: a.endAt };
     tb.map = false;
     if (secondsLeft() <= 0) { submit(true); return; }
     showQuiz();
@@ -315,7 +319,7 @@
       let cls = 'tb-cell';
       let state = 'not answered';
       if (p !== undefined) {
-        if (r.mode === 'exam') { cls += ' done'; state = 'answered'; }
+        if (!shows(r)) { cls += ' done'; state = 'answered'; }
         else if (p === q.answer) { cls += ' right'; state = 'correct'; }
         else { cls += ' wrong'; state = 'wrong'; }
       }
@@ -328,6 +332,7 @@
   function sheet() {
     const r = tb.run;
     const exam = r.mode === 'exam';
+    const open = shows(r);
     const answered = answeredCount();
     const right = r.list.filter((q, k) => r.picks[k] === q.answer).length;
     const flags = r.list.filter(flagged).length;
@@ -338,14 +343,14 @@
       <div class="tb-sheet" role="dialog" aria-label="All questions">
         <div class="tb-grab"></div>
         <div class="tb-sheet-head"><h2>All questions</h2><button type="button" class="tb-link" data-act="mapclose">Done</button></div>
-        <p class="tb-sum">${exam ? `${answered} answered · ${left} left` : `${answered} answered · ${right} correct · ${answered - right} wrong`} · ${flags} flagged</p>
+        <p class="tb-sum">${open ? `${answered} answered · ${right} correct · ${answered - right} wrong` : `${answered} answered · ${left} left`} · ${flags} flagged</p>
         <div class="tb-legend">
-          ${exam ? dot('done', 'Answered') : dot('right', 'Correct') + dot('wrong', 'Wrong')}
+          ${open ? dot('right', 'Correct') + dot('wrong', 'Wrong') : dot('done', 'Answered')}
           ${dot('empty', 'Not answered')}${dot('flag', 'Flagged')}${exam ? dot('now', 'Current') : ''}
         </div>
         <div class="tb-grid">${cells()}</div>
         ${exam
-          ? `${left ? `<p class="tb-hint">${ar(leftLine(left))}</p>` : ''}<button type="button" class="tb-btn primary" data-act="submit">Submit ${r.quiz ? 'quiz' : 'exam'}</button>`
+          ? `${left ? `<p class="tb-hint">${ar(leftLine(left))}</p>` : ''}<button type="button" class="tb-btn primary" data-act="submit">${r.quiz ? (r.instant ? 'Finish' : 'Submit quiz') : 'Submit exam'}</button>`
           : `<button type="button" class="tb-btn fill" data-act="finish">Finish and see my score</button>`}
       </div>`;
   }
@@ -358,6 +363,8 @@
     tb.shown = q;
     const exam = r.mode === 'exam';
     const timed = exam && !r.quiz;
+    const open = shows(r);
+    const done = r.quiz && r.instant ? 'Finish' : 'Submit';   // nothing is left to hand in when each answer was seen
     const pick = r.picks[r.i];
     const answered = pick !== undefined;
     const last = r.i === r.list.length - 1;
@@ -371,7 +378,7 @@
     const options = q.options.map((text, k) => {
       let cls = 'tb-opt';
       let mark = '';
-      if (answered && !exam) {
+      if (answered && open) {
         if (k === q.answer) { cls += ' right'; mark = `<span class="tb-mark" role="img" aria-label="Correct answer">${icon('check', 20, 2.4)}</span>`; }
         else if (k === pick) { cls += ' wrong'; mark = `<span class="tb-mark" role="img" aria-label="Wrong">${icon('x', 20, 2.4)}</span>`; }
         else cls += ' dim';
@@ -379,7 +386,7 @@
       return `<button type="button" class="${cls}" data-act="pick" data-v="${k}" aria-pressed="${k === pick}"><b>${letters.charAt(k)}</b><span dir="auto">${esc(text)}</span>${mark}</button>`;
     }).join('');
 
-    const feedback = !exam && answered
+    const feedback = open && answered
       ? `<div class="tb-feedback ${pick === q.answer ? 'right' : 'wrong'}" role="status"><strong>${pick === q.answer ? 'Correct' : 'Not quite'}</strong>${ar(pick === q.answer ? 'إجابة صحيحة' : `الإجابة الصحيحة هي (${letters.charAt(q.answer)})`)}</div>${pick === q.answer ? '' : why(q)}`
       : '';
 
@@ -395,7 +402,7 @@
           <p class="tb-side-title">${r.final ? 'Final exam' : r.quiz ? r.name : `${r.name} · ${exam ? 'Exam' : 'Practice'}`}</p>
           ${timed
             ? `<div class="tb-side-clock">${clock}<small>Time left</small></div><button type="button" class="tb-btn primary" data-act="submit">Submit exam</button>`
-            : `<p class="tb-side-pos">${position}</p><div class="tb-track"><i style="width:${progress}%"></i></div>${exam ? '<button type="button" class="tb-btn primary" data-act="submit">Submit</button>' : ''}`}
+            : `<p class="tb-side-pos">${position}</p><div class="tb-track"><i style="width:${progress}%"></i></div>${exam ? `<button type="button" class="tb-btn primary" data-act="submit">${done}</button>` : ''}`}
         </div>
         <div class="tb-side-map">${cells()}</div>
         ${exam ? '' : '<button type="button" class="tb-btn fill" data-act="finish">Finish and see my score</button>'}
@@ -409,7 +416,7 @@
             ${exam
               ? `<span class="tb-slot"><button type="button" class="tb-x" data-act="start" aria-label="${r.quiz ? 'Back' : 'Leave the exam'}"><i>${icon('x', 18, 2.2)}</i></button></span>
                  <div class="tb-bar-mid">${timed ? `${clock}<small>Time left</small>` : `<strong>${position}</strong><small>${r.name}</small>`}</div>
-                 <span class="tb-slot end"><button type="button" class="tb-link" data-act="submit">Submit</button></span>`
+                 <span class="tb-slot end"><button type="button" class="tb-link" data-act="submit">${done}</button></span>`
               : `<button type="button" class="tb-back" data-act="start" aria-label="Back">${icon('left', 24, 2.2)}</button>
                  <div class="tb-bar-mid"><strong>${position}</strong><small>${r.name} · Practice</small></div>
                  <button type="button" class="tb-flag-btn" ${flagAttrs}>${icon('flag', 21)}</button>`}
@@ -424,10 +431,10 @@
               <p class="tb-qtext" dir="auto">${questionText(q)}</p>
               <div class="tb-opts">${options}</div>
               ${feedback}
-              ${exam ? `<p class="tb-hint">${ar(r.quiz ? 'الإجابات بتظهر بعد ما تسلّم' : 'النتيجة بتظهر بعد ما تسلّم')}</p>` : ''}
+              ${exam && !open ? `<p class="tb-hint">${ar(r.quiz ? 'الإجابات بتظهر بعد ما تسلّم' : 'النتيجة بتظهر بعد ما تسلّم')}</p>` : ''}
               <div class="tb-desk-nav">
                 <button type="button" class="tb-btn fill" data-act="prev"${r.i ? '' : ' disabled'}>${icon('left', 18, 2.2)} Previous</button>
-                <button type="button" class="tb-btn primary" data-act="next">${last ? (timed ? 'Submit exam' : exam ? 'Submit' : 'Finish') : 'Next question'} ${last ? '' : icon('right', 18, 2.2)}</button>
+                <button type="button" class="tb-btn primary" data-act="next">${last ? (timed ? 'Submit exam' : exam ? done : 'Finish') : 'Next question'} ${last ? '' : icon('right', 18, 2.2)}</button>
               </div>
               <p class="tb-keys">Keyboard: ${q.type === 'tf' ? 'T or F' : `1–${q.options.length} or A–${letters.charAt(q.options.length - 1)}`} to answer · ← → to move · M to flag · Esc to close</p>
             </div>
@@ -435,7 +442,7 @@
           <div class="tb-foot">
             <button type="button" class="tb-sq" data-act="prev" aria-label="Previous question"${r.i ? '' : ' disabled'}>${icon('left', 22, 2.2)}</button>
             <button type="button" class="tb-sq${exam ? ' count' : ''}" data-act="map" aria-label="All questions">${icon('grid', 22)}${exam ? `<span>${r.i + 1}/${r.list.length}</span>` : ''}</button>
-            <button type="button" class="tb-btn primary" data-act="next">${last ? (exam ? 'Submit' : 'Finish') : exam ? 'Next' : 'Next question'}</button>
+            <button type="button" class="tb-btn primary" data-act="next">${last ? (exam ? done : 'Finish') : exam ? 'Next' : 'Next question'}</button>
           </div>
         </div>
       </div>
@@ -454,10 +461,14 @@
     if (!r || r.done || tb.screen !== 'quiz') return;
     const q = r.list[r.i];
     if (!(k >= 0 && k < q.options.length)) return;
-    if (r.mode === 'practice') {
+    if (shows(r)) {
       if (r.picks[r.i] !== undefined) return;   // the answer has been shown: the first choice counts
       r.picks[r.i] = k;
-      store.a[key(q)] = k; save();
+      if (r.mode === 'practice') { store.a[key(q)] = k; save(); }
+      saveFinal();
+      saveDraft();
+      // A quiz marked as it goes is finished with its last answer.
+      if (r.draft && answeredCount() === r.list.length) { report(); dropDraft(r.draft); r.draft = ''; }
       buzz(k === q.answer ? 'light' : 'heavy');
       showQuiz();
       const fb = root().querySelector('.tb-q .tb-why') || root().querySelector('.tb-feedback');
@@ -498,11 +509,21 @@
   /* ---------- finishing ---------- */
   function finish() { tb.run.done = true; showResults(true); }
 
+  // Tells vault.js how its final or a whole quiz went.
+  function report() {
+    if (!tb.set || !tb.set.onResult) return;
+    const r = tb.run;
+    const s = score();
+    const marks = r.rules ? { marks: Math.round((s.right / s.counted.length) * r.rules.marks * 10) / 10, outOf: r.rules.marks } : {};
+    tb.set.onResult({ right: s.right, total: s.counted.length, answered: answeredCount(), ...marks });
+  }
+
   function submit(timedOut) {
     const r = tb.run;
     if (!r || r.done || r.mode !== 'exam') return;
     const left = r.list.length - answeredCount();
-    if (!timedOut && left && !confirm(`${leftLine(left)}. تسلّم ${r.quiz ? 'الكويز' : 'الامتحان'}؟`)) return;
+    const ask = !r.quiz ? 'تسلّم الامتحان' : r.instant ? 'تنهي الكويز' : 'تسلّم الكويز';
+    if (!timedOut && left && !confirm(`${leftLine(left)}. ${ask}؟`)) return;
     r.done = true;
     if (r.final) dropFinal();
     if (r.draft) dropDraft(r.draft);
@@ -513,12 +534,7 @@
     stopTimer();
     r.list.forEach((q, k) => { if (r.picks[k] !== undefined) store.a[key(q)] = r.picks[k]; });
     save();
-    // A final or a whole quiz, not a retry of its mistakes.
-    if (tb.set && tb.set.onResult && (r.final || r.draft)) {
-      const s = score();
-      const marks = r.rules ? { marks: Math.round((s.right / s.counted.length) * r.rules.marks * 10) / 10, outOf: r.rules.marks } : {};
-      tb.set.onResult({ right: s.right, total: s.counted.length, answered: answeredCount(), ...marks });
-    }
+    if (r.final || r.draft) report();   // not a retry of mistakes
     showResults(true);
   }
 
@@ -641,7 +657,7 @@
   // keeps running); a short chapter exam or a retry can't.
   function canLeave() {
     const r = tb.run;
-    if (!r || r.mode !== 'exam' || r.done || r.draft) return true;
+    if (!r || r.mode !== 'exam' || r.done || r.draft || (r.quiz && r.instant)) return true;
     if (!answeredCount()) { if (r.final) dropFinal(); return true; }
     return confirm(r.final ? 'تخرج من الفاينل؟ إجاباتك محفوظة وتقدر تكمّل، بس الوقت هيفضل ماشي.' : `هتخرج من ${r.quiz ? 'الكويز' : 'الامتحان'}؟ إجاباتك مش هتتسجل.`);
   }
@@ -747,8 +763,8 @@
     else showStart();
   }
 
-  // A question set from vault.js: { name, mode: 'quiz'|'exam', onResult() }; for a
-  // quiz: list, draft, highlight(); for the exam: resume, rules, make(), store, pool.
+  // A question set from vault.js: { name, mode: 'quiz'|'exam', instant(), onResult() };
+  // for a quiz: list, draft, highlight(); for the exam: resume, rules, make(), store, pool.
   function openSet(set) {
     if (!mount()) return;
     tb.set = set;

@@ -10,7 +10,8 @@
   const RESULTS = 'cufe_vault_results_v1';  // finished finals, newest first
   const MARKS = 'cufe_vault_marks_v1';      // 'off' hides بصمجة
   const DRAFT = 'cufe_vault_draft_v1:';     // + quiz id: answered but not handed in yet
-  const SCORES = 'cufe_vault_scores_v1';    // { quiz id: { right, total, answered } }, as last handed in
+  const SCORES = 'cufe_vault_scores_v1';    // { quiz id: { right, total, answered } }, as last finished
+  const WHEN = 'cufe_vault_reveal_v1';      // 'end': answers once handed in, not as each is picked
   const RULES = { seconds: 7200, marks: 40, warn: 600, crit: 180 };
   const PER_CHAPTER = 20;
   const NUMBERS = [1, 2, 3, 4, 5, 6];
@@ -47,6 +48,7 @@
   const bank = (n) => window[`marketingQuiz${n}Questions`] || [];
   const quizzes = () => (data && data.content && data.content.quizzes) || [];
   const marksOn = () => read(MARKS) !== 'off';
+  const instant = () => read(WHEN) !== 'end';
 
   /* ---------- the final ---------- */
   // 20 of every chapter from its quizzes (chapter 1 has two), topped up from the
@@ -70,27 +72,28 @@
 
   function startFinal(resume) {
     window.openStudySet({
-      name: 'Final', mode: 'exam', resume, rules: RULES, store: FINAL, make: buildFinal,
+      name: 'Final', mode: 'exam', resume, rules: RULES, store: FINAL, make: buildFinal, instant,
       pool: quizzes().flatMap((z) => z.questions).concat(NUMBERS.flatMap(bank)),
       onResult: (r) => write(RESULTS, [{ at: Date.now(), marks: r.marks, outOf: r.outOf }].concat(read(RESULTS) || []).slice(0, 12))
     });
   }
 
-  // A quiz is marked only when it is handed in; until then it waits in its draft.
+  // Until a quiz is finished, its picks wait in its draft.
   function startQuiz(quiz) {
     window.openStudySet({
       name: `Quiz ${quiz.title.replace(/^\D+/, '')}`, mode: 'quiz', list: quiz.questions,
-      draft: DRAFT + quiz.id, highlight: marksOn,
+      draft: DRAFT + quiz.id, highlight: marksOn, instant,
       onResult: (r) => write(SCORES, { ...read(SCORES), [quiz.id]: { right: r.right, total: r.total, answered: r.answered } })
     });
   }
 
-  // Where a quiz stands. A draft says how far it got, never how much of it is right.
+  // Where a quiz stands.
   function progress(z) {
     const picks = (read(DRAFT + z.id) || {}).picks || {};
     const drafted = z.questions.filter((q) => picks[q.uid] !== undefined).length;
+    const right = z.questions.filter((q) => picks[q.uid] === q.answer).length;
     const score = drafted ? null : (read(SCORES) || {})[z.id];
-    return { drafted, score, answered: drafted || (score ? Math.min(score.answered, z.questions.length) : 0) };
+    return { drafted, right, score, answered: drafted || (score ? Math.min(score.answered, z.questions.length) : 0) };
   }
 
   /* ---------- home ---------- */
@@ -157,9 +160,10 @@
 
   function quizRow(z) {
     const n = z.questions.length;
-    const { drafted, score, answered } = progress(z);
+    const { drafted, right, score, answered } = progress(z);
     const letter = (String(z.title).match(/[A-Z]$/) || [''])[0];   // chapter 1 has A and B
-    const status = drafted ? `حليت ${drafted} من ${n} · لسه مسلّمتش` : score ? `آخر مرة ${score.right} من ${score.total} صح` : `${n} سؤال`;
+    const sofar = instant() ? `${percent(right, drafted)}% صح` : 'لسه مسلّمتش';   // kept for the end: no hint of the score
+    const status = drafted ? `حليت ${drafted} من ${n} · ${sofar}` : score ? `آخر مرة ${score.right} من ${score.total} صح` : `${n} سؤال`;
     const main = drafted ? 'كمّل' : score ? 'تاني' : 'حل';
     return `<article class="v-card" style="--c:${COLORS[z.chapter]}">
       <span class="v-num" dir="ltr" aria-label="${esc(z.title)}">${z.chapter}${letter}</span>
@@ -184,6 +188,16 @@
     </a>`;
   }
 
+  // When the quizzes and the final show their answers.
+  function whenSwitch() {
+    const now = instant();
+    const choice = (value, label, on) => `<button type="button" data-go="when" data-q="${value}" aria-pressed="${on}">${label}</button>`;
+    return `<div class="v-when">
+      <span id="vaultWhen"><b>الإجابة تظهر</b><small>في الكويزات والفاينل</small></span>
+      <div class="v-seg" role="group" aria-labelledby="vaultWhen">${choice('now', 'علطول', now)}${choice('end', 'في الآخر', !now)}</div>
+    </div>`;
+  }
+
   function marksSwitch() {
     return `<button type="button" class="v-switch" data-go="marks" aria-pressed="${marksOn()}">بصمجة<i></i></button>`;
   }
@@ -202,6 +216,7 @@
           <p>${examLine()}</p>
         </div>
         ${hero()}
+        ${whenSwitch()}
         <div class="v-head"><h2>الكويزات</h2>${marksSwitch()}</div>
         <div class="v-group">${quizzes().map(quizRow).join('')}</div>
         ${summaryCard()}
@@ -273,6 +288,7 @@
     else if (go === 'sheet' && quiz) { homeTop = root().querySelector('[data-scroll]').scrollTop; page = { name: 'sheet', quiz: quiz.id }; render(); }
     else if (go === 'view') { page.compact = b.dataset.q === 'answer'; render(true); }
     else if (go === 'marks') { write(MARKS, marksOn() ? 'off' : 'on'); render(true); }
+    else if (go === 'when') { write(WHEN, b.dataset.q); render(true); }
     else if (go === 'quiz' && quiz) startQuiz(quiz);
     else if (go === 'final') startFinal(false);
     else if (go === 'resume') startFinal(true);

@@ -41,6 +41,12 @@
 .vault .v-scores { margin-top: 4px; font-size: 13px; text-align: center; }
 
 /* sections */
+.v-when { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding: 8px; padding-inline-start: 16px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow-1); }
+.v-when b { display: block; font-size: 14.5px; font-weight: 700; }
+.v-when small { display: block; font-size: 12px; color: var(--text-muted); }
+.v-when .v-seg { width: 176px; margin: 0; }
+.vault .v-when .v-seg button { height: 38px; }
+
 .v-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; margin: 22px 4px 8px; }
 .vault .v-head h2 { font-size: 19px; font-weight: 800; }
 .vault .v-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
