@@ -12,7 +12,7 @@
   const RULES = { seconds: 7200, marks: 40, warn: 600, crit: 180 };
   const PER_CHAPTER = 20;
   const NUMBERS = [1, 2, 3, 4, 5, 6];
-  const CHAPTERS = { 1: 'Customer value', 2: 'Marketing strategy', 3: 'Marketing environment', 4: 'Information and insights', 5: 'Consumer behavior', 6: 'Decisions and entrepreneurship' };
+  const CHAPTERS = { 1: 'Customer value', 2: 'Marketing strategy', 3: 'Environment', 4: 'Customer insights', 5: 'Consumer behavior', 6: 'Decision making' };   // short: they sit in narrow rows
   const COLORS = { 1: '#0071E3', 2: '#248A3D', 3: '#C93400', 4: '#8944AB', 5: '#D30F45', 6: '#0B7A8F' };
   const ICONS = {
     x: '<path d="M18 6 6 18M6 6l12 12"/>',
@@ -88,94 +88,118 @@
     const list = typeof FINAL_EXAMS !== 'undefined' && Array.isArray(FINAL_EXAMS) ? FINAL_EXAMS : [];
     const f = list.find((x) => x && x.code === 'GEN G119') || {};
     const start = new Date(f.start || '2026-12-28T08:30');
-    return { start, end: new Date(f.end || start.getTime() + 2 * 36e5), marks: f.marks || '40' };
+    return { start, end: new Date(f.end || start.getTime() + 2 * 36e5) };
+  }
+
+  // Arabic counts: يوم، يومين، 3 أيام، 11 يوم.
+  const amount = (n, one, two, few) => (n === 1 ? one : n === 2 ? two : `${n} ${n >= 3 && n <= 10 ? few : one}`);
+
+  function timeLeft(ms) {
+    const minutes = Math.max(1, Math.floor(ms / 60000));
+    const d = Math.floor(minutes / 1440);
+    const h = Math.floor(minutes / 60) % 24;
+    const m = minutes % 60;
+    return [d && amount(d, 'يوم', 'يومين', 'أيام'), h && amount(h, 'ساعة', 'ساعتين', 'ساعات'), !d && m && amount(m, 'دقيقة', 'دقيقتين', 'دقايق')]
+      .filter(Boolean).join(' و');
   }
 
   function countdown() {
-    const { start, end, marks } = examTime();
+    const { start, end } = examTime();
     const now = Date.now();
+    if (now >= end) return '<p class="v-lead">امتحان الماركتنج</p><p class="v-big">خلص 🎉</p>';
+    if (now >= start) return '<p class="v-lead">امتحان الماركتنج</p><p class="v-big">دلوقتي 💪</p>';
+    return `<p class="v-lead">فاضل على امتحان الماركتنج</p><p class="v-big">${timeLeft(start - now)}</p>`;
+  }
+
+  function examLine() {
+    const { start } = examTime();
     const hour = start.getHours();
-    const when = `${new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }).format(start)} · <bdi dir="ltr">${hour % 12 || 12}:${String(start.getMinutes()).padStart(2, '0')}</bdi> ${hour < 12 ? 'الصبح' : 'بعد الضهر'} · من ${esc(marks)}`;
-    if (now >= end) return `<p class="v-big">خلص امتحان الماركتنج 🎉</p><p class="v-when">عقبال الباقي</p>`;
-    if (now >= start) return `<p class="v-big">الامتحان دلوقتي 💪</p><p class="v-when">ربنا معاكم</p>`;
-    const minutes = Math.floor((start - now) / 60000);
-    const tile = (n, one, few) => `<span><b>${n}</b><small>${n >= 3 && n <= 10 ? few : one}</small></span>`;
-    const days = Math.floor(minutes / 1440);
-    return `<p class="v-lead">فاضل على امتحان الماركتنج</p>
-      <div class="v-count">${days ? tile(days, 'يوم', 'أيام') : ''}${tile(Math.floor(minutes / 60) % 24, 'ساعة', 'ساعات')}${tile(minutes % 60, 'دقيقة', 'دقايق')}</div>
-      <p class="v-when">${when}</p>`;
+    const day = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }).format(start);
+    return `${day} · <bdi dir="ltr">${hour % 12 || 12}:${String(start.getMinutes()).padStart(2, '0')}</bdi> ${hour < 12 ? 'الصبح' : 'بعد الضهر'}`;
   }
 
-  function quizCard(z, done) {
-    const solved = z.questions.filter((q) => done[q.uid] !== undefined);
-    const right = solved.filter((q) => done[q.uid] === q.answer).length;
-    const status = solved.length ? `حليت ${solved.length} من ${z.questions.length} · ${percent(right, solved.length)}% صح` : `${z.questions.length} سؤال`;
-    const main = !solved.length ? 'حل' : solved.length < z.questions.length ? 'كمّل' : 'حل تاني';
-    return `<article class="v-card" style="--c:${COLORS[z.chapter]}">
-      <span class="v-chip" dir="ltr">CH ${z.chapter}</span>
-      <h3>${esc(z.title)}</h3>
-      <p class="v-en" dir="ltr">${CHAPTERS[z.chapter]}</p>
-      <div class="v-bar"><i style="width:${percent(solved.length, z.questions.length)}%"></i></div>
-      <small>${status}</small>
-      <div class="v-pair">
-        <button type="button" class="v-btn color" data-go="practice" data-q="${esc(z.id)}">${main}</button>
-        <button type="button" class="v-btn fill" data-go="sheet" data-q="${esc(z.id)}">محلولة</button>
-      </div>
-    </article>`;
+  function ring(part, whole) {
+    const length = 2 * Math.PI * 26;
+    return `<div class="v-ring" role="img" aria-label="حليت ${part} من ${whole} سؤال كويزات">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle class="v-ring-on" cx="32" cy="32" r="26" stroke-dasharray="${length.toFixed(1)}" stroke-dashoffset="${(length * (1 - (whole ? part / whole : 0))).toFixed(1)}"/></svg>
+      <b>${percent(part, whole)}%</b><small>الكويزات</small>
+    </div>`;
   }
 
-  function finalCard() {
+  // One card for the exam: the time left, the progress and the final.
+  function hero(done) {
+    const all = quizzes().flatMap((z) => z.questions);
+    const solved = all.filter((q) => done[q.uid] !== undefined).length;
     const saved = read(FINAL);
     const running = saved && Array.isArray(saved.keys) && Array.isArray(saved.picks);
     const over = running && Date.now() >= saved.endAt;
     const results = (read(RESULTS) || []).filter((r) => r && typeof r.marks === 'number');
-    return `<section class="v-final">
-      <h2>الفاينل بتاعنا 🎯</h2>
-      <p>120 سؤال · 20 من كل شابتر · ساعتين · من 40</p>
-      ${results.length ? `<p class="v-scores">أحسن نتيجة <b dir="ltr">${Math.max(...results.map((r) => r.marks))}/40</b> · آخر مرة <b dir="ltr">${results[0].marks}/40</b></p>` : ''}
+    return `<section class="v-hero">
+      <div class="v-hero-top"><div id="vaultCountdown">${countdown()}</div>${ring(solved, all.length)}</div>
       <div class="v-actions">
         ${running ? `<button type="button" class="v-btn light" data-go="resume">${over ? 'الوقت خلص · شوف النتيجة' : `كمّل الفاينل · ${saved.picks.filter((p) => p !== null).length} من ${saved.keys.length}`}</button>` : ''}
         <button type="button" class="v-btn ${running ? 'glass' : 'light'}" data-go="final">${running ? 'فاينل جديد' : 'ابدأ الفاينل'}</button>
       </div>
+      <p class="v-note">120 سؤال · 20 من كل شابتر · ساعتين · من 40</p>
+      ${results.length ? `<p class="v-scores">أحسن نتيجة <b dir="ltr">${Math.max(...results.map((r) => r.marks))}/40</b> · آخر مرة <b dir="ltr">${results[0].marks}/40</b></p>` : ''}
     </section>`;
+  }
+
+  function quizRow(z, done) {
+    const n = z.questions.length;
+    const solved = z.questions.filter((q) => done[q.uid] !== undefined);
+    const right = solved.filter((q) => done[q.uid] === q.answer).length;
+    const letter = (String(z.title).match(/[A-Z]$/) || [''])[0];   // chapter 1 has A and B
+    const status = solved.length ? `حليت ${solved.length} من ${n} · ${percent(right, solved.length)}% صح` : `${n} سؤال`;
+    const main = !solved.length ? 'حل' : solved.length < n ? 'كمّل' : 'تاني';
+    return `<article class="v-card" style="--c:${COLORS[z.chapter]}">
+      <span class="v-num" dir="ltr" aria-label="${esc(z.title)}">${z.chapter}${letter}</span>
+      <span class="v-text">
+        <strong dir="ltr">${CHAPTERS[z.chapter]}</strong>
+        <small>${status}</small>
+        ${solved.length ? `<span class="v-bar"><i style="width:${percent(solved.length, n)}%"></i></span>` : ''}
+      </span>
+      <button type="button" class="v-pill go" data-go="practice" data-q="${esc(z.id)}" aria-label="${main} ${esc(z.title)}">${main}</button>
+      <button type="button" class="v-pill" data-go="sheet" data-q="${esc(z.id)}" aria-label="${esc(z.title)} محلول">محلول</button>
+    </article>`;
   }
 
   function summaryCard() {
     const pdf = data.content.pdf;
     if (!pdf) return '';
-    return `<a class="v-pdf" href="/api/vault/ch6.pdf?t=${encodeURIComponent(data.token)}" target="_blank" rel="noopener">
-      <span class="v-cover" aria-hidden="true"><small>MARKETING</small><b>CH<br>6</b><small>SUMMARY</small></span>
+    return `<div class="v-head"><h2>شابتر 6</h2></div>
+    <a class="v-pdf" href="/api/vault/ch6.pdf?t=${encodeURIComponent(data.token)}" target="_blank" rel="noopener">
+      <span class="v-cover" aria-hidden="true"><small>MARKETING</small><b>CH 6</b><small>SUMMARY</small></span>
       <span class="v-pdf-text"><strong>شرح شابتر 6 في ${pdf.pages} ${pdf.pages >= 3 && pdf.pages <= 10 ? 'صفحات' : 'صفحة'}</strong><small>خرايط ومقارنات وحيل للحفظ · PDF</small></span>
       <span class="v-go">${icon('open')}</span>
     </a>`;
   }
 
+  function marksSwitch() {
+    return `<button type="button" class="v-switch" data-go="marks" aria-pressed="${marksOn()}">بصمجة<i></i></button>`;
+  }
+
   function home() {
     const done = answers();
-    const all = quizzes().flatMap((z) => z.questions);
-    const solved = all.filter((q) => done[q.uid] !== undefined).length;
     return `
       <header class="v-top">
         <button type="button" class="v-icon" data-go="close" aria-label="اقفل الصفحة">${icon('x')}</button>
-        <h1>الصفحة السرية</h1>
+        <span class="v-space"></span>
         <button type="button" class="v-icon" data-go="lock" aria-label="اقفلها بالباسورد">${icon('lock')}</button>
       </header>
       <div class="v-scroll" data-scroll><div class="v-col">
-        <section class="v-hero">
-          <span class="v-eyebrow">للشلة بس 🤫</span>
-          <div id="vaultCountdown">${countdown()}</div>
-          <div class="v-bar"><i style="width:${percent(solved, all.length)}%"></i></div>
-          <p class="v-when">حليت ${solved} من ${all.length} سؤال كويزات</p>
-        </section>
-        ${finalCard()}
-        <div class="v-head"><h2>الكويزات</h2><button type="button" class="v-switch" data-go="marks" aria-pressed="${marksOn()}">بصمجة 🖍️<i></i></button></div>
-        <div class="v-grid">${quizzes().map((z) => quizCard(z, done)).join('')}</div>
+        <div class="v-title">
+          <p class="v-eyebrow">للشلة بس</p>
+          <h1>الصفحة السرية</h1>
+          <p>${examLine()}</p>
+        </div>
+        ${hero(done)}
+        <div class="v-head"><h2>الكويزات</h2>${marksSwitch()}</div>
+        <div class="v-group">${quizzes().map((z) => quizRow(z, done)).join('')}</div>
         ${summaryCard()}
         <div class="v-head"><h2>بنك الأسئلة</h2></div>
-        <div class="v-list">
-          ${NUMBERS.map((n) => `<button type="button" class="v-row" data-go="bank" data-q="${n}" style="--c:${COLORS[n]}">
-            <span class="v-chip" dir="ltr">CH ${n}</span><span class="v-row-text"><strong dir="ltr">${CHAPTERS[n]}</strong><small>${bank(n).length} سؤال</small></span>${icon('open')}
-          </button>`).join('')}
+        <div class="v-chapters">
+          ${NUMBERS.map((n) => `<button type="button" class="v-ch" data-go="bank" data-q="${n}" style="--c:${COLORS[n]}" aria-label="بنك شابتر ${n}، ${CHAPTERS[n]}، ${bank(n).length} سؤال"><b dir="ltr">Ch ${n}</b><small>${bank(n).length} سؤال</small></button>`).join('')}
         </div>
         <p class="v-foot">متبعتش الصفحة لحد من بره الشلة 😉<br>تقدمك بيتحفظ على الجهاز ده بس.</p>
       </div></div>`;
@@ -206,7 +230,7 @@
       <header class="v-top">
         <button type="button" class="v-icon" data-go="home" aria-label="رجوع">${icon('back')}</button>
         <h1>${esc(z.title)} · محلول</h1>
-        <button type="button" class="v-switch" data-go="marks" aria-pressed="${marksOn()}" aria-label="بصمجة">🖍️<i></i></button>
+        ${marksSwitch()}
       </header>
       <div class="v-seg" role="group" aria-label="طريقة العرض">
         <button type="button" data-go="view" data-q="all" aria-pressed="${!page.compact}">كل الاختيارات</button>
@@ -315,7 +339,7 @@
     el.setAttribute('aria-modal', 'true');
     el.setAttribute('aria-labelledby', 'vaultGateTitle');
     el.innerHTML = `<form class="v-gate-card" novalidate>
-      <div class="v-gate-emoji" aria-hidden="true">🤫</div>
+      <div class="v-gate-icon">${icon('lock')}</div>
       <h2 id="vaultGateTitle">الصفحة السرية</h2>
       <p>اكتب الباسورد يا صاحبي 👀</p>
       <input type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="الباسورد" dir="ltr">
