@@ -1454,6 +1454,7 @@ function renderQuizPreparationGuideView(taskId) {
         </div>
         <span class="qg-glowing-bar-pct" id="qgProgressPct">${p.pct}%</span>
       </div>
+      ${task.isFinal ? finalRevisionScope(task.code) : ''}
 
       <!-- 4 Bento Grid Cards (2x2 Grid) -->
       <div class="qg-bento-cards-grid">
@@ -1461,6 +1462,15 @@ function renderQuizPreparationGuideView(taskId) {
       </div>
     </div>
   `;
+}
+
+// The list is only as complete as the weekly guides the team has added, so say so
+function finalRevisionScope(code) {
+  const weeks = getSubjectGuides(code).map(g => parseInt(String(g.week || '').replace(/\D/g, ''), 10)).filter(Boolean);
+  const text = weeks.length
+    ? `القايمة دي من الأسابيع اللي اتضافت على الموقع (لحد Week ${Math.max(...weeks)}). راجع على منهج الدكتور إن مفيش حاجة ناقصة.`
+    : 'لسه مفيش أسابيع مضافة للمادة دي، فدي خطوات عامة مش المنهج.';
+  return `<p class="qg-scope" dir="rtl">${text}</p>`;
 }
 
 function renderQuizGuideBentoGridHtml(task, p) {
