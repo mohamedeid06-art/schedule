@@ -74,6 +74,7 @@
   function startFinal(resume) {
     window.openStudySet({
       name: 'Final', mode: 'exam', resume, rules: RULES, store: FINAL, make: buildFinal, instant,
+      tag: (q) => ({ text: `Chapter ${q.chapter} · ${CHAPTERS[q.chapter]}`, color: COLORS[q.chapter] }),
       pool: quizzes().flatMap((z) => z.questions).concat(NUMBERS.flatMap(bank)),
       onResult: (r) => write(RESULTS, [{ at: Date.now(), marks: r.marks, outOf: r.outOf }].concat(read(RESULTS) || []).slice(0, 12))
     });

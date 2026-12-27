@@ -383,6 +383,7 @@
     const flagOn = flagged(q);
     const position = `${r.i + 1} of ${r.list.length}`;
     const kind = q.type === 'tf' ? 'True or false' : 'Multiple choice';
+    const tag = tb.set && tb.set.tag ? tb.set.tag(q) : null;   // { text, color }
 
     const options = q.options.map((text, k) => {
       let cls = 'tb-opt';
@@ -433,6 +434,7 @@
           <div class="tb-line"><i style="width:${progress}%"></i></div>
           <div class="tb-scroll" data-scroll>
             <div class="tb-col tb-q">
+              ${tag ? `<span class="tb-tag" style="--c:${esc(tag.color)}">${esc(tag.text)}</span>` : ''}
               <div class="tb-meta">
                 <span>${exam ? `Question ${position} · ${kind}` : `${mixed ? `Ch ${q.chapter} · ` : ''}${kind}${q.pageRef ? ` · Book page ${esc(q.pageRef)}` : ''}`}</span>
                 <button type="button" class="tb-flag-chip" ${flagAttrs}>${icon('flag', 17)} Flag</button>
@@ -773,7 +775,8 @@
   }
 
   // A question set from vault.js: { name, mode: 'quiz'|'exam', instant(), onResult() };
-  // for a quiz: list, draft, mix, highlight(); for the exam: resume, rules, make(), store, pool.
+  // for a quiz: list, draft, mix, highlight(); for the exam: resume, rules, make(), store,
+  // pool, tag(q) to label each question.
   function openSet(set) {
     if (!mount()) return;
     tb.set = set;
