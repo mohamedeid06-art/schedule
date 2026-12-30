@@ -104,8 +104,17 @@ function phoneDueHtml() {
     </button>`;
 }
 
+// The newest lecture and sheet of every course, a line for each
+function phoneWorkHtml(all) {
+  return all.length ? `
+    <section class="pl pl-week" id="weekWork">
+      ${weekWorkTitle()}
+      <div class="grp-card"><ul class="pl-list">${all.flatMap(({ code, g, steps }) => steps.map((step) => planRowHtml({ code, g, step, key: step.key, done: stepDone(g, step.key) }, true))).join('')}</ul></div>
+    </section>` : '';
+}
+
 function phoneDeckHtml(finals) {
-  if (finals.phase === 'done') return finalsHeroHtml(finals);
+  if (finals.phase === 'done') return finalsDoneHtml(finals);
   if (finals.phase === 'exams') return phoneExamHtml(finals) + phoneAheadHtml(finals);
   if (finals.phase === 'soon') return phoneExamHtml(finals) + phoneDueHtml();
   return phoneNowHtml(getTodayState()) + phoneDueHtml();
@@ -175,6 +184,7 @@ const COURSE_PARTS = { tips: 'tips', links: 'files', videos: 'files', files: 'fi
 function setCourseTab(tab) {
   triggerHaptic('light');
   courseTab = tab;
+  if (deskMq.matches) { renderCourseScreen(); window.scrollTo({ top: 0, behavior: 'instant' }); return; }
   // From half way down a long part, the next one starts at its top, with the tabs still in place
   const at = window.scrollY;
   const top = document.getElementById('cxHero').getBoundingClientRect().bottom + at - document.getElementById('pageHead').offsetHeight;

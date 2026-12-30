@@ -63,14 +63,14 @@ function finalsTakeover() {
 
 function finalsWhen(f, now = new Date()) {
   if (now >= f.from && now < f.to) {
-    return { live: true, pill: 'Exam now', big: Math.ceil((f.to - now) / 60000), unit: 'min left', pct: Math.round(((now - f.from) / (f.to - f.from)) * 100) };
+    return { live: true, big: Math.ceil((f.to - now) / 60000), unit: 'min left', pct: Math.round(((now - f.from) / (f.to - f.from)) * 100) };
   }
   const days = fxDayGap(now, f.from);
   if (days <= 0) {
     const w = fmtWait(Math.max(1, Math.ceil((f.from - now) / 60000)));
-    return { pill: 'Today', big: w.n, unit: w.u };
+    return { big: w.n, unit: w.u };
   }
-  return { pill: days === 1 ? 'Tomorrow' : 'Next exam', big: days, unit: days === 1 ? 'day' : 'days' };
+  return { big: days, unit: days === 1 ? 'day' : 'days' };
 }
 
 // The same exams as tasks: Tasks screen, exam calendar and revision checklist
@@ -103,42 +103,15 @@ function finalOnDay(dayName) {
 // Marketing is the one course with a question bank (testbank.js)
 const canPractise = (f) => f.code === 'GEN G119';
 
-function finalsHeroHtml(st) {
-  if (!st.next) {
-    return `
-      <article class="now-card is-quiet fx-hero">
-        <div class="now-top"><span class="now-pill">Finals</span></div>
-        <div class="now-main"><div class="now-text">
-          <h2 class="now-name">All ${st.list.length} exams are done</h2>
-          <p class="now-sub">Enjoy the break. You earned it.</p>
-        </div></div>
-      </article>`;
-  }
-  const f = st.next;
-  const c = courseOf(f.code);
-  const w = finalsWhen(f);
-  const p = courseProgress(f.code);
-  const today = w.live || fxDayGap(new Date(), f.from) <= 0;   // too late to count lectures
+// Every exam is behind them
+function finalsDoneHtml(st) {
   return `
-    <article class="now-card fx-hero" style="--c:${c.hex}">
-      <div class="now-top">
-        <span class="now-pill ${w.live ? 'is-live' : ''}">${w.live ? '<i class="pulse"></i>' : ''}${w.pill}</span>
-        <span class="now-time">${fxDate(f.from)} · ${fxClock(f.from)}</span>
-      </div>
-      <div class="now-main">
-        <div class="now-text">
-          <div class="now-code">${escHtml(f.code)} · Final${f.marks ? ` · ${escHtml(f.marks)} marks` : ''}</div>
-          <h2 class="now-name">${escHtml(c.name)}</h2>
-        </div>
-        <div class="now-big"><b>${w.big}</b><span>${w.unit}</span></div>
-      </div>
-      ${w.live ? `<div class="now-bar" role="progressbar" aria-label="Exam time" aria-valuenow="${w.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${w.pct}%"></i></div>`
-        : p.total && !today ? `<div class="now-bar" role="progressbar" aria-label="Revised" aria-valuenow="${p.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p.pct}%"></i></div><p class="cx-pace">${p.done} of ${p.total} done</p>` : ''}
-      <div class="now-actions">
-        <button class="now-room now-cta" onclick="openCourse('${escHtml(f.code)}')">${icon('study')}<span>${today ? 'Course page' : p.done ? 'Continue studying' : 'Start studying'}</span></button>
-        ${canPractise(f) ? `<button class="now-ghost" onclick="openMarketingQuizArenaModal(null, 'all')">${icon('target')}<span>Practice</span></button>` : ''}
-        ${f.room ? `<button class="now-ghost" data-room="${escHtml(f.room)}" onclick="showRoomDetails(this.dataset.room)">${icon('pin')}<span>${escHtml(f.room)}</span></button>` : ''}
-      </div>
+    <article class="now-card is-quiet fx-hero">
+      <div class="now-top"><span class="now-pill">Finals</span></div>
+      <div class="now-main"><div class="now-text">
+        <h2 class="now-name">All ${st.list.length} exams are done</h2>
+        <p class="now-sub">Enjoy the break. You earned it.</p>
+      </div></div>
     </article>`;
 }
 
@@ -169,8 +142,8 @@ function renderFinalsToday() {
   const now = new Date();
   todayNext = st.next && st.next.id;
   if (deskMq.matches) {   // the rail has the rest
-    box.innerHTML = st.next ? `<section class="fx-today">${planCardHtml()}${courseTipsHtml(st.next.code)}</section>` : '';
-    foldTips(box);
+    box.innerHTML = st.next ? `<section class="fx-today">${planCardHtml()}<div id="planNext"></div></section>` : studyWideHtml();
+    drawIn(document.getElementById('planNext'), nextDaysHtml());
     return;
   }
   const due = realTasks().filter((t) => !taskIsOver(t)).sort(sortByDeadline);

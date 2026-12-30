@@ -34,7 +34,7 @@
     <aside class="sidebar" aria-label="Main navigation">
       <a class="sb-brand" href="./" aria-label="ME1 Batch 30, Today">
         <span class="brand-mark" aria-hidden="true">30</span>
-        <span class="sb-brand-text"><b>ME1</b><span>Cairo Engineering · Batch 30</span></span>
+        <span class="sb-brand-text"><b>ME1</b><span>Batch 30, Cairo</span></span>
       </a>
       <button class="find-field js-find" type="button"><i data-icon="search"></i><span>Search</span><kbd id="sbKeys">Ctrl K</kbd></button>
       <div class="sb-scroll">
@@ -51,22 +51,25 @@
         <nav class="sb-nav" id="sbLibrary" aria-labelledby="sbLibraryH"></nav>
       </div>
       <div class="sb-foot">
-        <label class="sb-set"><span>Section</span>
-          <select id="sectionSelect" class="js-section-select" aria-label="Section">
-            <option value="ME1-01">01</option>
-            <option value="ME1-02">02</option>
-            <option value="ME1-03">03</option>
-            <option value="ME1-04">04</option>
-          </select>
-        </label>
-        <label class="sb-set"><span>Dynamics (Mon)</span><select id="sbDynamics" aria-label="Monday Dynamics section"></select></label>
-        <label class="sb-set"><span>Appearance</span>
-          <select id="sbTheme" aria-label="Appearance">
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-            <option value="auto">Automatic</option>
-          </select>
-        </label>
+        <button class="sb-item" id="sbSet" type="button" aria-expanded="false" aria-controls="sbSettings"><i data-icon="settings"></i><span>Settings</span><span class="sb-when" id="sbSection"></span></button>
+        <div class="sb-pop" id="sbSettings" role="group" aria-label="Settings" hidden>
+          <label class="sb-set"><span>Section</span>
+            <select id="sectionSelect" class="js-section-select" aria-label="Section">
+              <option value="ME1-01">01</option>
+              <option value="ME1-02">02</option>
+              <option value="ME1-03">03</option>
+              <option value="ME1-04">04</option>
+            </select>
+          </label>
+          <label class="sb-set"><span>Dynamics (Mon)</span><select id="sbDynamics" aria-label="Monday Dynamics section"></select></label>
+          <label class="sb-set"><span>Appearance</span>
+            <select id="sbTheme" aria-label="Appearance">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="auto">Automatic</option>
+            </select>
+          </label>
+        </div>
       </div>
     </aside>
 
@@ -127,7 +130,7 @@
         <!-- The Monday Dynamics section: at 8, at 11, or not at all -->
         <div class="dyn-pick" id="dynPicker" hidden></div>
 
-        <!-- Beside it on a wide screen: what is due, the exams, a calendar (desktop.js) -->
+        <!-- The side column of a computer: what is due, the exams, the lab (desktop.js) -->
         <aside class="rail" id="rail" hidden></aside>
       </div>
     </div>
@@ -151,7 +154,7 @@
   <script src="./app.js?v=163"></script>
   <script src="./finals.js?v=8"></script>
   <script src="./course.js?v=7"></script>
-  <script src="./windows.js?v=2"></script>
+  <script src="./windows.js?v=3"></script>
   <script src="./plan.js?v=4"></script>
   <script src="./tasks.js?v=4"></script>
   <script src="./testbank.js?v=12"></script>

@@ -34,22 +34,27 @@ function taskRowHtml(t) {
     <li class="${over ? 'is-done' : ''}" style="--c:${courseOf(t.code).hex}">
       <button type="button" data-task-open="${escHtml(t.id)}">
         ${d ? fxDateBlock(d) : ''}
-        <span class="row-t"><span dir="auto">${escHtml(plainTitle(t.title))}</span><small>${[...(deskMq.matches ? [t.code, taskKind(t)] : [shortName(t.code)]), over || !d ? '' : fxClock(d)].filter(Boolean).map(escHtml).join(' · ')}</small></span>
+        <span class="row-t"><span dir="auto">${escHtml(plainTitle(t.title))}</span><small>${[shortName(t.code), over || !d ? '' : fxClock(d)].filter(Boolean).map(escHtml).join(' · ')}</small></span>
         <span class="row-end">${when ? `<em class="tk-when ${days <= 2 ? 'is-soon' : ''}">${when}</em>` : t.isDone ? icon('check') : ''}${icon('chevron', 'chev')}</span>
       </button>
     </li>`;
 }
 
+// What is coming, soonest first, and what is over, newest first
+function taskLists() {
+  const at = (t) => (taskDue(t) || new Date(0)).getTime();
+  const all = realTasks().sort((a, b) => at(a) - at(b));
+  return { coming: all.filter((t) => !taskIsOver(t)), past: all.filter(taskIsOver).reverse() };
+}
+
 function renderTasksScreen() {
   const box = document.getElementById('viewContainer');
   if (!box) return;
-  const at = (t) => (taskDue(t) || new Date(0)).getTime();
-  const all = realTasks().sort((a, b) => at(a) - at(b));
-  const coming = all.filter((t) => !taskIsOver(t));
-  const past = all.filter(taskIsOver).reverse();
+  const { coming, past } = taskLists();
+  if (deskMq.matches) return renderTasksWide(coming[0] || past[0]);
   const st = finalsState();
   const left = st.list.filter((f) => f.to > new Date()).length;
-  const finals = !deskMq.matches && st.next && ['soon', 'exams'].includes(st.phase) ? `
+  const finals = st.next && ['soon', 'exams'].includes(st.phase) ? `
     <div class="grp-card">${rowHtml({ icon: 'exam', color: '#FF2D55', title: 'Finals', sub: `فاضل ${arCount(left, 'امتحان واحد', 'امتحانين', 'امتحانات', 'امتحان')}. الجاي <bdi>${escHtml(st.next.code)}</bdi>، ${FX_AR_DAYS[st.next.from.getDay()]} ${st.next.from.getDate()}/${st.next.from.getMonth() + 1}`, onclick: "setView('finals')" })}</div>` : '';
 
   box.innerHTML = `
@@ -57,11 +62,10 @@ function renderTasksScreen() {
       ${finals}
       ${coming.length ? `
         <section><h3 class="grp-h">Coming up</h3><ol class="grp-card fx-mini">${coming.map(taskRowHtml).join('')}</ol></section>`
-      : !deskMq.matches ? `<p class="tk-none">${icon('check')}Nothing due</p>`
-      : `<div class="tk-clear">${icon('check')}<b>Nothing due</b><span dir="rtl">مفيش كويزات ولا تسليمات جاية. أول ما ينزل حاجة هتلاقيها هنا.</span></div>`}
+      : `<p class="tk-none">${icon('check')}Nothing due</p>`}
       ${past.length ? `
         <section class="grp-card">
-          <details class="cx-panel" ${deskMq.matches || !coming.length ? 'open' : ''}>
+          <details class="cx-panel" ${coming.length ? '' : 'open'}>
             <summary class="row">
               <span class="row-ic" style="--ic:#8E8E93">${icon('archive')}</span>
               <span class="row-t"><span>Past</span><small>${plural(past.length, 'quiz and assignment').replace('quiz and assignments', 'quizzes and assignments')}, with their files</small></span>
@@ -121,58 +125,65 @@ function taskHeroHtml(t, still) {
     </article>`;
 }
 
-function renderTaskPage(id) {
-  const box = document.getElementById('viewContainer');
-  const t = realTasks().find((x) => x.id === id);
-  if (!box) return;
-  if (!t) { box.innerHTML = `<div class="tk-clear">${icon('tasks')}<b>Not here any more</b></div>`; return; }
-  const c = courseOf(t.code);
-  const d = taskDue(t);
-  const over = taskIsOver(t);
-  const parts = taskParts(t);
+const taskFact = (ic, text, small) => `<div class="row is-plain"><span class="row-ic" style="--ic:#8E8E93">${icon(ic)}</span><span class="row-t"><span dir="auto">${escHtml(text)}</span>${small ? `<small>${small}</small>` : ''}</span></div>`;
+
+function taskPartsHtml(t, parts) {
+  return parts.map((p) => `
+    <div class="tk-part"><h4>${p.label}</h4>${p.items.map((i) => {
+      const on = !!taskTicks(t.id)[i.id];
+      return `
+      <div class="cx-step ${on ? 'is-done' : ''}">
+        <button type="button" class="cx-tick ${on ? 'is-on' : ''}" role="checkbox" aria-checked="${on}" aria-label="${escHtml(i.title)}" data-task-tick="${escHtml(i.id)}" data-task="${escHtml(t.id)}"><i>${icon('check')}</i></button>
+        <div class="cx-sb"><p class="tk-item" dir="auto">${escHtml(i.title)}</p>${i.links.length ? `<div class="cx-chips">${i.links.map((l, n) => chipHtml(l, n === 0)).join('')}</div>` : ''}</div>
+      </div>`;
+    }).join('')}</div>`).join('');
+}
+
+const taskKnowHtml = (t) => (t.instructions || []).flatMap(textLines).map((l) => `<li dir="${dirOf(l)}">${escHtml(plainTitle(l))}</li>`).join('');
+
+function taskFilesHtml(t, parts) {
   const seen = new Set(parts.flatMap((p) => p.items.flatMap((i) => i.links.map((l) => linkId(l.url)))));
   const folder = /\/folders\//.test(t.submissionUrl || '');
   const files = uniqueLinks([
     { url: t.submissionUrl, title: folder ? 'Folder' : /assignment/i.test(t.type || '') ? 'Assignment file' : 'Official page', icon: folder ? 'folder' : 'doc' },
     { url: t.solutionUrl, title: 'Solution', icon: 'check' }
   ], seen);
-  const know = (t.instructions || []).flatMap(textLines);
   const chapter = t.code === 'GEN G119' && isQuizTask(t) ? Number((/quiz-(\d)/.exec(t.id) || [])[1]) || 'all' : null;
-  const fact = (ic, color, text, small) => `<div class="row is-plain"><span class="row-ic" style="--ic:${color}">${icon(ic)}</span><span class="row-t"><span dir="auto">${escHtml(text)}</span>${small ? `<small>${small}</small>` : ''}</span></div>`;
+  return `
+    ${chapter ? rowHtml({ icon: 'target', color: '#FF2D55', title: 'Test bank', sub: chapter === 'all' ? 'كل الأسئلة بالشرح' : `أسئلة شابتر ${chapter} بالشرح`, onclick: `openMarketingQuizArenaModal(null, ${chapter === 'all' ? "'all'" : chapter})` }) : ''}
+    ${files.map((l) => linkRow(l, l.icon, l.icon === 'check' ? '#34C759' : 'var(--accent)')).join('')}
+    ${rowHtml({ icon: 'study', color: courseOf(t.code).hex, title: 'Course page', sub: 'المحاضرات والشيتات والفيديوهات', onclick: `openCourse('${escHtml(t.code)}')` })}`;
+}
+
+function renderTaskPage(id) {
+  const box = document.getElementById('viewContainer');
+  const t = realTasks().find((x) => x.id === id);
+  if (!box) return;
+  if (deskMq.matches) return renderTasksWide(t);
+  if (!t) { box.innerHTML = `<div class="tk-clear">${icon('tasks')}<b>Not here any more</b></div>`; return; }
+  const d = taskDue(t);
+  const over = taskIsOver(t);
+  const parts = taskParts(t);
+  const know = taskKnowHtml(t);
 
   box.innerHTML = `
-    <div class="cx" style="--c:${c.hex}">
+    <div class="cx" style="--c:${courseOf(t.code).hex}">
       <div class="cx-main">
         <div class="cx-a">${over ? `
           <div class="grp-card">
-            ${d ? fact('calendar', '#8E8E93', `${fxDate(d)} · ${fxClock(d)}`, t.isDone ? 'Done' : 'This one is over') : ''}
-            ${t.room ? fact('pin', '#8E8E93', t.room, 'Room') : ''}
+            ${d ? taskFact('calendar', `${fxDate(d)} · ${fxClock(d)}`, t.isDone ? 'Done' : 'This one is over') : ''}
+            ${t.room ? taskFact('pin', t.room, 'Room') : ''}
             ${t.isDone && !(t.countdown && t.countdown.isPassed) ? `<button type="button" class="row" data-task-finish="${escHtml(t.id)}"><span class="row-ic" style="--ic:#FF9500">${icon('tasks')}</span><span class="row-t"><span>Not done after all</span><small>رجّعها للقايمة</small></span></button>` : ''}
           </div>` : taskHeroHtml(t)}</div>
         ${parts.length ? `
           <section class="cx-c">
             <h3 class="grp-h">${over ? 'What it covered' : 'Revise'}</h3>
-            <div class="grp-card tk-list">${parts.map((p) => `
-              <div class="tk-part"><h4>${p.label}</h4>${p.items.map((i) => {
-                const on = !!taskTicks(t.id)[i.id];
-                return `
-                <div class="cx-step ${on ? 'is-done' : ''}">
-                  <button type="button" class="cx-tick ${on ? 'is-on' : ''}" role="checkbox" aria-checked="${on}" aria-label="${escHtml(i.title)}" data-task-tick="${escHtml(i.id)}" data-task="${escHtml(t.id)}"><i>${icon('check')}</i></button>
-                  <div class="cx-sb"><p class="tk-item" dir="auto">${escHtml(i.title)}</p>${i.links.length ? `<div class="cx-chips">${i.links.map((l, n) => chipHtml(l, n === 0)).join('')}</div>` : ''}</div>
-                </div>`;
-              }).join('')}</div>`).join('')}</div>
+            <div class="grp-card tk-list">${taskPartsHtml(t, parts)}</div>
           </section>` : ''}
       </div>
       <div class="cx-side">
-        ${know.length ? `<section class="cx-b"><h3 class="grp-h">Good to know</h3><div class="grp-card pad cx-tips"><ul class="cx-notes">${know.map((l) => `<li dir="${dirOf(l)}">${escHtml(plainTitle(l))}</li>`).join('')}</ul><button type="button" class="cx-more" data-more>Read all</button></div></section>` : ''}
-        <section class="cx-d">
-          <h3 class="grp-h">Files</h3>
-          <div class="grp-card">
-            ${chapter ? rowHtml({ icon: 'target', color: '#FF2D55', title: 'Test bank', sub: chapter === 'all' ? 'كل الأسئلة بالشرح' : `أسئلة شابتر ${chapter} بالشرح`, onclick: `openMarketingQuizArenaModal(null, ${chapter === 'all' ? "'all'" : chapter})` }) : ''}
-            ${files.map((l) => linkRow(l, l.icon, l.icon === 'check' ? '#34C759' : 'var(--accent)')).join('')}
-            ${rowHtml({ icon: 'study', color: c.hex, title: 'Course page', sub: 'المحاضرات والشيتات والفيديوهات', onclick: `openCourse('${escHtml(t.code)}')` })}
-          </div>
-        </section>
+        ${know ? `<section class="cx-b"><h3 class="grp-h">Good to know</h3><div class="grp-card pad cx-tips"><ul class="cx-notes">${know}</ul><button type="button" class="cx-more" data-more>Read all</button></div></section>` : ''}
+        <section class="cx-d"><h3 class="grp-h">Files</h3><div class="grp-card">${taskFilesHtml(t, parts)}</div></section>
       </div>
     </div>`;
   foldTips(box);
@@ -217,7 +228,7 @@ function tickTask(btn) {
   btn.closest('.cx-step').classList.toggle('is-done', on);
   const hero = document.getElementById('tkHero');
   const t = realTasks().find((x) => x.id === task);
-  if (hero && t) hero.outerHTML = taskHeroHtml(t, true);
+  if (hero && t) hero.outerHTML = deskMq.matches ? taskTopHtml(t) : taskHeroHtml(t, true);
 }
 
 document.addEventListener('click', (e) => {

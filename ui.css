@@ -223,11 +223,9 @@ body[data-tab="today"] .days-row { display: flex; }
   background: color-mix(in srgb, var(--c) 24%, transparent); color: var(--ink); font-size: 12.5px; font-weight: 700;
 }
 .now-pill.is-live { background: #E5281E; color: #fff; }
-.now-pill .pulse { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: pulse 1.6s ease-in-out infinite; }
 .now-time { font-size: 13px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 .now-main { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: auto; padding-top: 12px; }
 .now-text { min-width: 0; }
-.now-code { font-size: 12.5px; font-weight: 600; color: var(--ink); }
 .now-name {
   margin-top: 2px; font-size: 19px; font-weight: 700; line-height: 1.22; letter-spacing: -0.02em;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
@@ -250,8 +248,6 @@ body[data-tab="today"] .days-row { display: flex; }
 /* the card's main action */
 .now-room.now-cta { background: var(--text-main); color: var(--bg); }
 .now-room.now-cta:hover { background: color-mix(in srgb, var(--text-main) 86%, var(--bg)); }
-.now-next { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 9px 12px; border-radius: 12px; background: color-mix(in srgb, var(--c) 14%, var(--card)); font-size: 13px; line-height: 1.4; }
-.now-next-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--c); }
 .ring { width: 52px; height: 52px; }
 .ring { transform: rotate(-90deg); display: block; }
 .ring-bg, .ring-fg { fill: none; stroke-width: 6.5; }
@@ -411,7 +407,6 @@ body[data-tab="today"] .days-row { display: flex; }
    11. Motion and system settings
    -------------------------------------------------------------------------- */
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
 #viewContainer > * { animation: rise 0.28s var(--ease) both; }
 #viewContainer.still > * { animation: none; }
 
@@ -441,17 +436,6 @@ body[data-tab="today"] .days-row { display: flex; }
   .tt-head { position: static !important; }
   .tt-col.is-past .tt-block { opacity: 1 !important; }
   .tt-now, .tt-flags { display: none !important; }
-}
-
-/* --------------------------------------------------------------------------
-   13. Today on a computer
-   -------------------------------------------------------------------------- */
-@media (min-width: 1024px) {
-  .today-deck { gap: 14px; margin-bottom: 18px; }
-  .now-card { padding: 20px 22px 18px; }
-  .now-name { font-size: 24px; }
-  .now-big b { font-size: 46px; }
-  .days-row { max-width: 680px; }
 }
 
 /* --------------------------------------------------------------------------
@@ -588,8 +572,6 @@ a.now-ghost, a.now-room { text-decoration: none; }
 }
 .fx-date span { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
 .fx-date b { font-size: 23px; font-weight: 800; letter-spacing: -0.03em; margin: 2px 0; font-variant-numeric: tabular-nums; }
-.fx-tag { font-style: normal; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 7px; border-radius: 6px; }
-.fx-tag.is-live { background: #FF3B30; color: #fff; }
 /* The whole card opens the course; the room keeps its own button */
 .fx-open { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
 .fx-open::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }

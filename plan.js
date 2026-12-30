@@ -28,10 +28,10 @@ const examsAhead = (now) => finalsList().filter((f) => fxDayGap(now, f.from) > 0
 
 // How many steps a day leave no exam short, and which exam sets that pace.
 // The day of an exam is not counted as a study day for the ones after it.
-function planPace(now) {
+function planPace(now, left = examsAhead(now).flatMap((f) => stepsLeft(f.code))) {
   let steps = 0, best = { perDay: 0, exam: null, days: 0 };
   examsAhead(now).forEach((f, i) => {
-    steps += stepsLeft(f.code).length;
+    steps += left.filter((s) => s.code === f.code).length;
     const days = Math.max(1, fxDayGap(now, f.from) - i);
     if (steps / days > best.perDay) best = { perDay: steps / days, exam: f, days };
   });
@@ -65,14 +65,23 @@ function todaysPlan() {
   return { next, items, done: items.filter((it) => it.done).length };
 }
 
-// For the course page: "3 left in today's plan"
-function planLineFor(code) {
-  if (!finalsTakeover()) return '';
+const sameStep = (a) => (b) => a.code === b.code && a.week === b.week && a.key === b.key;
+
+// The days after today, up to the last exam, and what each one gets if today's plan
+// is finished: the same maths, one day at a time. An exam day gets nothing.
+function planAhead() {
+  const today = planNow();
+  const list = finalsList();
   const plan = todaysPlan();
-  const mine = plan ? plan.items.filter((it) => it.code === code) : [];
-  if (!mine.length) return '';
-  const left = mine.filter((it) => !it.done).length;
-  return left ? `${left} left in today’s plan` : 'today’s plan is done';
+  if (!plan) return [];
+  let left = examsAhead(today).flatMap((f) => stepsLeft(f.code)).filter((s) => !plan.items.some(sameStep(s)));
+  return Array.from({ length: fxDayGap(today, list[list.length - 1].from) }, (_, i) => {
+    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i + 1);
+    const exam = list.find((f) => fxDayGap(date, f.from) === 0) || null;
+    const items = exam ? [] : left.slice(0, Math.min(planPace(date, left).perDay, PLAN_MAX));
+    left = left.slice(items.length).filter((s) => !exam || s.code !== exam.code);
+    return { date, exam, items };
+  });
 }
 
 /* ---------- What the student sees ---------- */
@@ -95,19 +104,20 @@ function planWhy(plan) {
 
 // One tap instead of ticking every week that is already behind you
 function planAskHtml(code) {
-  const phone = !deskMq.matches;
+  const phone = !deskMq.matches;   // the computer has a line for it, over the plan
   const chip = (n, text, cls, label) => `<button type="button" class="${cls}" data-upto="${n}" data-code="${escHtml(code)}"${label ? ` aria-label="${label}"` : ''}>${text}</button>`;
   return `
     <div class="pl-ask">
-      <div class="pl-q"><span><b>Where are you in ${escHtml(phone ? shortName(code) : code)}?</b><small dir="rtl">${phone ? 'آخر أسبوع خلصته' : 'دوس على آخر أسبوع خلصته'}</small></span>${phone ? '' : chip(0, 'Not started', 'pl-link')}</div>
+      <div class="pl-q"><span><b>Where are you in ${escHtml(shortName(code))}?</b><small dir="rtl">${phone ? 'آخر أسبوع خلصته' : 'دوس على آخر أسبوع خلصته'}</small></span>${phone ? '' : chip(0, 'Not started', 'pl-link')}</div>
       <div class="pl-nums">${phone ? chip(0, 'None', 'pl-num', 'Not started') : ''}${courseWeeks(code).map((g) => weekNum(g.week)).map((n) => chip(n, n, 'pl-num', `Week ${n}`)).join('')}</div>
     </div>`;
 }
 
 function planRowHtml(it, many) {
+  if (deskMq.matches) return planRowWideHtml(it, many);
   const { g, step } = it;
   const text = `
-    <span class="pl-t"><b>${many ? `<i class="pl-code" style="--c:${courseOf(it.code).hex}">${escHtml(deskMq.matches ? it.code : shortName(it.code))}</i>` : ''}Week ${weekNum(g.week)} · ${step.kind}</b><small dir="auto">${escHtml(step.title)}</small></span>
+    <span class="pl-t"><b>${many ? `<i class="pl-code" style="--c:${courseOf(it.code).hex}">${escHtml(shortName(it.code))}</i>` : ''}Week ${weekNum(g.week)} · ${step.kind}</b><small dir="auto">${escHtml(step.title)}</small></span>
     ${icon(step.main ? 'out' : 'chevron')}`;
   return `
     <li class="pl-row ${it.done ? 'is-done' : ''}">
@@ -137,20 +147,23 @@ function planCardHtml() {
   const total = plan.items.length;
   const finished = total > 0 && plan.done === total;
   const ready = courseProgress(code).total > 0 && !stepsLeft(code).length;
-  const more = examsAhead(planNow()).some((f) => stepsLeft(f.code).some((s) => !dayPlan.items.some((it) => it.code === s.code && it.week === s.week && it.key === s.key)));
+  const more = examsAhead(planNow()).some((f) => stepsLeft(f.code).some((s) => !dayPlan.items.some(sameStep(s))));
 
-  let foot = '';
+  const wide = deskMq.matches;   // the reason and Edit are beside the title there
+  let foot = '', why = '';
   if (finished) {
     foot = `
       <div class="pl-foot is-done" dir="rtl"><p><b>خلصت خطة النهارده.</b> ${more ? 'عندك وقت؟ زوّد شوية، أو ارتاح.' : 'مفيش حاجة تانية فاضلة على الموقع.'}</p>
         ${more ? '<button type="button" class="cx-chip is-main" data-planmore><span>Add more</span></button>' : ''}</div>`;
   } else if (total) {
-    foot = `<div class="pl-foot" dir="rtl"><p>${escHtml(planWhy(plan))}</p>${ask && !planEdit ? '' : planUndo ? '<button type="button" class="pl-link" data-planundo>Undo</button>' : `<button type="button" class="pl-link" data-planedit>${planEdit ? 'Cancel' : 'Edit'}</button>`}</div>`;
+    why = `<p>${escHtml(planWhy(plan))}</p>${ask && !planEdit ? '' : planUndo ? '<button type="button" class="pl-link" data-planundo>Undo</button>' : `<button type="button" class="pl-link" data-planedit>${planEdit ? 'Cancel' : 'Edit'}</button>`}`;
+    if (!wide) foot = `<div class="pl-foot" dir="rtl">${why}</div>`;
   }
 
   return `
     <section class="pl" id="planCard" style="--c:${courseOf(code).hex}">
       <h3 class="grp-h">Today’s plan${total ? `<span>${plan.done}/${total}</span>` : ''}</h3>
+      ${wide && why ? `<div class="pl-why" dir="rtl">${why}</div>` : ''}
       <div class="grp-card">
         ${ask ? planAskHtml(ask) : ''}
         ${ready ? rowHtml({ icon: 'check', color: '#34C759', title: `Review ${escHtml(code)}`, sub: 'كل الأسابيع خلصت. راجع الملخصات والامتحانات القديمة', onclick: `openCourse('${escHtml(code)}')` }) : ''}
@@ -165,6 +178,7 @@ function planCardHtml() {
 function drawPlan() {
   const st = finalsState();
   if (todayNext !== (st.next && st.next.id)) { if (document.querySelector('.fx-today')) renderFinalsToday(); return; }   // an exam just ended
+  if (deskMq.matches) drawIn(document.getElementById('planNext'), nextDaysHtml());
   const card = document.getElementById('planCard');
   const html = card ? planCardHtml() : '';
   if (!card || html === card.drawn) return;
@@ -206,8 +220,7 @@ document.addEventListener('click', (e) => {
     refreshPlan();
   } else if (e.target.closest('[data-planmore]')) {
     triggerHaptic('light');
-    const has = (s) => dayPlan.items.some((it) => it.code === s.code && it.week === s.week && it.key === s.key);
-    const extra = examsAhead(planNow()).flatMap((f) => stepsLeft(f.code)).filter((s) => !has(s)).slice(0, 2);
+    const extra = examsAhead(planNow()).flatMap((f) => stepsLeft(f.code)).filter((s) => !dayPlan.items.some(sameStep(s))).slice(0, 2);
     savePlan({ ...dayPlan, items: [...dayPlan.items, ...extra] });
     refreshPlan();
   }

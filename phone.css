@@ -72,7 +72,7 @@
   /* Small text in a course's colour, or grey on grey, dark enough to read outdoors */
   .fx-date, .cx-mark, .cx-n, .pl-code { color: color-mix(in srgb, var(--c) 48%, var(--text-main)); }
   .find-field, .day-btn .day-name { color: color-mix(in srgb, var(--text-muted) 78%, var(--text-main)); }
-  .nav-count, .row-badge, .wk-tag.is-live, .fx-tag.is-live { background: #DC2618; }
+  .nav-count, .row-badge, .wk-tag.is-live { background: #DC2618; }
   [data-theme="dark"] .tt-day.is-today b { background: color-mix(in srgb, var(--accent) 84%, #000); }
   .fx-mini .fx-date b, .pf .fx-date b { margin: 0; font-size: 17px; }
 

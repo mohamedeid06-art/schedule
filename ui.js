@@ -41,6 +41,7 @@ const ICONS = {
   exam: '<path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2.5"/>',
   archive: '<rect x="2.5" y="3.5" width="19" height="5" rx="1.5"/><path d="M4.5 8.5v10A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5v-10M10 12.5h4"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  settings: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   grid: '<rect x="3" y="3" width="18" height="18" rx="3.5"/><path d="M3 9h18M9 9v12M15 9v12"/>',
@@ -93,9 +94,9 @@ function renderPageHead(tab) {
   } else if (tab === "study") {
     e = `${Object.keys(COURSES).length} courses`;
     t = "Study";
-  } else if (activeView === "quiz-guide") {
+  } else if (activeView === "quiz-guide" && !deskMq.matches) {
     const q = realTasks().find(x => x.id === activeQuizGuideId);
-    e = q ? `${q.code} · ${deskMq.matches ? courseOf(q.code).name : shortName(q.code)}` : "";
+    e = q ? `${q.code} · ${shortName(q.code)}` : "";
     t = q ? taskName(q).name : "Tasks";
   } else if (tab === "tasks") {
     const open = realTasks().filter(x => !taskIsOver(x)).length;
@@ -174,59 +175,6 @@ function courseOf(code) {
   return COURSES[code] || { name: code, hex: "#0071E3" };
 }
 
-function nowCardHtml(st) {
-  const sessionBody = (s, pill, big, bigUnit, extra) => {
-    const c = courseOf(s.code);
-    const w = sessionWindow(s);
-    return `
-      <article class="now-card" style="--c:${c.hex || '#0071E3'}">
-        <div class="now-top">
-          ${pill}
-          <span class="now-time">${TIME_STARTS[s.start]} – ${TIME_ENDS[s.start + s.span - 1]}</span>
-        </div>
-        <div class="now-main">
-          <div class="now-text">
-            <div class="now-code">${escHtml(s.code)} · ${escHtml(s.isDynSec ? 'Tutorial' : (s.type || (s.group === 'ALL' ? 'Lecture' : 'Section')))}</div>
-            <h2 class="now-name">${escHtml(c.name)}</h2>
-          </div>
-          <div class="now-big"><b>${big}</b><span>${bigUnit}</span></div>
-        </div>
-        ${extra || ''}
-        <div class="now-actions">
-          <button class="now-room" onclick="showRoomDetails('${escHtml(s.room)}')">${icon('pin')}<span>${escHtml(s.room || 'TBA')}</span></button>
-          <button class="now-ghost" onclick="openCourse('${escHtml(s.code)}')">Course page</button>
-        </div>
-      </article>`;
-  };
-  const quiet = (kicker, title, sub, next) => `
-      <article class="now-card is-quiet">
-        <div class="now-top"><span class="now-pill">${kicker}</span></div>
-        <div class="now-main">
-          <div class="now-text">
-            <h2 class="now-name">${title}</h2>
-            <p class="now-sub">${sub}</p>
-          </div>
-        </div>
-        ${next ? `<div class="now-next" style="--c:${courseOf(next.s.code).hex}">
-            <span class="now-next-dot"></span>
-            <span>${next.inDays === 1 ? 'Tomorrow' : next.day.full} · <b>${TIME_STARTS[next.s.start]}</b> · ${escHtml(next.s.code)} — ${escHtml(courseOf(next.s.code).name)}</span>
-          </div>` : ''}
-      </article>`;
-
-  if (st.kind === "live") {
-    return sessionBody(st.s, `<span class="now-pill is-live"><i class="pulse"></i>Live now</span>`, st.left, "min left",
-      `<div class="now-bar" role="progressbar" aria-valuenow="${st.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${st.pct}%"></i></div>`);
-  }
-  if (st.kind === "next") {
-    const w = fmtWait(st.wait);
-    return sessionBody(st.s, `<span class="now-pill">Up next</span>`, w.n, w.u);
-  }
-  if (st.kind === "pre") return quiet("Summer", `${st.days} days to go`, "The term starts on 19 September. Rest up.", null);
-  if (st.kind === "weekend") return quiet("Weekend", "No classes today", "Recharge — the week starts Sunday.", st.next);
-  if (st.kind === "free") return quiet("Free day", "Nothing on today", "No classes for your section today.", st.next);
-  return quiet("Done", "That’s a wrap", st.total === 1 ? "Today's only class is over." : `All ${st.total} classes are over for today.`, st.next);
-}
-
 function ringHtml(pct, size) {
   const r = (size - 7) / 2, c = 2 * Math.PI * r;
   return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
@@ -246,9 +194,7 @@ function renderTodayDeck() {
   const deck = document.getElementById("todayDeck");
   if (!deck) return;
   renderRail();
-  const finals = finalsState();
-  deck.innerHTML = !deskMq.matches ? phoneDeckHtml(finals)
-    : ['soon', 'exams', 'done'].includes(finals.phase) ? finalsHeroHtml(finals) : nowCardHtml(getTodayState());
+  deck.innerHTML = deskMq.matches ? bandHtml(finalsState()) : phoneDeckHtml(finalsState());
   if (finalsTakeover()) drawPlan();
 }
 
@@ -276,11 +222,11 @@ function classTags(s) {
   ].filter(Boolean).join('');
 }
 
+// A class on a phone; the computer has its own row (desktop.js).
 // withNote: Today's list also shows how the course team's note starts
 function weekRowHtml(s, withNote) {
   const c = courseOf(s.code);
   const note = classNote(s);
-  const phone = !deskMq.matches;
   const says = s.cancelled ? plainTitle(s.cancelNotice) : note ? note.title || note.lines[0] : '';
   const tags = classTags(s) + (note && !withNote ? `<span class="wk-tag is-blue">${icon('bell')}</span>` : '');
   return `
@@ -289,8 +235,8 @@ function weekRowHtml(s, withNote) {
         <span class="wk-time"><b>${TIME_STARTS[s.start]}</b><small>${TIME_ENDS[s.start + s.span - 1]}</small></span>
         <span class="wk-bar" aria-hidden="true"></span>
         <span class="wk-text">
-          <span class="wk-code">${escHtml(s.code)} · ${escHtml(classKind(s))}${phone ? '' : tags}</span>
-          <span class="wk-name">${phone ? escHtml(shortName(s.code)) + tags : escHtml(c.name)}</span>
+          <span class="wk-code">${escHtml(s.code)} · ${escHtml(classKind(s))}</span>
+          <span class="wk-name">${escHtml(shortName(s.code))}${tags}</span>
           ${withNote && says ? `<span class="wk-note" dir="auto">${escHtml(says)}</span>` : ''}
         </span>
       </button>
@@ -314,7 +260,7 @@ function renderDailyAgenda() {
       activeDay === classDayToday() && end !== null && mins >= end && mins < w.start ? '<div class="wk-now" role="separator" aria-label="Now"></div>' : ''
     ].join('');
     end = Math.max(end || 0, w.end);
-    return between + weekRowHtml(s, true);
+    return between + (deskMq.matches ? classRowWideHtml(s) : weekRowHtml(s, true));
   }).join('');
   document.getElementById("viewContainer").innerHTML = `
     ${final ? finalDayBannerHtml(final) : ''}
