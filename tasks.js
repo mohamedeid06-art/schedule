@@ -49,7 +49,7 @@ function renderTasksScreen() {
   const past = all.filter(taskIsOver).reverse();
   const st = finalsState();
   const left = st.list.filter((f) => f.to > new Date()).length;
-  const finals = st.next && ['soon', 'exams'].includes(st.phase) ? `
+  const finals = !deskMq.matches && st.next && ['soon', 'exams'].includes(st.phase) ? `
     <div class="grp-card">${rowHtml({ icon: 'exam', color: '#FF2D55', title: 'Finals', sub: `فاضل ${arCount(left, 'امتحان واحد', 'امتحانين', 'امتحانات', 'امتحان')}. الجاي <bdi>${escHtml(st.next.code)}</bdi>، ${FX_AR_DAYS[st.next.from.getDay()]} ${st.next.from.getDate()}/${st.next.from.getMonth() + 1}`, onclick: "setView('finals')" })}</div>` : '';
 
   box.innerHTML = `
@@ -60,7 +60,7 @@ function renderTasksScreen() {
       : `<div class="tk-clear">${icon('check')}<b>Nothing due</b><span dir="rtl">مفيش كويزات ولا تسليمات جاية. أول ما ينزل حاجة هتلاقيها هنا.</span></div>`}
       ${past.length ? `
         <section class="grp-card">
-          <details class="cx-panel">
+          <details class="cx-panel" ${deskMq.matches ? 'open' : ''}>
             <summary class="row">
               <span class="row-ic" style="--ic:#8E8E93">${icon('archive')}</span>
               <span class="row-t"><span>Past</span><small>${plural(past.length, 'quiz and assignment').replace('quiz and assignments', 'quizzes and assignments')}, with their files</small></span>
@@ -107,7 +107,6 @@ function taskHeroHtml(t, still) {
   const wait = days === 0 ? fmtWait(Math.max(1, Math.ceil((d - now) / 60000))) : null;
   return `
     <article class="now-card fx-hero cx-hero ${still ? 'is-still' : ''}" id="tkHero" style="--c:${c.hex}">
-      <div class="now-glow" aria-hidden="true"></div>
       <div class="now-top"><span class="now-pill">${escHtml(taskKind(t))}</span>${d ? `<span class="now-time">${fxDate(d)} · ${fxClock(d)}</span>` : ''}</div>
       <div class="now-main">
         <div class="now-text"><h2 class="now-name" dir="auto">${escHtml(taskName(t).topic || c.name)}</h2></div>

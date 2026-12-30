@@ -5,7 +5,6 @@
 // Global Application State
 let activeView = "day";
 let activeGroup = localStorage.getItem("cufe_active_group") || "ME1-01";
-let highlightedCourse = null;
 let selectedDynamicsSlot = localStorage.getItem("cufe_dyn_slot");   // the Monday section, if the student goes to one
 
 let completedTasks = JSON.parse(localStorage.getItem("cufe_completed_tasks") || "[]");
@@ -531,12 +530,6 @@ function swipeDays(el) {
   }, { passive: true });
 }
 
-function toggleHighlight(code) {
-  triggerHaptic("light");
-  highlightedCourse = (highlightedCourse === code) ? null : code;
-  render(true);
-}
-
 // What each student ticked in the weekly guides, per "week|course" (course.js)
 let guideProgress = JSON.parse(localStorage.getItem("cufe_guide_progress") || "{}");
 
@@ -554,8 +547,8 @@ function render(quiet) {
   document.body.setAttribute("data-tab", tab);
 
   document.querySelectorAll("[data-nav]").forEach(b => {
-    // Finals sits under the Week tab on a phone and has its own line in the sidebar
-    const key = activeView === "finals" && b.classList.contains("sb-item") ? "finals" : tab;
+    // Finals sits under the Week tab on a phone; in the sidebar it, SolidWorks and each course have a line of their own
+    const key = !b.closest(".sidebar") ? tab : activeView === "finals" ? "finals" : ["course", "cad"].includes(activeView) ? "" : tab;
     const on = b.getAttribute("data-nav") === key;
     b.classList.toggle("active", on);
     if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
@@ -572,9 +565,11 @@ function render(quiet) {
   if (fwBanner) fwBanner.style.display = (tab === 'today' && document.querySelectorAll('#bannerTrack .banner-card').length > 0) ? "block" : "none";
 
   renderPageHead(tab);
-  renderLegend();
   renderDynamicsPicker();
   updateFinalsChrome();
+  renderSidebar();
+  renderTools();
+  renderRail();
 
   if (activeView === "week") {
     renderWeek();
@@ -690,8 +685,7 @@ function applyTheme() {
   const theme = pref === "auto" ? (darkMq && darkMq.matches ? "dark" : "light") : pref;
   document.documentElement.setAttribute("data-theme", theme);
   updateStatusBarColor(theme);
-  const names = { light: "Light", dark: "Dark", auto: "Automatic" };
-  document.querySelectorAll(".js-theme-label").forEach(el => { el.textContent = "Appearance · " + names[pref]; });
+  document.getElementById("sbTheme").value = pref;
 }
 function setThemePref(pref) {
   triggerHaptic("light");
@@ -702,10 +696,7 @@ function setThemePref(pref) {
 function initTheme() {
   applyTheme();
   if (darkMq && darkMq.addEventListener) darkMq.addEventListener("change", () => { if (getThemePref() === "auto") applyTheme(); });
-  document.querySelectorAll(".js-theme-cycle").forEach(btn => btn.addEventListener("click", () => {
-    const order = ["light", "dark", "auto"];
-    setThemePref(order[(order.indexOf(getThemePref()) + 1) % order.length]);
-  }));
+  document.getElementById("sbTheme").addEventListener("change", (e) => setThemePref(e.target.value));
 }
 
 function printTimetable() {
@@ -817,6 +808,7 @@ window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
   if (activeView === "more") renderMoreScreen();
+  renderSidebar();
 });
 
 async function installApp() {
@@ -833,6 +825,7 @@ async function installApp() {
 window.addEventListener("appinstalled", () => {
   deferredInstallPrompt = null;
   if (activeView === "more") renderMoreScreen();
+  renderSidebar();
 });
 
 // Boot sequence lives at the end of ui.js, which loads after this file.

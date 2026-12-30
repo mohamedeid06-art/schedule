@@ -58,6 +58,7 @@
 .tb-seg.two { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 4px; }
 .tb-seg button { height: 44px; padding: 0; border-radius: 10px; font-size: 13.5px; font-weight: 600; white-space: nowrap; text-align: center; }
 .tb-seg button[aria-pressed="true"] { background: var(--seg-on); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14); }
+.tb-seg button small, .tb-seg button em { display: none; }
 .tb-progress { margin-top: 12px; padding: 16px; }
 .tb-progress-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .tb-progress-head strong { min-width: 0; font-size: 15px; font-weight: 600; }
@@ -271,6 +272,27 @@ h2.tb-head { padding: 16px 4px 0; font-size: 13px; font-weight: 600; color: var(
   .tb-desk-nav { display: flex; justify-content: space-between; gap: 12px; padding-top: 6px; }
   .tb-desk-nav .tb-btn { width: auto; min-height: 52px; padding: 0 28px; }
   .tb .tb-keys { display: block; text-align: center; font-size: 12.5px; color: var(--text-muted); }
+
+  /* start: the chapters down the side, what to do with the one picked beside them */
+  .tb[data-screen="start"] .tb-col, .tb[data-screen="start"] .tb-top { max-width: 1132px; }
+  .tb[data-screen="start"] .tb-top { padding-top: 18px; }
+  .tb[data-screen="start"] .tb-scroll { flex: 0 1 auto; }
+  .tb-start { display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 24px; margin-top: 22px; padding-bottom: 2px; }
+  .tb-start .tb-seg { grid-template-columns: minmax(0, 1fr); align-content: start; margin: 0; padding: 8px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow-1); }
+  .tb-start .tb-seg button { display: flex; align-items: center; gap: 10px; height: clamp(50px, 7.2vh, 72px); padding: 0 14px; font-size: 15px; text-align: left; }
+  .tb-start .tb-seg button:hover { background: var(--fill); }
+  .tb-start .tb-seg button[aria-pressed="true"] { background: var(--tb-course-soft); color: var(--tb-course-text); box-shadow: none; }
+  .tb-start .tb-seg span { flex: none; width: 34px; }
+  .tb-start .tb-seg small { display: block; flex: 1; min-width: 0; font-size: 14.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+  .tb-start .tb-seg em { display: block; font-style: normal; font-size: 13px; font-weight: 500; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .tb-start-main { display: flex; flex-direction: column; }
+  .tb-start-main .tb-progress { margin-top: 0; padding: 20px; }
+  .tb-start-main .tb-list { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; overflow: visible; border-radius: 0; background: none; box-shadow: none; }
+  .tb-start-main .tb-row { min-height: 84px; padding: 12px 18px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow-1); }
+  .tb-start-main .tb-row + .tb-row::before { display: none; }
+  .tb-start-main .tb-row:not(:disabled):hover { background: var(--surface-alt); }
+  .tb[data-screen="start"] .tb-bottom { padding-top: 20px; }
+  .tb[data-screen="start"] .tb-bottom .tb-btn, .tb[data-screen="start"] .tb-bottom .tb-note { width: calc(100% - 396px); margin-left: 396px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

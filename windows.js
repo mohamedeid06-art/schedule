@@ -156,26 +156,36 @@ function calendarEvents() {
 
 const sameMonth = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
 
-function openMonthCalendarModal() {
+// The month of the next date, so it never opens on an empty one
+function startCalendar() {
   const today = fxDayStart(new Date());
   const next = calendarEvents().find((e) => e.at >= today);
-  const show = next ? next.at : today;   // the month of the next date, so it never opens on an empty one
+  const show = next ? next.at : today;
   calMonth = new Date(show.getFullYear(), show.getMonth(), 1);
   calDay = 0;
+}
+
+// It is in its window, or beside Tasks on a wide screen
+const calendarBox = () => (document.querySelector('#win.open[data-win="calendar"]') ? winBody() : document.getElementById('railCal'));
+
+function openMonthCalendarModal() {
+  startCalendar();
   openWindow({ name: 'calendar', title: 'Exam calendar', sub: 'كل الكويزات والتسليمات والامتحانات', html: calendarHtml() });
 }
 
 function moveCalendar(by) {
   calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + by, 1);
   calDay = 0;
-  winBody().innerHTML = calendarHtml();
-  winBody().querySelector(`[data-cal="${by}"]`).focus({ preventScroll: true });
+  const box = calendarBox();
+  box.innerHTML = calendarHtml();
+  box.querySelector(`[data-cal="${by}"]`).focus({ preventScroll: true });
 }
 
 function pickCalendarDay(day) {
   calDay = calDay === day ? 0 : day;
-  winBody().innerHTML = calendarHtml();
-  winBody().querySelector(`[data-cal-day="${day}"]`).focus({ preventScroll: true });
+  const box = calendarBox();
+  box.innerHTML = calendarHtml();
+  box.querySelector(`[data-cal-day="${day}"]`).focus({ preventScroll: true });
 }
 
 function calendarHtml() {
@@ -349,7 +359,7 @@ function openIosInstallModal() {
 /* ---------- Clicks inside the window, and names the dashboard's notices can call ---------- */
 
 document.addEventListener('click', (e) => {
-  const month = e.target.closest('#win [data-cal]'), day = e.target.closest('#win [data-cal-day]');
+  const month = e.target.closest('[data-cal]'), day = e.target.closest('[data-cal-day]');
   if (month) moveCalendar(Number(month.dataset.cal));
   else if (day) pickCalendarDay(Number(day.dataset.calDay));
 });

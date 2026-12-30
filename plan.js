@@ -176,6 +176,7 @@ function drawPlan() {
 }
 
 function refreshPlan() {
+  updateWeekWork();
   if (activeView === 'day' && finalsTakeover()) renderTodayDeck();   // the exam card over it has a bar of its own
 }
 

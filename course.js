@@ -21,10 +21,11 @@ const topicOf = (s) => plainTitle(s)
   .replace(/^lecture\s+\d+\s*:\s*/i, '');
 const weekName = (g) => plainTitle(g.week_label || g.week).replace(/\bweek\s*0*(\d+)/i, 'Week $1').replace(/\s*•\s*/g, ' · ');
 const textLines = (s) => String(s || '').split('\n').map((l) => l.replace(/^\s*[•\-]\s*/, '').trim()).filter(Boolean);
-// Which way a sentence runs: an Arabic one often starts with an English name, so the first letter doesn't tell
+// Which way a sentence runs: an Arabic one often starts with an English name, so the first letter doesn't tell.
+// Two long English names can outweigh an Arabic sentence in letters, so more Arabic words is enough too.
 const dirOf = (text) => {
   const count = (re) => (String(text).match(re) || []).length;
-  return count(/[\u0620-\u064a]/g) * 1.5 > count(/[a-z]/gi) ? 'rtl' : 'ltr';
+  return count(/[\u0620-\u064a]/g) * 1.5 > count(/[a-z]/gi) || count(/[\u0620-\u064a]+/g) > count(/[a-z]+/gi) ? 'rtl' : 'ltr';
 };
 const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
@@ -214,7 +215,6 @@ function courseHeroHtml(code, still) {
 
   return `
     <article class="now-card fx-hero cx-hero ${still ? 'is-still' : ''} ${over ? 'is-over' : ''}" id="cxHero" style="--c:${c.hex}">
-      <div class="now-glow" aria-hidden="true"></div>
       <div class="now-top">
         <span class="now-pill ${w && w.live ? 'is-live' : ''}">${w && w.live ? '<i class="pulse"></i>' : ''}${pill}</span>
         ${f ? `<span class="now-time">${fxDate(f.from)} · ${fxRange(f)}</span>` : ''}
@@ -372,6 +372,7 @@ function renderCourseScreen() {
   const f = courseFinal(code);
 
   if (courseFocus) {
+    if (deskMq.matches && weeks.some((g) => g.week === courseFocus)) weeks.forEach((g) => courseOpen.delete(g.week));   // one week on show there
     courseOpen.add(weeks.some((g) => g.week === courseFocus) ? courseFocus : String(courseFocus));
   } else if (!courseOpen.size && weeks.length && !(f && f.to <= new Date())) {
     // Open on what is left to study, or on this week while classes are on
@@ -388,7 +389,7 @@ function renderCourseScreen() {
         ${weeks.length ? `
           <section class="cx-c" id="cx-weeks">
             <h3 class="grp-h">Weeks</h3>
-            <ol class="cx-weeks">${weeks.map(weekHtml).join('')}</ol>
+            ${deskMq.matches ? weeksWideHtml(weeks) : `<ol class="cx-weeks">${weeks.map(weekHtml).join('')}</ol>`}
             <p class="grp-note">الأسابيع اللي اتضافت على الموقع لحد Week ${last}. راجع على منهج الدكتور إن مفيش حاجة ناقصة.</p>
           </section>` : ''}
       </div>
@@ -416,7 +417,7 @@ function renderCourseScreen() {
           <div class="grp-card">
             ${x.grading.length ? panelHtml('grades', 'clipboard', '#5856D6', 'Grades', x.hours || 'How the marks are split', linesHtml(x.grading)) : ''}
             ${courseTasksHtml(code)}
-            ${rowHtml({ icon: 'link', color: '#8E8E93', title: 'Share this page', sub: 'ابعتها على جروب الواتساب', onclick: 'shareCourse(this)' })}
+            ${deskMq.matches ? '' : rowHtml({ icon: 'link', color: '#8E8E93', title: 'Share this page', sub: 'ابعتها على جروب الواتساب', onclick: 'shareCourse(this)' })}
           </div>
         </section>
       </div>
@@ -437,18 +438,19 @@ function updateCourseTicks() {
   if (activeView !== 'course' || !COURSES[code]) return;
   const box = document.getElementById('viewContainer');
   courseWeeks(code).forEach((g) => {
-    const li = [...box.querySelectorAll('[data-wk]')].find((e) => e.dataset.wk === g.week);
-    if (!li) return;
-    li.querySelectorAll('.cx-tick').forEach((b) => {
-      const on = stepDone(g, b.dataset.tick);
-      b.classList.toggle('is-on', on);
-      b.setAttribute('aria-checked', String(on));
-      const step = b.closest('.cx-step');
-      if (step) step.classList.toggle('is-done', on);
-    });
     const n = weekCount(g);
-    li.classList.toggle('is-done', n.total > 0 && n.done === n.total);
-    li.querySelector('.cx-wc').textContent = `${n.done}/${n.total}`;
+    box.querySelectorAll(`[data-wk="${CSS.escape(g.week)}"]`).forEach((el) => {   // on a wide screen, its line and its page
+      el.querySelectorAll('.cx-tick').forEach((b) => {
+        const on = stepDone(g, b.dataset.tick);
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-checked', String(on));
+        const step = b.closest('.cx-step');
+        if (step) step.classList.toggle('is-done', on);
+      });
+      el.classList.toggle('is-done', n.total > 0 && n.done === n.total);
+      const count = el.querySelector('.cx-wc');
+      if (count) count.textContent = `${n.done}/${n.total}`;
+    });
   });
   const hero = document.getElementById('cxHero');
   if (hero) hero.outerHTML = courseHeroHtml(code, true);
@@ -471,6 +473,7 @@ function studyOrder() {
 function renderStudyScreen() {
   const box = document.getElementById('viewContainer');
   if (!box) return;
+  if (deskMq.matches) { box.innerHTML = studyWideHtml(); return; }
   const now = new Date();
   box.innerHTML = `
     <button type="button" class="find-field js-find">${icon('search')}<span>Lectures, sheets, rooms</span></button>
@@ -529,6 +532,7 @@ function openCad(focus) {
 function renderCadScreen() {
   const box = document.getElementById('viewContainer');
   const c = courseOf('MDP G111');
+  if (deskMq.matches) courseOpen.add('shortcuts');   // there is room for them
   const sheets = SOLIDWORKS_HUB_DATA.map((s) => `
     <section id="cad-${escHtml(s.id)}">
       <h3 class="grp-h">${escHtml(s.sheetNum)} · ${escHtml(plainTitle(s.title))}</h3>
@@ -610,7 +614,7 @@ document.addEventListener('click', (e) => {
   const tick = e.target.closest('[data-tick]');
   if (tick) { toggleCourseStep(tick.dataset.code, tick.dataset.week, tick.dataset.tick); return; }
   const course = e.target.closest('[data-course]');
-  if (course) { openCourse(course.dataset.course); return; }
+  if (course) { openCourse(course.dataset.course, course.dataset.focus); return; }
   const more = e.target.closest('[data-more]');
   if (more) { if (activeView === 'course') courseOpen.add('tips'); more.parentElement.classList.add('is-open'); }
 });

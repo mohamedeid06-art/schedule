@@ -180,6 +180,7 @@
     const had = el.contains(document.activeElement) ? document.activeElement : null;
     const again = had && had.dataset.act ? `[data-act="${had.dataset.act}"]${had.dataset.v !== undefined ? `[data-v="${had.dataset.v}"]` : ''}` : '';
     const top = keepScroll && el.querySelector('[data-scroll]') ? el.querySelector('[data-scroll]').scrollTop : 0;
+    el.dataset.screen = tb.screen;
     el.innerHTML = html;
     const sc = el.querySelector('[data-scroll]');
     if (sc && top) sc.scrollTop = top;
@@ -210,6 +211,11 @@
     const resume = saving ? `<div class="tb-list">${row('resume', 'timer', 'flag', over ? 'Final exam: time is up' : 'Continue final exam',
       ar(`${answeredIn(saving.picks)} من ${saving.list.length} متجاوبين · ${over ? 'شوف النتيجة' : `بيخلص <bdi dir="ltr">${new Date(saving.endAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</bdi>`}`), '')}</div>` : '';
     const name = tb.scope === 'all' ? 'All chapters' : `Ch ${tb.scope} · ${CHAPTERS[tb.scope]}`;
+    // On a computer the chapters are a list with their names (testbank.css)
+    const chapter = (c) => {
+      const x = stats(pool(c));
+      return `<small>${c === 'all' ? 'All chapters' : CHAPTERS[c]}</small><em>${x.solved}/${x.total}</em>`;
+    };
     const main = !s.solved ? ['practice', 'Start practice'] : s.next < 0 ? ['practice', 'Practice again'] : ['continue', `Continue · question ${s.next + 1}`];
     paint(`
       <div class="tb-top">
@@ -221,9 +227,11 @@
           <h1 class="tb-title">Test Bank</h1>
           <p class="tb-sub">${ar(`بنك أسئلة الماركتنج · ${pool('all').length} سؤال من ${NUMBERS.length} شباتر`)}</p>
           ${resume}
+          <div class="tb-start">
           <div class="tb-seg" role="group" aria-label="Chapter">
-            ${['all', ...NUMBERS].map((c) => `<button type="button" data-act="scope" data-v="${c}" aria-pressed="${c === tb.scope}">${c === 'all' ? 'All' : `Ch ${c}`}</button>`).join('')}
+            ${['all', ...NUMBERS].map((c) => `<button type="button" data-act="scope" data-v="${c}" aria-pressed="${c === tb.scope}"><span>${c === 'all' ? 'All' : `Ch ${c}`}</span>${chapter(c)}</button>`).join('')}
           </div>
+          <div class="tb-start-main">
           <div class="tb-card tb-progress">
             <div class="tb-progress-head"><strong>${name}</strong><span>${s.solved} of ${s.total} solved</span></div>
             <div class="tb-track"><i style="width:${percent(s.solved, s.total)}%"></i></div>
@@ -237,6 +245,8 @@
           <div class="tb-list">
             ${row('mistakes', 'wrong', 'bad', 'My mistakes', '', `<span class="tb-badge bad">${s.wrong.length}</span>`, !s.wrong.length)}
             ${row('flagged', 'flag', 'flag', 'Flagged', '', `<span class="tb-badge flag">${s.flags.length}</span>`, !s.flags.length)}
+          </div>
+          </div>
           </div>
         </div>
       </div>

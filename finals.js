@@ -107,7 +107,6 @@ function finalsHeroHtml(st) {
   if (!st.next) {
     return `
       <article class="now-card is-quiet fx-hero">
-        <div class="now-glow" aria-hidden="true"></div>
         <div class="now-top"><span class="now-pill">Finals</span></div>
         <div class="now-main"><div class="now-text">
           <h2 class="now-name">All ${st.list.length} exams are done</h2>
@@ -122,7 +121,6 @@ function finalsHeroHtml(st) {
   const today = w.live || fxDayGap(new Date(), f.from) <= 0;   // too late to count lectures
   return `
     <article class="now-card fx-hero" style="--c:${c.hex}">
-      <div class="now-glow" aria-hidden="true"></div>
       <div class="now-top">
         <span class="now-pill ${w.live ? 'is-live' : ''}">${w.live ? '<i class="pulse"></i>' : ''}${w.pill}</span>
         <span class="now-time">${fxDate(f.from)} · ${fxClock(f.from)}</span>
@@ -166,7 +164,7 @@ function finalThenTileHtml(st) {
 
 function finalsDeckHtml(st) {
   // Once classes are over the plan comes right under the exam (renderFinalsToday)
-  if (!st.next || st.phase === 'exams') return finalsHeroHtml(st);
+  if (!st.next || st.phase === 'exams' || deskMq.matches) return finalsHeroHtml(st);
   return finalsHeroHtml(st) + `<div class="deck-side">${deadlineCardHtml()}${finalThenTileHtml(st)}</div>`;
 }
 
@@ -230,6 +228,7 @@ function renderFinalsScreen() {
     box.innerHTML = `<div class="fx-empty">${icon('exam')}<b>No exam dates yet</b><span dir="rtl">أول ما جدول الفاينال ينزل هتلاقيه هنا.</span></div>`;
     return;
   }
+  if (deskMq.matches) { box.innerHTML = finalsWideHtml(st); return; }
   box.innerHTML = `
     <div class="fx-page">
       <div class="fx-side">
@@ -253,6 +252,11 @@ function renderFinalsToday() {
   const st = finalsState();
   const now = new Date();
   todayNext = st.next && st.next.id;
+  if (deskMq.matches) {   // the rail has the rest
+    box.innerHTML = st.next ? `<section class="fx-today">${planCardHtml()}${courseTipsHtml(st.next.code)}</section>` : '';
+    foldTips(box);
+    return;
+  }
   const due = realTasks().filter((t) => !taskIsOver(t)).sort(sortByDeadline);
   const after = st.next && st.list[st.list.findIndex((f) => f.id === st.next.id) + 1];
   const left = st.list.filter((f) => f.to > now).length;
@@ -371,9 +375,10 @@ async function shareText(text, btn) {
     try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
   try { await navigator.clipboard.writeText(text); } catch (e) { window.prompt('انسخ:', text); return; }
-  const small = btn && btn.querySelector('.row-t small');
-  if (!small) return;
-  const was = small.textContent;
-  small.textContent = 'اتنسخ. الصقه في الجروب.';
-  setTimeout(() => { small.textContent = was; }, 2500);
+  const row = btn && btn.querySelector('.row-t small');
+  const label = row || (btn && btn.querySelector('span'));   // a row, or a button beside the title
+  if (!label || label.dataset.was) return;
+  label.dataset.was = label.textContent;
+  label.textContent = row ? 'اتنسخ. الصقه في الجروب.' : 'Copied';
+  setTimeout(() => { label.textContent = label.dataset.was; delete label.dataset.was; }, 2500);
 }

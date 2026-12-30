@@ -84,6 +84,10 @@ function renderPageHead(tab) {
     const weekday = takeover || window.innerWidth >= 700 ? 'long' : 'short';   // the section button is next to it on a phone
     e = `${now.toLocaleDateString('en-US', { weekday })} · ${now.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })} · ${takeover ? 'Finals' : 'Week ' + currentDisplayWeek}`;
     t = greetingWord();
+    if (deskMq.matches) {   // the name of the place, like the others
+      e = `${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')} · ${takeover ? 'Finals' : 'Week ' + currentDisplayWeek}`;
+      t = "Today";
+    }
   } else if (activeView === "finals") {
     const list = finalsList();
     const day = (f) => `${f.from.getDate()} ${f.from.toLocaleDateString('en-US', { month: 'short' })}`;
@@ -191,7 +195,6 @@ function nowCardHtml(st) {
     const w = sessionWindow(s);
     return `
       <article class="now-card" style="--c:${c.hex || '#0071E3'}">
-        <div class="now-glow" aria-hidden="true"></div>
         <div class="now-top">
           ${pill}
           <span class="now-time">${TIME_STARTS[s.start]} – ${TIME_ENDS[s.start + s.span - 1]}</span>
@@ -212,7 +215,6 @@ function nowCardHtml(st) {
   };
   const quiet = (kicker, title, sub, next) => `
       <article class="now-card is-quiet">
-        <div class="now-glow" aria-hidden="true"></div>
         <div class="now-top"><span class="now-pill">${kicker}</span></div>
         <div class="now-main">
           <div class="now-text">
@@ -300,6 +302,7 @@ function deadlineCardHtml() {
 function renderTodayDeck() {
   const deck = document.getElementById("todayDeck");
   if (!deck) return;
+  renderRail();
   const finals = finalsState();
   if (['soon', 'exams', 'done'].includes(finals.phase)) {
     deck.innerHTML = finalsDeckHtml(finals);
@@ -307,7 +310,7 @@ function renderTodayDeck() {
     return;
   }
   const st = getTodayState();
-  deck.innerHTML = nowCardHtml(st) + `<div class="deck-side">${progressCardHtml(st)}${deadlineCardHtml()}</div>`;
+  deck.innerHTML = nowCardHtml(st) + (deskMq.matches ? '' : `<div class="deck-side">${progressCardHtml(st)}${deadlineCardHtml()}</div>`);
 }
 
 /* --------------------------------------------------------------------------
@@ -340,7 +343,7 @@ function weekRowHtml(s, withNote) {
   const note = classNote(s);
   const says = s.cancelled ? plainTitle(s.cancelNotice) : note ? note.title || note.lines[0] : '';
   return `
-    <div class="wk-row ${s.cancelled ? 'is-cancelled' : ''} ${highlightedCourse && highlightedCourse !== s.code ? 'is-dim' : ''} ${isOnNow(s) ? 'is-live' : ''} ${withNote && isOverToday(s) ? 'is-over' : ''}" style="--c:${c.hex}">
+    <div class="wk-row ${s.cancelled ? 'is-cancelled' : ''} ${isOnNow(s) ? 'is-live' : ''} ${withNote && isOverToday(s) ? 'is-over' : ''}" style="--c:${c.hex}">
       <button type="button" class="wk-main" onclick="${classClick(s)}">
         <span class="wk-time"><b>${TIME_STARTS[s.start]}</b><small>${TIME_ENDS[s.start + s.span - 1]}</small></span>
         <span class="wk-bar" aria-hidden="true"></span>
@@ -374,7 +377,8 @@ function renderDailyAgenda() {
   }).join('');
   document.getElementById("viewContainer").innerHTML = `
     ${final ? finalDayBannerHtml(final) : ''}
-    <div class="grp-card wk-today" id="swipeArea">${rows || `<div class="wk-empty">No classes on ${activeDay}</div>`}</div>`;
+    <div class="grp-card wk-today" id="swipeArea">${rows || `<div class="wk-empty">No classes on ${activeDay}</div>`}</div>
+    ${deskMq.matches ? weekWorkHtml() : ''}`;
   swipeDays(document.getElementById("swipeArea"));
 }
 
@@ -444,8 +448,7 @@ function renderWeekTable() {
         classNote(s) ? '<i class="tt-dot is-note"></i>' : ""
       ].join("");
       const cls = [
-        s.group === "ALL" ? "is-lec" : "is-sec", s.cancelled && "is-cancelled", isOnNow(s) && "is-live", s.span === 1 && "is-short", lanes > 1 && "is-narrow",
-        highlightedCourse && highlightedCourse !== s.code && "is-dim"
+        s.group === "ALL" ? "is-lec" : "is-sec", s.cancelled && "is-cancelled", isOnNow(s) && "is-live", s.span === 1 && "is-short", lanes > 1 && "is-narrow"
       ].filter(Boolean).join(" ");
       return `
         <button type="button" class="tt-block ${cls}" style="--c:${c.hex};--at:${s.start};--span:${s.span};--lane:${lane};--lanes:${lanes}" onclick="${classClick(s)}"
@@ -488,14 +491,6 @@ function renderWeekList() {
   }).join('')}</div>`;
 }
 
-/* Under the timetable on a computer: pick one course out of it */
-function renderLegend() {
-  const legend = document.getElementById("legend");
-  legend.hidden = activeView !== "week";
-  legend.innerHTML = legend.hidden ? '' : Object.entries(COURSES).map(([code, c]) => `
-    <button type="button" aria-pressed="${highlightedCourse === code}" onclick="toggleHighlight('${escHtml(code)}')" style="--c:${c.hex}"><i></i><b>${escHtml(code)}</b> ${escHtml(c.name)}</button>`).join('');
-}
-
 /* The Monday Dynamics section: a class some students go to, at one of two times */
 const dynSlotItems = () => [['none', 'None'], ...Object.entries(MONDAY_DYNAMICS_SLOTS).map(([k, s]) => [k, `${TIME_STARTS[s.start].replace(/^0/, '')} · ${escHtml(s.room)}`])];
 function setDynamicsSlot(k) {
@@ -507,7 +502,7 @@ function setDynamicsSlot(k) {
 function renderDynamicsPicker() {
   const box = document.getElementById("dynPicker");
   box.hidden = !(activeView === 'week' || (activeView === 'day' && activeDay === 'Monday' && !finalsTakeover()));
-  box.innerHTML = box.hidden ? '' : `<span>Monday Dynamics section</span>${segHtml(dynSlotItems(), selectedDynamicsSlot || 'none', 'setDynamicsSlot')}`;
+  box.innerHTML = box.hidden || deskMq.matches ? '' : `<span>Monday Dynamics section</span>${segHtml(dynSlotItems(), selectedDynamicsSlot || 'none', 'setDynamicsSlot')}`;
 }
 
 /* --------------------------------------------------------------------------
@@ -667,7 +662,7 @@ function wireShell() {
   document.querySelectorAll("[data-nav]").forEach(btn => {
     btn.addEventListener("click", () => {
       const nav = btn.getAttribute("data-nav");
-      const sidebar = btn.classList.contains("sb-item");
+      const sidebar = !!btn.closest(".sidebar");
       const here = sidebar && activeView === 'finals' ? 'finals' : (VIEW_TAB[activeView] || 'today');
       if (here === nav && !VIEW_PARENT[activeView]) {
         window.scrollTo({ top: 0, behavior: 'smooth' });

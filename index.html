@@ -14,13 +14,14 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
 
-  <!-- ui.css first (colours, sizes, shared pieces), then one file per screen -->
-  <link rel="stylesheet" href="ui.css?v=23">
-  <link rel="stylesheet" href="course.css?v=4">
+  <!-- ui.css first (colours, sizes, shared pieces), then one file per screen, and desktop.css last: the layout from 1024px up -->
+  <link rel="stylesheet" href="ui.css?v=24">
+  <link rel="stylesheet" href="course.css?v=5">
   <link rel="stylesheet" href="windows.css?v=1">
   <link rel="stylesheet" href="search.css?v=2">
-  <link rel="stylesheet" href="testbank.css?v=6">
+  <link rel="stylesheet" href="testbank.css?v=7">
   <link rel="stylesheet" href="vault.css?v=4">
+  <link rel="stylesheet" href="desktop.css?v=1">
   <script async src="./confetti.js?v=1"></script>
 
 </head>
@@ -28,32 +29,43 @@
 <body>
   <div class="app-shell">
 
-    <!-- Sidebar (desktop) -->
+    <!-- Sidebar (a computer): every way to get around, and the settings (desktop.js fills the lists) -->
     <aside class="sidebar" aria-label="Main navigation">
-      <a class="sb-brand" href="./" aria-label="ME1 Batch 30 — Today">
+      <a class="sb-brand" href="./" aria-label="ME1 Batch 30, Today">
         <span class="brand-mark" aria-hidden="true">30</span>
         <span class="sb-brand-text"><b>ME1</b><span>Cairo Engineering · Batch 30</span></span>
       </a>
       <button class="find-field js-find" type="button"><i data-icon="search"></i><span>Search</span><kbd id="sbKeys">Ctrl K</kbd></button>
-      <nav class="sb-nav" data-nav-group>
-        <button class="sb-item" data-nav="today"><i data-icon="today"></i><span>Today</span></button>
-        <button class="sb-item" data-nav="week"><i data-icon="week"></i><span>Week</span></button>
-        <button class="sb-item" data-nav="finals" id="sbFinals" hidden><i data-icon="exam"></i><span>Finals</span><span class="sb-when" id="sbFinalsWhen"></span></button>
-        <button class="sb-item" data-nav="study"><i data-icon="study"></i><span>Study</span></button>
-        <button class="sb-item" data-nav="tasks"><i data-icon="tasks"></i><span>Tasks</span><span class="nav-count js-task-badge" hidden></span></button>
-        <button class="sb-item" data-nav="more"><i data-icon="more"></i><span>More</span></button>
-      </nav>
+      <div class="sb-scroll">
+        <nav class="sb-nav" aria-label="Screens">
+          <button class="sb-item" data-nav="today"><i data-icon="today"></i><span>Today</span></button>
+          <button class="sb-item" data-nav="week"><i data-icon="week"></i><span>Week</span></button>
+          <button class="sb-item" data-nav="finals" id="sbFinals" hidden><i data-icon="exam"></i><span>Finals</span><span class="sb-when" id="sbFinalsWhen"></span></button>
+          <button class="sb-item" data-nav="tasks"><i data-icon="tasks"></i><span>Tasks</span><span class="nav-count js-task-badge" hidden></span></button>
+          <button class="sb-item" onclick="openNotifModal()"><i data-icon="bell"></i><span>Notices</span><span class="sb-news js-notif-dot" hidden></span></button>
+        </nav>
+        <div class="sb-h"><span id="sbCoursesH">Courses</span><button type="button" data-nav="study" aria-label="All courses">All</button></div>
+        <nav class="sb-nav" id="sbCourses" aria-labelledby="sbCoursesH"></nav>
+        <div class="sb-h"><span id="sbLibraryH">Library</span></div>
+        <nav class="sb-nav" id="sbLibrary" aria-labelledby="sbLibraryH"></nav>
+      </div>
       <div class="sb-foot">
-        <label class="sb-field">
-          <span>Section</span>
+        <label class="sb-set"><span>Section</span>
           <select id="sectionSelect" class="js-section-select" aria-label="Section">
-            <option value="ME1-01">Section 01</option>
-            <option value="ME1-02">Section 02</option>
-            <option value="ME1-03">Section 03</option>
-            <option value="ME1-04">Section 04</option>
+            <option value="ME1-01">01</option>
+            <option value="ME1-02">02</option>
+            <option value="ME1-03">03</option>
+            <option value="ME1-04">04</option>
           </select>
         </label>
-        <button class="sb-theme js-theme-cycle" type="button"><i data-icon="theme"></i><span class="js-theme-label">Appearance</span></button>
+        <label class="sb-set"><span>Dynamics (Mon)</span><select id="sbDynamics" aria-label="Monday Dynamics section"></select></label>
+        <label class="sb-set"><span>Appearance</span>
+          <select id="sbTheme" aria-label="Appearance">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="auto">Automatic</option>
+          </select>
+        </label>
       </div>
     </aside>
 
@@ -85,6 +97,7 @@
               <i data-icon="bell"></i><span class="notif-dot js-notif-dot" hidden></span>
             </button>
           </div>
+          <div class="ph-tools" id="phTools"></div>
         </header>
         <p class="off-note" id="offNote" role="status" hidden><i data-icon="offline"></i><span>You're offline. This is your saved copy.</span></p>
 
@@ -116,8 +129,8 @@
         <!-- The Monday Dynamics section: at 8, at 11, or not at all -->
         <div class="dyn-pick" id="dynPicker" hidden></div>
 
-        <!-- One course out of the timetable (Week, on a computer) -->
-        <div class="wk-courses" id="legend" hidden></div>
+        <!-- Beside it on a wide screen: what is due, the exams, a calendar (desktop.js) -->
+        <aside class="rail" id="rail" hidden></aside>
       </div>
     </div>
 
@@ -137,17 +150,18 @@
        (no quotes around that one: sw.js saves every quoted file) -->
   <script src="/api/content.js"></script>
   <script>window.MECHA30_CONTENT_REV || document.write('<script src=./defaults.js?v=1><\/script>')</script>
-  <script src="./app.js?v=161"></script>
-  <script src="./finals.js?v=6"></script>
-  <script src="./course.js?v=5"></script>
-  <script src="./windows.js?v=1"></script>
-  <script src="./plan.js?v=2"></script>
-  <script src="./tasks.js?v=2"></script>
-  <script src="./testbank.js?v=11"></script>
+  <script src="./app.js?v=162"></script>
+  <script src="./finals.js?v=7"></script>
+  <script src="./course.js?v=6"></script>
+  <script src="./windows.js?v=2"></script>
+  <script src="./plan.js?v=3"></script>
+  <script src="./tasks.js?v=3"></script>
+  <script src="./testbank.js?v=12"></script>
   <script src="./vault.js?v=7"></script>
   <script src="./saved.js?v=2"></script>
   <script src="./search.js?v=2"></script>
-  <script src="./ui.js?v=13"></script>
+  <script src="./desktop.js?v=1"></script>
+  <script src="./ui.js?v=14"></script>
 </body>
 
 </html>
