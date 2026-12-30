@@ -28,13 +28,20 @@ async function fresh(url) {
   return res;
 }
 
-// All or nothing: the page goes in last, once every file it names has arrived.
+// All or nothing: the page goes in last, once every file it names has arrived, all from
+// the same deploy. In the minute a deploy takes, a server can still answer with the old
+// files: nothing is saved then, and the next visit tries again.
 async function saveSite(version) {
   const cache = await caches.open(SAVED);
-  const page = await fresh(PAGE);
+  const ofThisDeploy = async (url) => {
+    const res = await fresh(url);
+    if (res.headers.get('X-Site-Version') !== version) throw new Error(`${url}: from another deploy`);
+    return res;
+  };
+  const page = await ofThisDeploy(PAGE);
   const files = filesIn(await page.clone().text());
   if (!files.length) throw new Error('not our page');   // a Wi-Fi sign-in page, for one
-  const got = await Promise.all(files.map(fresh));
+  const got = await Promise.all(files.map(ofThisDeploy));
   await Promise.all(files.map((url, i) => cache.put(url, got[i])));
   await cache.put(PAGE, page);
   await cache.put(VERSION, new Response(version));

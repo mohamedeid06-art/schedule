@@ -60,11 +60,13 @@ export default {
       if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) {
         return Response.redirect('https://' + (env.ADMIN_HOST || 'admin.mecha30.com') + '/', 301);
       }
-      const file = await env.ASSETS.fetch(request);
-      if (!url.pathname.startsWith('/fonts/') || file.status !== 200) return file;
-      const font = new Response(file.body, file);   // a font file never changes: a new one gets a new name
-      font.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
-      return font;
+      const asset = await env.ASSETS.fetch(request);
+      const file = new Response(asset.body, asset);
+      file.headers.set('X-Site-Version', siteVersion(env));
+      if (url.pathname.startsWith('/fonts/') && file.status === 200) {   // a font file never changes: a new one gets a new name
+        file.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+      return file;
     } catch (err) {
       if (err instanceof HttpError) return json({ error: err.code, message: err.message }, err.status);
       console.error(err && err.stack || err);
@@ -76,6 +78,10 @@ export default {
 function isAdminHost(hostname, env) {
   return hostname === (env.ADMIN_HOST || 'admin.mecha30.com') || hostname.startsWith('admin.');
 }
+
+// A deploy reaches Cloudflare's servers one after the other, so for a minute some answer
+// with the old files. Every answer says which deploy it is from, and sw.js never mixes two.
+const siteVersion = (env) => (env.VERSION && env.VERSION.id) || 'local';
 
 // ---------------------------------------------------------------- responses
 
@@ -130,7 +136,7 @@ const SITE_SCRIPTS = {
 // every edit in the dashboard, X-Site-Version with every deploy. 304 = nothing new.
 async function siteScript(request, env, ctx, url) {
   const rev = await contentRev(env);
-  const version = (env.VERSION && env.VERSION.id) || 'local';
+  const version = siteVersion(env);
   const etag = `"${rev}-${version.slice(0, 13)}"`;
   const headers = {
     'Content-Type': 'application/javascript; charset=utf-8',
