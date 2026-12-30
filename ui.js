@@ -1,7 +1,7 @@
 /* ==========================================================================
    ME1 · Batch 30 — app shell (2026 restructure)
    Five places: Today · Week · Study · Tasks · More.
-   Loads after app.js and finals.js, and boots the app at the end of this file.
+   Loads after app.js, finals.js and course.js, and boots the app at the end of this file.
    ========================================================================== */
 
 const ICONS = {
@@ -32,6 +32,8 @@ const ICONS = {
   mic: '<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/>',
   pencil: '<path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/>',
   book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+  out: '<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
+  back: '<path d="m15 18-6-6 6-6"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
   folder: '<path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h3.6l2 2.5h7.4A2.5 2.5 0 0 1 21 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>',
   clipboard: '<rect x="8" y="2" width="8" height="4" rx="1.2"/><path d="M16 4h1.5A2.5 2.5 0 0 1 20 6.5v13a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 19.5v-13A2.5 2.5 0 0 1 6.5 4H8M8.5 12h7M8.5 16h5"/>',
@@ -86,12 +88,24 @@ function renderPageHead(tab) {
   } else if (tab === "week") {
     e = `Week ${currentDisplayWeek} · ${sec}`;
     t = "Week";
+  } else if (activeView === "course") {
+    const c = courseOf(selectedCourse);
+    const staff = COURSES[selectedCourse].instructor || "";
+    e = [selectedCourse, /staff/i.test(staff) ? "" : staff].filter(Boolean).join(" · ");
+    t = c.name;
+  } else if (activeView === "cad") {
+    e = "MDP G111";
+    t = "SolidWorks hub";
   } else if (tab === "study") {
-    e = "Guides · Materials · CAD";
+    e = `${Object.keys(COURSES).length} courses`;
     t = "Study";
+  } else if (activeView === "quiz-guide") {
+    const q = getAllCombinedTasks().find(x => x.id === activeQuizGuideId) || {};
+    e = [q.code, q.type].filter(Boolean).join(" · ");
+    t = q.title || "Revision list";
   } else if (tab === "tasks") {
     const open = getAllCombinedTasks().filter(x => !x.isDone && !x.countdown?.isPassed).length;
-    e = `${open} upcoming · ${getOverallPreparednessPct()}% prepared`;
+    e = `${open} upcoming`;
     t = "Tasks";
   } else {
     e = "ME1 · Batch 30";
@@ -99,7 +113,17 @@ function renderPageHead(tab) {
   }
   eyebrow.textContent = e;
   title.textContent = t;
-  if (mini) mini.textContent = tab === "today" ? "Today" : t;
+  if (mini) mini.textContent = tab === "today" ? "Today" : activeView === "course" ? selectedCourse : t;
+  document.body.classList.toggle("has-back", !!VIEW_PARENT[activeView]);
+  document.body.dataset.screen = activeView;
+  if (VIEW_PARENT[activeView]) {
+    const label = screenName((history.state || {}).from || VIEW_PARENT[activeView]);
+    document.querySelectorAll(".js-back").forEach(b => {
+      b.setAttribute("aria-label", "Back to " + label);
+      const text = b.querySelector("span");
+      if (text) text.textContent = label;
+    });
+  }
   if (chip) chip.style.display = ((tab === "today" && !takeover) || (tab === "week" && activeView !== "finals")) ? "" : "none";
   document.querySelectorAll(".js-section-select").forEach(sel => { sel.value = activeGroup; });
 }
@@ -178,7 +202,7 @@ function nowCardHtml(st) {
         ${extra || ''}
         <div class="now-actions">
           <button class="now-room" onclick="showRoomDetails('${escHtml(s.room)}')">${icon('pin')}<span>${escHtml(s.room || 'TBA')}</span></button>
-          <button class="now-ghost" onclick="openCourseCapsule('${escHtml(s.code)}')">Course guide</button>
+          <button class="now-ghost" onclick="openCourse('${escHtml(s.code)}')">Course page</button>
         </div>
       </article>`;
   };
@@ -305,7 +329,7 @@ function weekModeSeg() {
 function sessionOpenAction(s) {
   return (s.hasNotice || s.note || s.noticeData)
     ? `openSessionNoticeModal('${s.day}', ${s.start}, '${escHtml(s.code)}')`
-    : `openCourseCapsule('${escHtml(s.code)}')`;
+    : `openCourse('${escHtml(s.code)}')`;
 }
 function layoutLanes(list) {
   // Side-by-side lanes for sessions that overlap in time
@@ -531,6 +555,82 @@ function renderMoreScreen() {
 }
 
 /* --------------------------------------------------------------------------
+   Back: the link over the title, and the phone's own back button.
+   Whatever is open on top (a pop-up, the test bank, the study group's page)
+   gets a history entry of its own, so going back closes it first.
+   -------------------------------------------------------------------------- */
+// Screens that are opened from another one, and where back goes when they were opened directly
+const VIEW_PARENT = { course: 'study', cad: 'study', 'quiz-guide': 'tasks' };
+
+function screenName(key) {
+  const names = { day: 'Today', week: 'Week', finals: 'Finals', study: 'Study', tasks: 'Tasks', more: 'More', cad: 'SolidWorks', 'quiz-guide': 'Revision list' };
+  return names[key] || key;
+}
+
+function goBack() {
+  if ((history.state || {}).from) history.back();
+  else setView(VIEW_PARENT[activeView] || 'day');
+}
+
+const LAYERS = '.modal-overlay.open, #vault, #marketingQuiz2Modal, #vaultGate';
+const layerCount = () => document.querySelectorAll(LAYERS).length;
+
+// Close the one on top the way its own button does, so an exam can still ask first
+function closeTopLayer() {
+  const el = document.querySelector('#vaultGate') || document.querySelector('#marketingQuiz2Modal')
+    || document.querySelector('#vault') || [...document.querySelectorAll(LAYERS)].pop();
+  if (!el) return;
+  const inner = el.querySelector('[data-act="mapclose"], [data-go="home"]');   // a sheet inside it closes first
+  if (inner) inner.click();
+  else if (el.id === 'marketingQuiz2Modal') window.closeMarketingQuiz2Modal();
+  else {
+    const x = el.querySelector('.v-gate-cancel, [data-go="close"], .modal-close');
+    if (x) x.click(); else el.classList.remove('open');
+  }
+}
+
+function closeLayers() {
+  document.querySelectorAll('.modal-overlay.open').forEach(el => {
+    const x = el.querySelector('.modal-close');
+    if (x) x.click();
+    el.classList.remove('open');
+  });
+}
+
+// Keep the history entry in step with what is open
+function syncLayers() {
+  const st = history.state || {};
+  const open = layerCount();
+  if (open > (st.layer || 0)) {
+    history.replaceState({ ...st, y: window.scrollY }, '');
+    history.pushState({ ...st, layer: open }, '');
+  }
+  else if (open < (st.layer || 0)) history.back();
+}
+
+function onHistoryMove() {
+  const st = history.state || {};
+  const want = st.layer || 0;
+  if (layerCount() > want) closeTopLayer();
+  if (layerCount() !== want) return syncLayers();   // it stayed open, or it was closed long ago
+  const was = shownScreen + activeQuizGuideId;
+  activeView = readHash();
+  const now = (activeView === 'course' ? selectedCourse : activeView) + activeQuizGuideId;
+  if (now === was && !courseFocus) return;
+  render();
+  window.scrollTo({ top: st.y || 0, behavior: 'instant' });
+}
+
+function watchHistory() {
+  // A reload closes whatever was open
+  if ((history.state || {}).layer) history.replaceState({ ...history.state, layer: 0 }, '');
+  window.addEventListener('popstate', onHistoryMove);
+  const seen = new MutationObserver(syncLayers);
+  seen.observe(document.body, { childList: true });
+  document.querySelectorAll('.modal-overlay').forEach(el => seen.observe(el, { attributes: true, attributeFilter: ['class'] }));
+}
+
+/* --------------------------------------------------------------------------
    Navigation wiring
    -------------------------------------------------------------------------- */
 function wireShell() {
@@ -541,13 +641,13 @@ function wireShell() {
       const nav = btn.getAttribute("data-nav");
       const sidebar = btn.classList.contains("sb-item");
       const here = sidebar && activeView === 'finals' ? 'finals' : (VIEW_TAB[activeView] || 'today');
-      if (here === nav && activeView !== 'quiz-guide') {
+      if (here === nav && !VIEW_PARENT[activeView]) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
       // Once classes are over, the phone's Week tab opens on the finals
       if (nav === 'week' && !sidebar && finalsTakeover()) return setView('finals');
-      setView(nav === 'today' ? 'day' : nav === 'study' ? lastStudyView : nav);
+      setView(nav === 'today' ? 'day' : nav);
     });
   });
 
@@ -555,9 +655,7 @@ function wireShell() {
     btn.addEventListener("click", () => setView(btn.getAttribute("data-week")));
   });
 
-  document.querySelectorAll("[data-study]").forEach(btn => {
-    btn.addEventListener("click", () => setView(btn.getAttribute("data-study")));
-  });
+  document.querySelectorAll(".js-back").forEach(btn => btn.addEventListener("click", goBack));
 
   // The compact title bar shows once the large title scrolls away (phone)
   const title = document.getElementById("phTitle");

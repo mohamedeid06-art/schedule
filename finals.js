@@ -118,7 +118,7 @@ function finalsHeroHtml(st) {
   const f = st.next;
   const c = courseOf(f.code);
   const w = finalsWhen(f);
-  const drive = (typeof DRIVE_DATA !== 'undefined' && DRIVE_DATA[f.code]) || {};
+  const p = courseProgress(f.code);
   return `
     <article class="now-card fx-hero" style="--c:${c.hex}">
       <div class="now-glow" aria-hidden="true"></div>
@@ -135,23 +135,23 @@ function finalsHeroHtml(st) {
       </div>
       ${w.live ? `<div class="now-bar" role="progressbar" aria-valuenow="${w.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${w.pct}%"></i></div>` : ''}
       <div class="now-actions">
-        ${canPractise(f) ? `<button class="now-room now-cta" onclick="openMarketingQuizArenaModal(null, 'all')">${icon('target')}<span>Practice</span></button>` : ''}
-        ${f.room ? `<button class="now-room" data-room="${escHtml(f.room)}" onclick="showRoomDetails(this.dataset.room)">${icon('pin')}<span>${escHtml(f.room)}</span></button>` : ''}
-        <button class="${f.room ? 'now-ghost' : 'now-room'}" onclick="openQuizPreparationGuide('${escHtml(f.id)}')">${f.room ? '' : icon('check')}<span>Revision list</span></button>
-        ${drive.folder ? `<a class="now-ghost" href="${escHtml(drive.folder)}" target="_blank" rel="noopener noreferrer">Materials</a>` : ''}
+        <button class="now-room now-cta" onclick="openCourse('${escHtml(f.code)}')">${icon('study')}<span>${p.done ? 'Continue studying' : 'Start studying'}</span></button>
+        ${canPractise(f) ? `<button class="now-ghost" onclick="openMarketingQuizArenaModal(null, 'all')">${icon('target')}<span>Practice</span></button>` : ''}
+        ${f.room ? `<button class="now-ghost" data-room="${escHtml(f.room)}" onclick="showRoomDetails(this.dataset.room)">${icon('pin')}<span>${escHtml(f.room)}</span></button>` : ''}
       </div>
     </article>`;
 }
 
+// How far this student is with the next exam's course
 function finalRevisionTileHtml(f) {
-  const c = courseOf(f.code);
-  const p = getQuizProgressById(f.id);
+  const p = courseProgress(f.code);
+  if (!p.total) return '';
   return `
-    <button class="deck-card fx-tile" style="--c:${c.hex}" onclick="openQuizPreparationGuide('${escHtml(f.id)}')">
+    <button class="deck-card fx-tile" style="--c:${courseOf(f.code).hex}" onclick="openCourse('${escHtml(f.code)}')">
       <div class="deck-kicker">Revision · ${escHtml(f.code)}</div>
       <div class="prog-row">
         <div class="ring-wrap">${ringHtml(p.pct, 52)}<span class="ring-pct">${p.pct}%</span></div>
-        <div class="prog-num"><b>${p.done}<small>/${p.total}</small></b><span>items done</span></div>
+        <div class="prog-num"><b>${p.done}<small>/${p.total}</small></b><span>lectures and sheets</span></div>
       </div>
     </button>`;
 }
@@ -169,7 +169,7 @@ function finalThenTileHtml(st) {
   }
   const gap = fxStudyDays(st.next, after);
   return `
-    <button class="deck-card due-card ${gap <= 1 ? 'is-tight' : ''}" style="--c:${courseOf(after.code).hex}" onclick="openFinal('${escHtml(after.id)}')">
+    <button class="deck-card due-card ${gap <= 1 ? 'is-tight' : ''}" style="--c:${courseOf(after.code).hex}" onclick="openCourse('${escHtml(after.code)}')">
       <div class="deck-kicker">Then · ${fxDate(after.from)}</div>
       <div class="due-count">${fxDaysText(gap)}</div>
       <div class="due-title"><span class="due-code">${escHtml(after.code)}</span>${escHtml(courseOf(after.code).name)}</div>
@@ -200,36 +200,23 @@ function finalCardHtml(f, i, st) {
   const done = f.to <= now;
   const live = !done && now >= f.from;
   const next = !done && st.next && st.next.id === f.id;
-  let actions = '';
-  if (!done) {
-    const p = getQuizProgressById(f.id);
-    const drive = (typeof DRIVE_DATA !== 'undefined' && DRIVE_DATA[f.code]) || {};
-    const ownPast = drive.exams && drive.exams !== MAIN_SEMESTER_DRIVE && drive.exams !== drive.folder;
-    const link = (url, ic, label) => `<a class="fx-chip" href="${escHtml(url)}" target="_blank" rel="noopener noreferrer">${icon(ic)}<span>${label}</span></a>`;
-    actions = `
-      <div class="fx-actions">
-        <button class="fx-chip is-main" onclick="openQuizPreparationGuide('${escHtml(f.id)}')">${icon('check')}<span>Revise · ${p.pct}%</span></button>
-        ${drive.folder ? link(drive.folder, 'folder', 'Materials') : ''}
-        ${ownPast ? link(drive.exams, 'archive', 'Past exams') : ''}
-        ${canPractise(f) ? `<button class="fx-chip" onclick="openMarketingQuizArenaModal(null, 'all')">${icon('target')}<span>Practice</span></button>` : ''}
-        <button class="fx-chip" onclick="openCourseCapsule('${escHtml(f.code)}')">${icon('book')}<span>Course</span></button>
-      </div>`;
-  }
+  const p = courseProgress(f.code);
   const tag = live ? '<em class="fx-tag is-live">Now</em>' : done ? '<em class="fx-tag">Done</em>' : next ? '<em class="fx-tag is-next">Next</em>' : '';
   return `${i ? fxGapHtml(st.list[i - 1], f, done) : ''}
     <li class="fx-item ${done ? 'is-done' : ''} ${next ? 'is-next' : ''}" id="fx-${escHtml(f.id)}" style="--c:${c.hex}">
       ${fxDateBlock(f.from)}
       <div class="fx-body">
         <div class="fx-code">${escHtml(f.code)}${tag}</div>
-        <h4 class="fx-name">${escHtml(c.name)}</h4>
+        <h4 class="fx-name"><button type="button" class="fx-open" onclick="openCourse('${escHtml(f.code)}')">${escHtml(c.name)}</button></h4>
         <div class="fx-meta">
           <span>${fxRange(f)}</span>
           ${f.marks ? `<span>${escHtml(f.marks)} marks</span>` : ''}
+          ${p.total && !done ? `<span class="fx-prog">${p.done}/${p.total} revised</span>` : ''}
           ${f.room ? `<button type="button" class="fx-room" data-room="${escHtml(f.room)}" onclick="showRoomDetails(this.dataset.room)">${icon('pin')}${escHtml(f.room)}</button>` : ''}
         </div>
         ${f.note ? `<p class="fx-note" dir="auto">${escHtml(f.note)}</p>` : ''}
-        ${actions}
       </div>
+      ${icon('chevron', 'chev')}
     </li>`;
 }
 
@@ -285,7 +272,7 @@ function renderFinalsToday() {
       <ol class="grp-card fx-mini">
         ${st.list.map((f, i) => `${i ? fxGapHtml(st.list[i - 1], f, f.to <= now) : ''}
           <li class="${f.to <= now ? 'is-done' : ''} ${st.next && st.next.id === f.id ? 'is-next' : ''}" style="--c:${courseOf(f.code).hex}">
-            <button type="button" onclick="openFinal('${escHtml(f.id)}')">
+            <button type="button" onclick="openCourse('${escHtml(f.code)}')">
               ${fxDateBlock(f.from)}
               <span class="row-t"><span>${escHtml(courseOf(f.code).name)}</span><small>${escHtml(f.code)} · ${fxRange(f)}${f.room ? ` · ${escHtml(f.room)}` : ''}</small></span>
               <span class="row-end">${f.to <= now ? icon('check') : icon('chevron', 'chev')}</span>
@@ -304,7 +291,7 @@ function renderFinalsToday() {
 function finalDayBannerHtml(f) {
   const c = courseOf(f.code);
   return `
-    <button type="button" class="fx-daybanner" style="--c:${c.hex}" onclick="openFinal('${escHtml(f.id)}')">
+    <button type="button" class="fx-daybanner" style="--c:${c.hex}" onclick="openCourse('${escHtml(f.code)}')">
       ${icon('exam')}
       <span><b>Final exam · ${fxRange(f)}</b><small>${escHtml(c.name)}${f.room ? ` · ${escHtml(f.room)}` : ''}</small></span>
       ${icon('chevron', 'chev')}
@@ -383,13 +370,15 @@ function finalsShareText() {
   return `جدول فاينال ME1 · دفعة 30\n\n${lines.join('\n\n')}\n\nhttps://mecha30.com/#finals`;
 }
 
-async function shareFinals(btn) {
+const shareFinals = (btn) => shareText(finalsShareText(), btn);
+
+// The phone's share sheet, or a copy to the clipboard. btn is the row that was tapped.
+async function shareText(text, btn) {
   triggerHaptic('light');
-  const text = finalsShareText();
   if (navigator.share) {
     try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
-  try { await navigator.clipboard.writeText(text); } catch (e) { window.prompt('انسخ الجدول:', text); return; }
+  try { await navigator.clipboard.writeText(text); } catch (e) { window.prompt('انسخ:', text); return; }
   const small = btn && btn.querySelector('.row-t small');
   if (!small) return;
   const was = small.textContent;

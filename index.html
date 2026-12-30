@@ -29,7 +29,8 @@
   <!-- Design refresh layer: accessibility floor, tokens, touch targets (loads last) -->
   <link rel="stylesheet" href="design-refresh.css?v=2">
   <!-- 2026 restructure: Apple-style shell and tokens (loads last) -->
-  <link rel="stylesheet" href="ui.css?v=18">
+  <link rel="stylesheet" href="ui.css?v=19">
+  <link rel="stylesheet" href="course.css?v=1">
   <link rel="stylesheet" href="testbank.css?v=6">
   <link rel="stylesheet" href="vault.css?v=4">
 
@@ -68,13 +69,14 @@
 
     <div class="main-col">
       <!-- Compact bar that appears on scroll (phone) -->
-      <div class="mini-bar" id="miniBar" aria-hidden="true"><span id="miniTitle">Today</span></div>
+      <div class="mini-bar" id="miniBar" aria-hidden="true"><button class="mini-back js-back" type="button" tabindex="-1"><i data-icon="back"></i></button><span id="miniTitle">Today</span></div>
 
       <div class="container" id="mainContainer">
 
         <!-- Large title -->
         <header class="page-head" id="pageHead">
           <div class="ph-text">
+            <button class="ph-back js-back" type="button"><i data-icon="back"></i><span></span></button>
             <div class="ph-eyebrow" id="phEyebrow"></div>
             <h1 class="ph-title" id="phTitle">Today</h1>
           </div>
@@ -93,13 +95,6 @@
             </button>
           </div>
         </header>
-
-        <!-- Study switcher -->
-        <div class="seg seg-study" id="studySeg" role="tablist" aria-label="Study">
-          <button role="tab" data-study="guide">Guide</button>
-          <button role="tab" data-study="drive">Materials</button>
-          <button role="tab" data-study="cad">CAD</button>
-        </div>
 
         <!-- Week: the class timetable or the finals -->
         <div class="seg seg-week" role="tablist" aria-label="Week">
@@ -212,28 +207,6 @@
     </div>
   </div>
 
-  <!-- Course Capsule Modal -->
-  <div class="modal-overlay" id="capsuleModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <span class="modal-title" id="capsuleModalTitle">Course Survival Capsule</span>
-        <button class="modal-close" onclick="closeCapsuleModal()" aria-label="إغلاق">×</button>
-      </div>
-      <div class="modal-body" id="capsuleModalBody"></div>
-    </div>
-  </div>
-
-  <!-- Course Links Modal -->
-  <div class="modal-overlay" id="linksModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <span class="modal-title" id="linksModalTitle">Course Hub & Links</span>
-        <button class="modal-close" onclick="closeLinksModal()" aria-label="إغلاق">×</button>
-      </div>
-      <div class="modal-body" id="linksModalBody"></div>
-    </div>
-  </div>
-
   <!-- Dynamics Roadmap Modal -->
   <div class="modal-overlay" id="roadmapModal">
     <div class="modal-card">
@@ -339,11 +312,12 @@
   <script src="./data.js?v=148"></script>
   <!-- Content the course teams edit at admin.mecha30.com; if it can't load, data.js is used as is -->
   <script src="/api/content.js"></script>
-  <script src="./app.js?v=156"></script>
-  <script src="./finals.js?v=2"></script>
+  <script src="./app.js?v=157"></script>
+  <script src="./finals.js?v=3"></script>
+  <script src="./course.js?v=1"></script>
   <script src="./testbank.js?v=8"></script>
   <script src="./vault.js?v=6"></script>
-  <script src="./ui.js?v=8"></script>
+  <script src="./ui.js?v=9"></script>
 </body>
 
 </html>

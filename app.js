@@ -30,8 +30,6 @@ let calViewDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1); 
 
 // Weekly Guide State
 let WEEKLY_GUIDE_DATA = typeof DEFAULT_WEEKLY_GUIDES !== 'undefined' ? [...DEFAULT_WEEKLY_GUIDES] : [];
-let selectedGuideWeek = null; // null = pick the current academic week (see pickGuideWeek)
-let selectedGuideCourse = "EMC G101";
 
 // خيار إظهار الأيام السابقة
 let showPastDays = JSON.parse(localStorage.getItem("cufe_show_past_days") || "false");
@@ -289,149 +287,6 @@ function openMaterialsRoadmapModal() {
 
 function closeMaterialsRoadmapModal() { document.getElementById("materialsRoadmapModal").classList.remove("open"); }
 document.getElementById("materialsRoadmapModal").addEventListener("click", e => { if (e.target.id === "materialsRoadmapModal") closeMaterialsRoadmapModal(); });
-
-function openCourseLinksModal(code) {
-  triggerHaptic("heavy");
-  const modal = document.getElementById("linksModal");
-  const title = document.getElementById("linksModalTitle");
-  const body = document.getElementById("linksModalBody");
-
-  const data = COURSE_CUSTOM_LINKS[code];
-  if (!data) return;
-
-  title.innerHTML = `<span>🔗</span> <span>${data.title}</span>`;
-  body.innerHTML = `
-    <div style="font-size:12px;color:var(--text-muted);line-height:1.5;direction:rtl;text-align:right;">
-      ${data.desc}
-    </div>
-
-    ${code === "EMC G101" ? `
-    <div style="margin-top:2px;">
-      <button class="action-btn" style="width:100%;justify-content:center;background:rgba(99, 102, 241, 0.12);color:#6366f1;border-color:#6366f1;" onclick="closeLinksModal();openDynamicsRoadmapModal();">
-        <span>🗺 فتح خريطة المنهج أسبوع بأسبوع (Roadmap)</span>
-      </button>
-    </div>
-    ` : code === "MTH G102" ? `
-    <div style="margin-top:2px;">
-      <button class="action-btn" style="width:100%;justify-content:center;background:rgba(2, 132, 199, 0.12);color:#0284c7;border-color:#0284c7;" onclick="closeLinksModal();openGuideWeek('Week 5', 'MTH G102');">
-        <span>📖 فتح جايد الأسابيع للماث (Week 1 — Week 5)</span>
-      </button>
-    </div>
-    ` : code === "EPE G113" ? `
-    <div style="margin-top:2px;">
-      <button class="action-btn" style="width:100%;justify-content:center;background:rgba(251, 146, 60, 0.14);color:#fb923c;border-color:#fb923c;" onclick="closeLinksModal();openGuideWeek('Week 6', 'EPE G113');">
-        <span>📖 فتح جايد محاضرات الكهربية كامل (Lec 1 — Lec 6 & 7)</span>
-      </button>
-    </div>
-    ` : ''}
-
-    <div class="capsule-box" style="border-left: 4px solid #8b5cf6;">
-      <div class="capsule-box-head" style="color:#8b5cf6;">
-        <span>📊</span><span>${data.sheetsTitle || 'شيتات المتابعة وأعمال السنة والفورمز'}</span>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
-        ${data.sheets.map(s => `
-          <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="capsule-link-btn dyn-theme">
-            <span>${s.title}</span>
-            <span>↗</span>
-          </a>
-        `).join("")}
-      </div>
-    </div>
-
-    ${data.social && data.social.length > 0 ? `
-    <div class="capsule-box" style="border-left: 4px solid #2563eb;">
-      <div class="capsule-box-head" style="color:#2563eb;">
-        <span>👥</span><span>مجتمع المادة وجروبات التواصل</span>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
-        ${data.social.map(s => `
-          <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="capsule-link-btn">
-            <span>${s.title}</span>
-            <span>↗</span>
-          </a>
-        `).join("")}
-      </div>
-    </div>
-    ` : ''}
-
-    <div class="capsule-box" style="border-left: 4px solid #ef4444;">
-      <div class="capsule-box-head" style="color:#ef4444;">
-        <span>🎬</span><span>فيديوهات الشرح وقوائم السكاشن</span>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
-        ${data.videos.map(v => `
-          <a href="${v.url}" target="_blank" rel="noopener noreferrer" class="capsule-link-btn" style="border-left:3px solid #ef4444;">
-            <span style="color:var(--text-main);">${v.title}</span>
-            <span style="color:#ef4444;">▶</span>
-          </a>
-        `).join("")}
-      </div>
-    </div>
-  `;
-
-  modal.classList.add("open");
-}
-
-function closeLinksModal() { document.getElementById("linksModal").classList.remove("open"); }
-document.getElementById("linksModal").addEventListener("click", e => { if (e.target.id === "linksModal") closeLinksModal(); });
-
-function openCourseCapsule(code) {
-  triggerHaptic("heavy");
-  const modal = document.getElementById("capsuleModal");
-  const modalTitle = document.getElementById("capsuleModalTitle");
-  const modalBody = document.getElementById("capsuleModalBody");
-
-  const course = COURSES[code] || { name: code, color: "var(--accent)" };
-  const cap = COURSE_CAPSULES[code];
-
-  const hex = course.hex || course.color;
-  modalTitle.innerHTML = `<span class="cap-code" style="--c:${hex}">${escHtml(code)}</span><span class="cap-title">${escHtml(course.name || code)}</span>`;
-
-  if (!cap) {
-    modalBody.innerHTML = `
-      <div class="cap-empty" dir="rtl">
-        <b>قريباً جداً</b>
-        <p>جاري تجهيز دليل النجاة وتقسيمة درجات مادة ${escHtml(course.name || code)}.</p>
-      </div>`;
-  } else {
-    const linkRow = (l, kind) => `
-      <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="cap-link ${kind}">
-        <span class="cap-link-ic">${kind === 'is-video' ? '▶' : '↗'}</span>
-        <span class="cap-link-t">${l.title}</span>
-      </a>`;
-    modalBody.innerHTML = `
-      <div class="cap-meta">${cap.hours ? `<span>${cap.hours}</span>` : ''}${cap.name && cap.name !== course.name ? `<span>${cap.name}</span>` : ''}</div>
-
-      <section class="cap-sec">
-        <h4 class="cap-h" dir="rtl">تقسيمة الدرجات</h4>
-        <div class="cap-card capsule-text" dir="auto">${cap.grading}</div>
-      </section>
-
-      <section class="cap-sec">
-        <h4 class="cap-h" dir="rtl">نصيحة الدفعة</h4>
-        <div class="cap-card capsule-text" dir="auto">${cap.tips}</div>
-      </section>
-
-      ${cap.links && cap.links.length ? `
-        <section class="cap-sec">
-          <h4 class="cap-h" dir="rtl">المصادر والكتب</h4>
-          <div class="cap-card cap-list">${cap.links.map(l => linkRow(l, 'is-doc')).join('')}</div>
-        </section>` : ''}
-
-      ${cap.playlists && cap.playlists.length ? `
-        <section class="cap-sec">
-          <h4 class="cap-h" dir="rtl">شرح على يوتيوب</h4>
-          <div class="cap-card cap-list">${cap.playlists.map(p => linkRow(p, 'is-video')).join('')}</div>
-        </section>` : ''}
-    `;
-  }
-
-  modal.classList.add("open");
-}
-
-function closeCapsuleModal() { document.getElementById("capsuleModal").classList.remove("open"); }
-document.getElementById("capsuleModal").addEventListener("click", e => { if (e.target.id === "capsuleModal") closeCapsuleModal(); });
 
 // RFC 4180 CSV parser: handles empty cells, commas and line breaks inside
 // quoted cells, and escaped quotes ("").
@@ -1024,6 +879,7 @@ function getQuizProgressById(taskId) {
   const allTasks = getAllCombinedTasks();
   const task = allTasks.find(t => t.id === taskId);
   if (!task) return { done: 0, total: 0, pct: 0, categories: [], state: {} };
+  if (task.isFinal) return { ...courseProgress(task.code), categories: [], state: {} };
   const categories = buildQuizChecklist(task);
   const st = quizChecklistState[task.id] || {};
   const allItems = categories.flatMap(c => c.items);
@@ -1246,7 +1102,7 @@ function renderBentoTaskCard(task) {
   let rightBtnAction = `openQuizPreparationGuide('${task.id}')`;
 
   if (task.isFinal) {
-    rightBtnLabel = 'Revision list ↗';
+    rightBtnLabel = 'Course page ↗';
   } else if (task.id === 'gen-quiz-3' || task.id === 'gen-quiz-2' || (task.code === 'GEN G119' && task.isQuiz)) {
     rightBtnLabel = 'Practice quiz ↗';
     rightBtnAction = `openMarketingQuiz3Modal()`;
@@ -1357,13 +1213,13 @@ function handleSortOptionChange(val) {
    PAGE 2: Quiz Preparation Guide View
    ========================================================================== */
 
-let quizGuideFrom = "tasks";
+// A final is prepared on its course page; the other quizzes and assignments have a list of their own
 function openQuizPreparationGuide(taskId) {
-  triggerHaptic("heavy");
-  if (activeView !== "quiz-guide") quizGuideFrom = activeView;
+  const final = finalsList().find(f => f.id === taskId);
+  if (final) return openCourse(final.code);
+  closeLayers();
   activeQuizGuideId = taskId;
   setView("quiz-guide");
-  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function openQuizGuide(taskId) {
@@ -1374,12 +1230,6 @@ function openQuizPrepGuide(taskId) {
   openQuizPreparationGuide(taskId || 'mth-quiz-1');
 }
 window.openQuizPrepGuide = openQuizPrepGuide;
-
-function backToTasksView() {
-  triggerHaptic("light");
-  setView(quizGuideFrom);
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
 
 function renderQuizPreparationGuideView(taskId) {
   const container = document.getElementById("viewContainer");
@@ -1393,7 +1243,6 @@ function renderQuizPreparationGuideView(taskId) {
   if (!task) {
     container.innerHTML = `
       <div class="qg-standalone-view">
-        <button class="btn-back-tasks" onclick="backToTasksView()">← Back to Tasks</button>
         <div style="text-align:center;padding:40px;color:var(--text-muted);">Quiz data not found.</div>
       </div>
     `;
@@ -1402,7 +1251,6 @@ function renderQuizPreparationGuideView(taskId) {
 
   activeQuizGuideId = task.id;
   const p = getQuizProgressById(task.id);
-  const initial = task.code.split(' ')[0] || task.code;
   const instructorName = task.instructor || COURSES[task.code]?.instructor || "CUFE Staff";
 
   const dObj = new Date(task.deadline);
@@ -1412,26 +1260,13 @@ function renderQuizPreparationGuideView(taskId) {
 
   container.innerHTML = `
     <div class="qg-standalone-view" id="qgViewRoot">
-      <!-- Back Navigation Button -->
-      <div class="qg-top-bar">
-        <button class="btn-back-tasks" onclick="backToTasksView()">
-          <span class="back-arrow">←</span>
-          <span>Back to ${{ finals: 'Finals', day: 'Today' }[quizGuideFrom] || 'Tasks'}</span>
-        </button>
-      </div>
-
       <!-- Hero Header Section -->
       <header class="qg-hero-header">
         <div class="qg-hero-left">
-          <div class="qg-subj-pill-badge">${initial}</div>
           <div class="qg-hero-titles">
-            <h1 class="qg-hero-title">${escHtml(task.title)}</h1>
             <div class="qg-hero-meta">
-              <span>${task.code}</span>
-              <span>•</span>
-              <span>${escHtml(instructorName)}</span>
-              <span>•</span>
-              <span>📅 ${formattedDate}</span>
+              ${/staff/i.test(instructorName) ? '' : `<span>${escHtml(instructorName)}</span>`}
+              <span>${escHtml(formattedDate)}</span>
             </div>
           </div>
         </div>
@@ -1454,29 +1289,17 @@ function renderQuizPreparationGuideView(taskId) {
         </div>
         <span class="qg-glowing-bar-pct" id="qgProgressPct">${p.pct}%</span>
       </div>
-      ${task.isFinal ? finalRevisionScope(task.code) : ''}
 
       <!-- 4 Bento Grid Cards (2x2 Grid) -->
       <div class="qg-bento-cards-grid">
         ${renderQuizGuideBentoGridHtml(task, p)}
       </div>
+      ${COURSES[task.code] ? `<div class="grp-card qg-more">${rowHtml({ icon: 'study', color: courseOf(task.code).hex, title: 'Course page', sub: `كل محاضرات وشيتات ${escHtml(task.code)}`, onclick: `openCourse('${escHtml(task.code)}')` })}</div>` : ''}
     </div>
   `;
 }
 
-// The list is only as complete as the weekly guides the team has added, so say so
-function finalRevisionScope(code) {
-  const weeks = getSubjectGuides(code).map(g => parseInt(String(g.week || '').replace(/\D/g, ''), 10)).filter(Boolean);
-  const text = weeks.length
-    ? `القايمة دي من الأسابيع اللي اتضافت على الموقع (لحد Week ${Math.max(...weeks)}). راجع على منهج الدكتور إن مفيش حاجة ناقصة.`
-    : 'لسه مفيش أسابيع مضافة للمادة دي، فدي خطوات عامة مش المنهج.';
-  return `<p class="qg-scope" dir="rtl">${text}</p>`;
-}
-
 function renderQuizGuideBentoGridHtml(task, p) {
-  const driveInfo = DRIVE_DATA[task.code] || {};
-  const driveUrl = driveInfo.folder || MAIN_SEMESTER_DRIVE;
-
   const categoriesToRender = p.categories.filter(cat => cat.items && cat.items.length > 0);
   if (!categoriesToRender.length) {
     return `<div style="grid-column:1/-1;text-align:center;padding:32px;color:var(--text-muted);">No additional files.</div>`;
@@ -1485,13 +1308,6 @@ function renderQuizGuideBentoGridHtml(task, p) {
   return categoriesToRender.map(cat => {
     const isCompletedCount = cat.items.filter(i => !!p.state[i.id]).length;
     const totalCount = cat.items.length;
-
-    let viewAllLabel = "View All →";
-    let viewAllLink = driveUrl;
-    if (cat.key === 'lectures') { viewAllLabel = "View All Lectures →"; viewAllLink = driveInfo.lectures || driveUrl; }
-    else if (cat.key === 'sheets') { viewAllLabel = "View All Sheets →"; viewAllLink = driveInfo.sheets || driveUrl; }
-    else if (cat.key === 'practice') { viewAllLabel = "View All Videos →"; viewAllLink = driveUrl; }
-    else if (cat.key === 'formula') { viewAllLabel = "View Full Guide →"; viewAllLink = driveUrl; }
 
     return `
       <section class="qg-bento-card qg-bento-${cat.key}">
@@ -1531,12 +1347,6 @@ function renderQuizGuideBentoGridHtml(task, p) {
               </div>
             `;
           }).join('')}
-        </div>
-
-        <div class="qg-card-footer">
-          <a href="${viewAllLink}" target="_blank" rel="noopener noreferrer" class="qg-view-all-link">
-            ${viewAllLabel}
-          </a>
         </div>
       </section>
     `;
@@ -2059,7 +1869,7 @@ function updateDayProgressBar() {
   
   if (!progressBox || !barFill || !label || !remaining) return;
 
-  if (activeView === "drive" || activeView === "guide" || activeView === "tasks" || activeView === "cad" || activeView === "quiz-guide") {
+  if (activeView !== "day") {
     progressBox.style.display = "none";
     return;
   }
@@ -2284,11 +2094,8 @@ function renderDailyAgenda() {
     const sEndMin = parseMinutes(TIME_ENDS[s.start + s.span - 1]);
     const course = COURSES[s.code] || { name: s.code, color: "var(--c-mth)", hex: "#0284c7" };
     const isShared = s.group === "ALL";
-    const isDynamics = (s.code === "EMC G101");
-    const isMaterials = (s.code === "MDP G121");
     const isSolidWorks = (s.code === "MDP G111");
     const isMarketing = (s.code === "GEN G119");
-    const hasCustomLinks = !!COURSE_CUSTOM_LINKS[s.code];
     const isCancelled = !!s.cancelled;
 
     if (isSelectedDayToday && !laserRendered && currentMinutes < sStartMin) {
@@ -2364,10 +2171,7 @@ function renderDailyAgenda() {
             <div class="card-room-pill" onclick="showRoomDetails('${s.room}')">📍 ${s.room} ↗</div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               ${isSolidWorks ? `<button class="capsule-pill-btn cad-hub-pill" onclick="setView('cad')">⚡ CAD Hub</button>` : ''}
-              ${isDynamics ? `<button class="capsule-pill-btn roadmap-pill" onclick="openDynamicsRoadmapModal()">🗺️ Roadmap</button>` : ''}
-              ${isMaterials ? `<button class="capsule-pill-btn mat-roadmap-pill" onclick="openMaterialsRoadmapModal()">🗺️ Roadmap</button>` : ''}
-              ${hasCustomLinks ? `<button class="capsule-pill-btn links-pill" onclick="openCourseLinksModal('${s.code}')">🔗 Links</button>` : ''}
-              <button class="capsule-pill-btn guide-pill" onclick="openCourseCapsule('${s.code}')">💡 Guide</button>
+              <button class="capsule-pill-btn guide-pill" onclick="openCourse('${s.code}')">Course page</button>
             </div>
           </div>
         </div>
@@ -2874,9 +2678,9 @@ function openSessionNoticeModal(dayIdxOrName, slotStart, code) {
           <span>📁</span>
           <span>فتح درايف المادة ↗</span>
         </a>
-        <button onclick="closeSessionNoticeModal(); openCourseCapsule('${session.code}');" class="notice-action-btn notice-action-secondary">
+        <button onclick="openCourse('${session.code}')" class="notice-action-btn notice-action-secondary">
           <span>💡</span>
-          <span>دليل المادة وكبسولة المذاكرة</span>
+          <span>صفحة المادة</span>
         </button>
       </div>
     `;
@@ -2907,14 +2711,11 @@ function closeSessionNoticeModal() {
   document.body.classList.remove('modal-open');
 }
 
-// Global safety listeners for keyboard Escape and mobile browser back button
+// The phone's back button closes it too: see the layers in ui.js
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     closeSessionNoticeModal();
   }
-});
-window.addEventListener("popstate", () => {
-  closeSessionNoticeModal();
 });
 
 window.getSessionNoticeData = getSessionNoticeData;
@@ -3116,10 +2917,7 @@ function renderWeekMatrix() {
       const sStartMin = parseMinutes(TIME_STARTS[sess.start]);
       const sEndMin = parseMinutes(TIME_ENDS[sess.start + sess.span - 1]);
       const isLiveNow = isDayToday && (currentMinutes >= sStartMin && currentMinutes < sEndMin);
-      const isDynamics = (sess.code === "EMC G101");
-      const isMaterials = (sess.code === "MDP G121");
       const isSolidWorks = (sess.code === "MDP G111");
-      const hasCustomLinks = !!COURSE_CUSTOM_LINKS[sess.code];
 
       const hasConflict = daySessions.some(other => 
         other !== sess &&
@@ -3201,10 +2999,7 @@ function renderWeekMatrix() {
 
             <div class="card-action-chips">
               ${isSolidWorks ? `<span class="card-chip-btn" style="color:#10b981;" onclick="event.stopPropagation(); setView('cad')" title="CAD Studio">CAD</span>` : ''}
-              ${isDynamics ? `<span class="card-chip-btn" style="color:#a78bfa;" onclick="event.stopPropagation(); openDynamicsRoadmapModal()" title="خريطة المنهج">Map</span>` : ''}
-              ${isMaterials ? `<span class="card-chip-btn" style="color:#f59e0b;" onclick="event.stopPropagation(); openMaterialsRoadmapModal()" title="خريطة المنهج">Map</span>` : ''}
-              ${hasCustomLinks ? `<span class="card-chip-btn" onclick="event.stopPropagation(); openCourseLinksModal('${sess.code}')" title="روابط المادة">Links</span>` : ''}
-              <span class="card-chip-btn" onclick="event.stopPropagation(); openCourseCapsule('${sess.code}')" title="دليل المادة">Guide</span>
+              <span class="card-chip-btn" onclick="event.stopPropagation(); openCourse('${sess.code}')" title="صفحة المادة">Course</span>
             </div>
           </div>
 
@@ -3236,7 +3031,7 @@ function renderWeekMatrix() {
           if (hasNoticeOrNote) {
             openSessionNoticeModal(dIdx, sess.start, sess.code);
           } else {
-            openCourseCapsule(sess.code);
+            openCourse(sess.code);
           }
         });
       }
@@ -3340,543 +3135,9 @@ function toggleHighlight(code) {
   else if (activeView === "day") renderDailyAgenda();
 }
 
-// Weekly Guide Controller
-function selectGuideCourse(courseCode) {
-  triggerHaptic("light");
-  selectedGuideCourse = courseCode;
-  const cWeeks = [...new Set(WEEKLY_GUIDE_DATA.filter(d => d.code === courseCode).map(d => d.week || "Week 1"))];
-  if (cWeeks.length > 0) {
-    selectedGuideWeek = pickGuideWeek(cWeeks);
-  }
-  renderGuideScreen();
-}
-
-function selectGuideWeek(week) {
-  triggerHaptic("light");
-  selectedGuideWeek = week;
-  renderGuideScreen();
-}
-
-// Of the weeks a course has guides for, pick the current academic week,
-// else the latest one before it, else the earliest one.
-function pickGuideWeek(weeks) {
-  if (!weeks || !weeks.length) return null;
-  const num = w => parseInt(String(w).replace(/\D+/g, ''), 10) || 0;
-  const current = calculateActualAcademicWeek();
-  const sorted = [...weeks].sort((a, b) => num(a) - num(b));
-  const past = sorted.filter(w => num(w) <= current);
-  return past.length ? past[past.length - 1] : sorted[0];
-}
-
-function openGuideWeek(week = null, course = null) {
-  triggerHaptic("light");
-  selectedGuideWeek = week;
-  if (course) selectedGuideCourse = course;
-  setView('guide', week, course);
-}
-
-// Weekly Guide progress (persisted per "week|course")
+// What each student ticked in the weekly guides, per "week|course" (course.js)
 let guideProgress = JSON.parse(localStorage.getItem("cufe_guide_progress") || "{}");
-let guideCollapsed = {};
 
-function getActiveGuideItem() {
-  return WEEKLY_GUIDE_DATA.find(d => d.week === selectedGuideWeek && d.code === selectedGuideCourse);
-}
-
-function getGuideState() {
-  const key = `${selectedGuideWeek}|${selectedGuideCourse}`;
-  if (!guideProgress[key]) guideProgress[key] = { lecture: false, sheet: false, practice: false, review: false, videos: [] };
-  if (!Array.isArray(guideProgress[key].videos)) guideProgress[key].videos = [];
-  return guideProgress[key];
-}
-
-function saveGuideProgress() {
-  localStorage.setItem("cufe_guide_progress", JSON.stringify(guideProgress));
-}
-
-function isGuidePracticeDone(item, st) {
-  const n = item && item.playlists ? item.playlists.length : 0;
-  if (n > 0) return st.videos.filter(i => i < n).length >= n;
-  return !!st.practice;
-}
-
-function toggleGuideStep(step) {
-  triggerHaptic("light");
-  const st = getGuideState();
-  if (step === "practice") {
-    const item = getActiveGuideItem();
-    const n = item && item.playlists ? item.playlists.length : 0;
-    if (n > 0) st.videos = isGuidePracticeDone(item, st) ? [] : [...Array(n).keys()];
-    else st.practice = !st.practice;
-  } else {
-    st[step] = !st[step];
-  }
-  saveGuideProgress();
-  renderGuideScreen();
-}
-
-function toggleGuideVideo(index, ev) {
-  if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-  triggerHaptic("light");
-  const st = getGuideState();
-  st.videos = st.videos.includes(index) ? st.videos.filter(i => i !== index) : [...st.videos, index];
-  saveGuideProgress();
-  renderGuideScreen();
-}
-
-function markGuideVideoWatched(index) {
-  const st = getGuideState();
-  if (!st.videos.includes(index)) {
-    st.videos.push(index);
-    saveGuideProgress();
-    setTimeout(renderGuideScreen, 250);
-  }
-}
-
-function toggleGuideSection(id) {
-  triggerHaptic("light");
-  guideCollapsed[id] = !guideCollapsed[id];
-  renderGuideScreen();
-}
-
-function formatGuideWeekLabel(w) {
-  return String(w).replace(/week\s*(\d+)/i, (_, n) => `Week ${n.padStart(2, "0")}`);
-}
-
-const WG_ICON = {
-  check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
-  ext: `<svg class="wg-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>`,
-  up: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>`,
-  right: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`,
-  down: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`,
-  bars: `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>`
-};
-
-function renderGuideSection(id, type, ico, label, badge, body) {
-  const collapsed = !!guideCollapsed[id];
-  return `
-    <section class="wg-sec wg-${type} ${collapsed ? 'collapsed' : ''}">
-      <div class="wg-sec-head">
-        <span class="wg-sec-icon">${(typeof ICONS !== 'undefined' && ICONS[ico]) ? icon(ico) : ico}</span>
-        <span class="wg-sec-label">${label}</span>
-        <div class="wg-sec-actions">
-          ${badge}
-          <button class="wg-chevron" onclick="toggleGuideSection('${id}')" aria-label="${collapsed ? 'Expand' : 'Collapse'} ${label}" aria-expanded="${!collapsed}">${WG_ICON.up}</button>
-        </div>
-      </div>
-      <div class="wg-sec-body">${body}</div>
-    </section>
-  `;
-}
-
-function renderGuideCard(activeItem, course, availableWeeks, courseItems = []) {
-  const st = getGuideState();
-  const playlists = activeItem.playlists || [];
-  const hasPractice = !!(activeItem.practice || playlists.length > 0);
-  const watchedCount = st.videos.filter(i => i < playlists.length).length;
-
-  const steps = [
-    activeItem.lectures && { id: "lecture", label: "Lecture", done: !!st.lecture },
-    activeItem.sheet && { id: "sheet", label: "Sheet", done: !!st.sheet },
-    hasPractice && { id: "practice", label: "Practice", done: isGuidePracticeDone(activeItem, st) },
-    { id: "review", label: "Review", done: !!st.review }
-  ].filter(Boolean);
-  const doneCount = steps.filter(s => s.done).length;
-  const pct = Math.round((doneCount / steps.length) * 100);
-  const currentStep = steps.find(s => !s.done);
-
-  const statusBtn = (step, done) => `
-    <button class="wg-status ${done ? 'done' : ''}" onclick="toggleGuideStep('${step}')" aria-pressed="${done}">
-      ${done ? WG_ICON.check + '<span>Completed</span>' : '<span>Mark done</span>'}
-    </button>`;
-
-  const lectureVideos = activeItem.lecture_videos || [];
-  const lectureExtraPills = activeItem.lecture_extra_pills || [];
-  const lectureBody = `
-    <div class="wg-sec-title" dir="auto">${activeItem.lectures}</div>
-    ${activeItem.slides_note ? `
-      <div class="wg-callout is-info" dir="auto">${activeItem.slides_note}</div>` : ''}
-    ${(activeItem.slides_url || activeItem.recordings_url || activeItem.attendance_notes_url || activeItem.summary_url || lectureExtraPills.length > 0) ? `
-      <div class="wg-pills">
-        ${activeItem.slides_url ? `
-          <a href="${activeItem.slides_url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
-            <span class="wg-pill-ico">${icon('doc')}</span><span class="wg-pill-text" dir="auto">السلايدات (Slides)</span>${WG_ICON.ext}
-          </a>` : ''}
-        ${activeItem.recordings_url ? `
-          <a href="${activeItem.recordings_url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
-            <span class="wg-pill-ico">${icon('mic')}</span><span class="wg-pill-text" dir="auto">تسجيل المحاضرة</span>${WG_ICON.ext}
-          </a>` : ''}
-        ${activeItem.attendance_notes_url ? `
-          <a href="${activeItem.attendance_notes_url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
-            <span class="wg-pill-ico">${icon('pencil')}</span><span class="wg-pill-text" dir="auto">نوتس الحضور (Notes)</span>${WG_ICON.ext}
-          </a>` : ''}
-        ${lectureExtraPills.map(ep => `
-          <a href="${ep.url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
-            <span class="wg-pill-ico">${icon('link')}</span><span class="wg-pill-text" dir="auto">${ep.text}</span>${WG_ICON.ext}
-          </a>`).join('')}
-        ${(!activeItem.summaries && lectureExtraPills.length === 0 && activeItem.summary_url) ? `
-          <a href="${activeItem.summary_url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
-            <span class="wg-pill-ico">${icon('book')}</span><span class="wg-pill-text">Notes</span>${WG_ICON.ext}
-          </a>` : ''}
-      </div>` : ''}
-    ${lectureVideos.length > 0 ? `
-      <div style="margin-top:6px;">
-        <div class="wg-sub-h" dir="rtl">فيديوهات المحاضرة</div>
-        <div class="wg-videos">
-          ${lectureVideos.map((lv) => `
-            <div class="wg-video-row">
-              <a href="${lv.url}" target="_blank" rel="noopener noreferrer" class="wg-video-link">
-                <span class="wg-clap">${icon('play')}</span>
-                <span class="wg-video-title" dir="auto">${lv.title}</span>
-              </a>
-              <a href="${lv.url}" target="_blank" rel="noopener noreferrer" class="wg-video-go" aria-label="Open video">${WG_ICON.right}</a>
-            </div>`).join('')}
-        </div>
-      </div>` : ''}
-  `;
-
-  const sheetExtraPills = activeItem.sheet_extra_pills || [];
-  const sheetBody = `
-    <div class="wg-sec-title" dir="auto">${activeItem.sheet}</div>
-    ${activeItem.sheet_note ? `
-      <div class="wg-callout is-warn" dir="auto">${activeItem.sheet_note}</div>` : ''}
-    ${(activeItem.sheet_url || activeItem.solution_url || activeItem.reference_url || sheetExtraPills.length > 0) ? `
-      <div class="wg-pills">
-        ${activeItem.sheet_url ? `
-          <a href="${activeItem.sheet_url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
-            <span class="wg-pill-ico">${icon('pencil')}</span><span class="wg-pill-text" dir="auto">${activeItem.sheet_label || 'ملف الشيت (Sheet)'}</span>${WG_ICON.ext}
-          </a>` : ''}
-        ${activeItem.reference_url ? `
-          <a href="${activeItem.reference_url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
-            <span class="wg-pill-ico">${icon('book')}</span><span class="wg-pill-text" dir="auto">المرجع المعتمد (Reference)</span>${WG_ICON.ext}
-          </a>` : ''}
-        ${activeItem.solution_url ? `
-          <a href="${activeItem.solution_url}" target="_blank" rel="noopener noreferrer" class="wg-pill wg-pill-solution">
-            <span class="wg-pill-ico">${icon('check')}</span><span class="wg-pill-text" dir="auto">${activeItem.solution_label || 'الحلول والمسائل المحلولة'}</span>${WG_ICON.ext}
-          </a>` : ''}
-        ${sheetExtraPills.map(ep => `
-          <a href="${ep.url}" target="_blank" rel="noopener noreferrer" class="wg-pill ${ep.isSolution ? 'wg-pill-solution' : ''}">
-            <span class="wg-pill-ico">${icon('link')}</span><span class="wg-pill-text" dir="auto">${ep.text}</span>${WG_ICON.ext}
-          </a>`).join('')}
-      </div>` : ''}
-  `;
-
-  const practiceBadge = playlists.length > 0 ? `
-    <button class="wg-status wg-status-tone ${watchedCount === playlists.length ? 'done' : ''}" onclick="toggleGuideStep('practice')" title="Toggle all">
-      <span class="wg-ring" style="--p:${Math.round((watchedCount / playlists.length) * 100)}"></span>
-      <span>${watchedCount} / ${playlists.length} Completed</span>
-    </button>` : statusBtn("practice", !!st.practice);
-
-  const practiceBody = `
-    ${activeItem.practice ? `<div class="wg-sec-sub" dir="auto">${activeItem.practice}</div>` : ''}
-    ${playlists.length > 0 ? `
-      <div class="wg-videos">
-        ${playlists.map((pl, i) => {
-          const watched = st.videos.includes(i);
-          return `
-            <div class="wg-video-row ${watched ? 'watched' : ''}">
-              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;">
-                <a href="${pl.url}" target="_blank" rel="noopener noreferrer" class="wg-video-link" onclick="markGuideVideoWatched(${i})">
-                  <span class="wg-clap">${icon('play')}</span>
-                  <span class="wg-video-title" dir="auto">${pl.title}</span>
-                </a>
-                ${pl.note ? `
-                  <div class="wg-video-note-badge" dir="auto">
-                    <span>${pl.note}</span>
-                  </div>` : ''}
-              </div>
-              <button class="wg-watch ${watched ? 'done' : ''}" onclick="toggleGuideVideo(${i}, event)" aria-pressed="${watched}" aria-label="${watched ? 'Mark as not watched' : 'Mark as watched'}">${WG_ICON.check}</button>
-              <a href="${pl.url}" target="_blank" rel="noopener noreferrer" class="wg-video-go" onclick="markGuideVideoWatched(${i})" aria-label="Open video">${WG_ICON.right}</a>
-            </div>`;
-        }).join("")}
-      </div>` : ''}
-  `;
-
-  const minutesBody = activeItem.minutes ? `
-    <div class="wg-min">
-      ${activeItem.minutes.the ? `<div class="wg-callout is-warn" dir="auto">${activeItem.minutes.the}</div>` : ''}
-      ${activeItem.minutes.covered ? `
-        <div class="wg-min-row is-done" dir="auto"><b>ما تم شرحه</b><span>${activeItem.minutes.covered}</span></div>` : ''}
-      ${activeItem.minutes.remaining ? `
-        <div class="wg-min-row is-left" dir="auto"><b>المتبقي</b><span>${activeItem.minutes.remaining}</span></div>` : ''}
-    </div>
-  ` : '';
-
-  const notesBody = `
-    ${(activeItem.important_notes && activeItem.important_notes.length > 0) ? `
-      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;">
-        ${activeItem.important_notes.map(note => `
-          <div class="wg-note" dir="auto">
-            ${note}
-          </div>
-        `).join("")}
-      </div>` : ''}
-    ${(activeItem.summaries && activeItem.summaries.length > 0) ? `
-      <div style="display:flex;flex-direction:column;gap:6px;margin-top:2px;">
-        <div class="wg-sub-h" dir="rtl">التلخيصات</div>
-        <div class="wg-pills">
-          ${activeItem.summaries.map(s => `
-            <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="wg-pill">
-              <span class="wg-pill-ico">${icon('book')}</span><span class="wg-pill-text" dir="auto">${s.title}</span>${WG_ICON.ext}
-            </a>
-          `).join('')}
-        </div>
-      </div>` : (activeItem.summary_url ? `
-      <a href="${activeItem.summary_url}" target="_blank" rel="noopener noreferrer" class="wg-note-link">
-        <span class="wg-sec-title" dir="auto">${activeItem.summary_title || 'ملخص ونوتس المحاضرة'}</span>
-        ${WG_ICON.ext}
-      </a>` : '')}
-  `;
-
-  return `
-    <div class="wg-card cascade-item" style="--c: ${course.color};">
-      <div class="wg-head">
-        <div class="wg-head-info">
-          <div class="wg-code">${activeItem.code}</div>
-          <div class="wg-name" dir="auto">${course.name}</div>
-          ${activeItem.status_badge ? `
-            <div style="margin-top:5px;">
-              <span class="wg-badge">
-                ${activeItem.status_badge}
-              </span>
-            </div>` : ''}
-        </div>
-        <div class="wg-head-right">
-          <label class="wg-week-select-wrap">
-            <span class="wg-sr">Select week</span>
-            <select class="wg-week-select" id="guideWeekSelect" onchange="selectGuideWeek(this.value)">
-              ${(availableWeeks.length > 0 ? availableWeeks : [selectedGuideWeek]).map(w => {
-                const wObj = courseItems.find(ci => ci.week === w);
-                const wLbl = (wObj && wObj.week_label) ? wObj.week_label : formatGuideWeekLabel(w);
-                return `<option value="${w}" ${w === selectedGuideWeek ? 'selected' : ''}>${wLbl}</option>`;
-              }).join("")}
-            </select>
-            ${WG_ICON.down}
-          </label>
-          ${activeItem.code === 'MDP G111' ? `
-            <button class="wg-hub-btn" onclick="setView('cad')">SolidWorks hub ${icon('chevron')}</button>
-          ` : ''}
-        </div>
-      </div>
-
-      ${availableWeeks.length > 1 ? `
-        <div class="wg-weeks">
-          ${availableWeeks.map(w => {
-            const wObj = courseItems.find(ci => ci.week === w);
-            const wLbl = (wObj && wObj.week_label) ? wObj.week_label : formatGuideWeekLabel(w);
-            const isSel = w === selectedGuideWeek;
-            return `
-              <button class="wg-week-pill ${isSel ? 'active' : ''}" onclick="selectGuideWeek('${w}')" aria-pressed="${isSel}">
-                ${wLbl}
-              </button>
-            `;
-          }).join("")}
-        </div>
-      ` : ''}
-
-      <div class="wg-progress">
-        <div class="wg-progress-main">
-          <div class="wg-progress-label">${WG_ICON.bars}<span>Week Progress</span></div>
-          <div class="wg-progress-row">
-            <div class="wg-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div class="wg-bar-fill" style="width:${pct}%"></div></div>
-            <span class="wg-pct">${pct}%</span>
-          </div>
-        </div>
-        <div class="wg-steps">
-          ${steps.map(s => `
-            <button class="wg-step ${s.done ? 'done' : ''} ${currentStep && currentStep.id === s.id ? 'current' : ''}" onclick="toggleGuideStep('${s.id}')" aria-pressed="${s.done}">
-              <span class="wg-step-dot">${WG_ICON.check}</span>
-              <span>${s.label}</span>
-            </button>
-          `).join("")}
-        </div>
-      </div>
-
-      ${activeItem.code === 'MDP G121' ? `
-        <div class="wg-feature">
-          <div class="wg-feature-top">
-            <span class="wg-feature-kicker">Quiz 1 guide</span>
-            <span class="wg-feature-tag" dir="rtl">5 درجات · مدرج 7104</span>
-          </div>
-          <h3 class="wg-feature-title">Crystal Structure</h3>
-          <div class="wg-feature-block" dir="rtl">
-            <b>ملاحظات المعيد</b>
-            <p>مفيش أسئلة نظري إن شاء الله — الأسئلة مسائل وتطبيقات شبه اللي اتحلت في السكشن بالظبط.</p>
-            <p>الشيت فيه حاجات مش بتيجي في الامتحان، فالمذاكرة الأساسية تكون من سلايدات السكشن مع حل الأسئلة اللي فيها + كويز وأسينمنت السنة اللي فاتت.</p>
-          </div>
-          <div class="wg-feature-block" dir="rtl">
-            <b>خطة المذاكرة</b>
-            <ol>
-              <li>مذاكرة سلايدات السكشن وحل الأسئلة اللي جواها (الأساس).</li>
-              <li>حل كويز السنة اللي فاتت 2025/2026 (محلول ديجيتال وخط إيد).</li>
-              <li>للتدريب الزيادة: حل أسينمنت السنة اللي فاتت (شبه الأسئلة اللي معانا جداً).</li>
-            </ol>
-          </div>
-          <div class="wg-pills">
-            <a href="https://drive.google.com/file/d/1Y5_Qf5AIDxCfrk-3xMhINI9qyEO-IDTc/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" class="wg-pill is-primary">
-              <span class="wg-pill-ico">${icon('doc')}</span><span class="wg-pill-text">Tutorial slides — سلايدات السكشن</span>${WG_ICON.ext}
-            </a>
-            <a href="https://drive.google.com/drive/folders/1-yeXybwOFT1tQPo8-oVQXAfYAlcpnprr" target="_blank" rel="noopener noreferrer" class="wg-pill">
-              <span class="wg-pill-ico">${icon('pencil')}</span><span class="wg-pill-text">Quiz 2025/2026 + الحلول</span>${WG_ICON.ext}
-            </a>
-            <a href="https://drive.google.com/drive/folders/1qmlZ4WhUtwsi6PkgXexuX_5jPVpy0UkP" target="_blank" rel="noopener noreferrer" class="wg-pill">
-              <span class="wg-pill-ico">${icon('folder')}</span><span class="wg-pill-text">Assignment 2025/2026 + الحلول</span>${WG_ICON.ext}
-            </a>
-          </div>
-        </div>
-      ` : ''}
-
-      ${activeItem.tool ? `
-        <div class="wg-feature">
-          <div class="wg-feature-top">
-            <span class="wg-feature-kicker">${activeItem.tool.badge || 'Interactive tool'}</span>
-            <span class="wg-feature-tag">Live simulation</span>
-          </div>
-          <h3 class="wg-feature-title" dir="auto">${activeItem.tool.title}</h3>
-          <p class="wg-feature-desc" dir="auto">${activeItem.tool.desc || activeItem.tool.description || ''}</p>
-          <a href="${activeItem.tool.url || activeItem.tool.link}" class="wg-feature-btn" dir="rtl">فتح الأداة التفاعلية ${WG_ICON.ext}</a>
-        </div>
-      ` : ''}
-
-      ${activeItem.status_note ? `
-        <div class="wg-callout is-warn" dir="auto">${activeItem.status_note}</div>
-      ` : ''}
-
-      ${activeItem.minutes ? renderGuideSection("minutes", "minutes", "clipboard", "Lecture minutes", `
-        <span class="wg-status wg-static"><span>Official</span></span>`, minutesBody) : ''}
-      ${activeItem.lectures ? renderGuideSection("lecture", "lecture", "doc", "Lecture", statusBtn("lecture", !!st.lecture), lectureBody) : ''}
-      ${activeItem.sheet ? renderGuideSection("sheet", "sheet", "pencil", "Sheet", statusBtn("sheet", !!st.sheet), sheetBody) : ''}
-      ${hasPractice ? renderGuideSection("practice", "practice", "target", "Practice", practiceBadge, practiceBody) : ''}
-      ${(activeItem.important_notes || activeItem.summary_url || activeItem.summaries) ? renderGuideSection("notes", "notes", "sparkle", (activeItem.summaries && activeItem.summaries.length > 0) ? "Summaries & notes" : (activeItem.important_notes ? "Important notes" : "Quick notes"), "", notesBody) : ''}
-    </div>
-  `;
-}
-
-function renderGuideScreen() {
-  const container = document.getElementById("viewContainer");
-  const allGuidedCourses = Object.keys(COURSES).filter(c => WEEKLY_GUIDE_DATA.some(d => d.code === c));
-  if (!allGuidedCourses.includes(selectedGuideCourse) && allGuidedCourses.length > 0) {
-    selectedGuideCourse = allGuidedCourses[0];
-  }
-
-  const courseItems = WEEKLY_GUIDE_DATA.filter(d => d.code === selectedGuideCourse);
-  const availableWeeks = [...new Set(courseItems.map(d => d.week || "Week 1"))];
-  if (!availableWeeks.includes(selectedGuideWeek) && availableWeeks.length > 0) {
-    selectedGuideWeek = pickGuideWeek(availableWeeks);
-  }
-
-  const activeItem = courseItems.find(d => d.week === selectedGuideWeek);
-  const course = COURSES[selectedGuideCourse] || { name: selectedGuideCourse, color: "var(--accent)" };
-
-  container.innerHTML = `
-    <div class="guide-container">
-      <div class="view-back-bar">
-        <button class="view-back-btn" onclick="setView('week')">
-          <span>◀</span><span>الرجوع للجدول</span>
-        </button>
-        <span style="font-size:12px;font-weight:800;color:var(--text-muted);">ACADEMIC GUIDE</span>
-      </div>
-
-      <div class="guide-hero">
-        <div class="guide-hero-top">
-          <div class="guide-title"><span>📖</span><span>Weekly Academic Guide</span></div>
-          <span style="font-size:11px;font-family:'JetBrains Mono';color:var(--accent)">BATCH 30</span>
-        </div>
-
-        <div class="guide-course-pills-bar">
-          ${allGuidedCourses.map(code => {
-            const cInfo = COURSES[code] || { color: 'var(--accent)' };
-            const isActive = code === selectedGuideCourse;
-            return `
-              <button class="guide-c-pill ${isActive ? 'active' : ''}" 
-                      style="--c-active: ${cInfo.color};" 
-                      onclick="selectGuideCourse('${code}')">
-                ${code}
-              </button>
-            `;
-          }).join("")}
-        </div>
-      </div>
-
-      ${!activeItem ? `
-        <div style="text-align:center;padding:36px;color:var(--text-muted);background:var(--surface);border-radius:18px;border:1px dashed var(--border)">
-          لا توجد بيانات متاحة لهذا المقرر في ${selectedGuideWeek}.
-        </div>
-      ` : renderGuideCard(activeItem, course, availableWeeks, courseItems)}
-    </div>
-  `;
-}
-
-function driveCourseCardHtml(code, c) {
-  const d = DRIVE_DATA[code] || { folder: MAIN_SEMESTER_DRIVE, lectures: MAIN_SEMESTER_DRIVE, sheets: MAIN_SEMESTER_DRIVE, exams: MAIN_SEMESTER_DRIVE };
-  const tile = (url, ico, label) => `
-    <button type="button" class="mat-tile" onclick="openSafeDriveLink('${url || MAIN_SEMESTER_DRIVE}')">${icon(ico)}<span>${label}</span></button>`;
-  const row = (onclick, ico, color, label) => `
-    <button type="button" class="mat-row" onclick="${onclick}">
-      <span class="mat-row-ic" style="--ic:${color}">${icon(ico)}</span><span class="mat-row-t">${label}</span>${icon('chevron', 'chev')}
-    </button>`;
-  return `
-    <div class="course-card mat-card" style="--c:${c.hex || c.color}">
-      <div class="mat-head">
-        <span class="cap-code" style="--c:${c.hex || c.color}">${code}</span>
-        <span class="mat-name">${c.name}</span>
-      </div>
-      <div class="mat-tiles">
-        ${tile(d.lectures, 'slides', 'Slides')}
-        ${tile(d.sheets, 'pencil', 'Sheets')}
-        ${tile(d.exams, 'exam', 'Exams')}
-        ${tile(d.folder, 'folder', 'Folder')}
-      </div>
-      <div class="mat-rows">
-        ${code === "MDP G111" ? row("setView('cad')", 'sparkle', '#34C759', 'SolidWorks hub') : ''}
-        ${code === "EMC G101" ? row('openDynamicsRoadmapModal()', 'target', '#5856D6', 'Dynamics roadmap') : ''}
-        ${code === "MDP G121" ? row('openMaterialsRoadmapModal()', 'target', '#FF9500', 'Materials roadmap') : ''}
-        ${COURSE_CUSTOM_LINKS[code] ? row(`openCourseLinksModal('${code}')`, 'link', '#AF52DE', 'Course links') : ''}
-        ${row(`openCourseCapsule('${code}')`, 'book', 'var(--accent)', 'Course capsule & tips')}
-      </div>
-    </div>`;
-}
-
-function driveGridHtml() {
-  const q = (window._driveSearchQuery || "").toLowerCase();
-  const list = Object.entries(COURSES).filter(([code, c]) => code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q));
-  return list.length
-    ? list.map(([code, c]) => driveCourseCardHtml(code, c)).join("")
-    : `<div class="mat-empty">No course matches “${escHtml(window._driveSearchQuery || "")}”</div>`;
-}
-
-function renderDriveScreen() {
-  const container = document.getElementById("viewContainer");
-  const searchQuery = window._driveSearchQuery || "";
-  container.innerHTML = `
-    <div class="vault-container">
-      <div class="mat-top">
-        <label class="mat-search">
-          ${icon('search')}
-          <input type="search" id="driveSearchInput" placeholder="Search courses" value="${escHtml(searchQuery)}" oninput="handleDriveSearch(this.value)" autocomplete="off">
-        </label>
-        <div class="mat-drives">
-          <button type="button" class="mat-drive is-main" onclick="openSafeDriveLink('${MAIN_SEMESTER_DRIVE}')">
-            <span class="mat-drive-ic">${icon('folder')}</span><span class="mat-drive-t"><b>Batch 30 Drive</b><small>Everything this term</small></span>${icon('chevron', 'chev')}
-          </button>
-          <button type="button" class="mat-drive" onclick="openSafeDriveLink('${ARCHIVE_BATCH29_DRIVE}')">
-            <span class="mat-drive-ic">${icon('archive')}</span><span class="mat-drive-t"><b>Batch 29 archive</b><small>Last year's files</small></span>${icon('chevron', 'chev')}
-          </button>
-        </div>
-      </div>
-      <div class="courses-grid mat-grid" id="driveGrid">${driveGridHtml()}</div>
-    </div>`;
-}
-
-function handleDriveSearch(val) {
-  window._driveSearchQuery = val;
-  const grid = document.getElementById("driveGrid");
-  if (grid) grid.innerHTML = driveGridHtml(); else renderDriveScreen();
-}
-
-// ==========================================================================
-// SolidWorks CAD Master Pro - Streamlined & Actionable UI
-// ==========================================================================
 const SW_STREAM_DATA = [
   { key: 'A', name: 'قوس مماس فوري (Tangent Arc)', cat: 'sketch', cmd: 'Tangent Arc', desc: 'وأنت بترسم Line، اضغط A هيقلب القلم لقوس مماس على طول بدون ما تخرج من الأمر.' },
   { key: 'Ctrl+8', name: 'الرؤية في وشك (Normal To)', cat: 'views', cmd: 'Normal To', desc: 'يخلي السطح المختار عمودي ومباشر أمام عينك للرسم.' },
@@ -4234,9 +3495,13 @@ async function toggleScreenWakeLock() {
   }
 }
 
+// What is on screen now: a view, or the code of the course being shown
+let shownScreen = 'day';
+
 // Master Render Function
 function render() {
   updateTaskBadge();
+  shownScreen = activeView === 'course' ? selectedCourse : activeView;
   const tab = VIEW_TAB[activeView] || 'today';
   const mainContainer = document.getElementById("mainContainer");
   if (mainContainer) mainContainer.setAttribute("data-view", activeView);
@@ -4248,11 +3513,6 @@ function render() {
     const on = b.getAttribute("data-nav") === key;
     b.classList.toggle("active", on);
     if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
-  });
-  document.querySelectorAll("[data-study]").forEach(b => {
-    const on = b.getAttribute("data-study") === activeView;
-    b.classList.toggle("active", on);
-    b.setAttribute("aria-selected", on ? "true" : "false");
   });
 
   const pastToggleBtn = document.getElementById("togglePastDaysBtn");
@@ -4274,10 +3534,10 @@ function render() {
     renderWeekMatrix();
   } else if (activeView === "finals") {
     renderFinalsScreen();
-  } else if (activeView === "drive") {
-    renderDriveScreen();
-  } else if (activeView === "guide") {
-    renderGuideScreen();
+  } else if (activeView === "study") {
+    renderStudyScreen();
+  } else if (activeView === "course") {
+    renderCourseScreen();
   } else if (activeView === "cad") {
     renderCadHubScreen();
   } else if (activeView === "tasks") {
@@ -4298,40 +3558,55 @@ function render() {
 }
 
 // Which tab each screen belongs to
-const VIEW_TAB = { day: 'today', week: 'week', finals: 'week', guide: 'study', drive: 'study', cad: 'study', tasks: 'tasks', 'quiz-guide': 'tasks', more: 'more' };
-// The address each screen gets, so back / share / reload land on the same place
-const VIEW_HASH = { day: '', week: '#week', finals: '#finals', guide: '#guide', drive: '#materials', cad: '#cad', tasks: '#tasks', more: '#more' };
-let lastStudyView = 'guide';
+const VIEW_TAB = { day: 'today', week: 'week', finals: 'week', study: 'study', course: 'study', cad: 'study', tasks: 'tasks', 'quiz-guide': 'tasks', more: 'more' };
 
-function viewFromHash(h) {
-  h = (h || '').toLowerCase();
-  if (h.startsWith('#guide')) return 'guide';
-  if (h.startsWith('#cad')) return 'cad';
-  if (h.startsWith('#materials') || h.startsWith('#drive')) return 'drive';
-  if (h.startsWith('#tasks')) return 'tasks';
-  if (h.startsWith('#week') || h.startsWith('#schedule')) return 'week';
-  if (h.startsWith('#finals')) return 'finals';
-  if (h.startsWith('#more')) return 'more';
-  return 'day';
+// The address of the screen being shown, so back, share and reload land on the same place
+function viewHash() {
+  if (activeView === 'course') return '#course/' + courseSlug(selectedCourse);
+  if (activeView === 'quiz-guide') return '#quiz/' + encodeURIComponent(activeQuizGuideId);
+  return activeView === 'day' ? '' : '#' + activeView;
 }
 
-function setView(mode, week, course) {
-  triggerHaptic("light");
-  if (mode === 'today' || mode === 'daily') mode = 'day';
-  if (mode === 'study') mode = lastStudyView;
-  if (mode === "guide") {
-    if (week) selectedGuideWeek = week;
-    if (course) selectedGuideCourse = course;
+// Point the app at the screen an address names. Returns the view.
+function readHash() {
+  const [name, id, week] = window.location.hash.slice(1).split('/');
+  const key = name.toLowerCase();
+  if (key === 'course' && courseFromSlug((id || '').toLowerCase())) {
+    const code = courseFromSlug(id.toLowerCase());
+    if (selectedCourse !== code) courseOpen = new Set();
+    selectedCourse = code;
+    courseFocus = weekNum(week) ? `Week ${weekNum(week)}` : '';
+    return 'course';
   }
-  if (VIEW_TAB[mode] === 'study') lastStudyView = mode;
-  const changed = mode !== activeView;
-  activeView = mode;
-  const want = VIEW_HASH[mode];
-  if (want !== undefined && (window.location.hash || '') !== want && !(mode === 'guide' && window.location.hash.startsWith('#guide'))) {
-    history.pushState(null, "", want || (window.location.pathname + window.location.search));
+  if (key === 'quiz') {
+    const task = getAllCombinedTasks().find(t => encodeURIComponent(t.id) === id);
+    if (!task) return 'tasks';
+    if (task.isFinal) { selectedCourse = task.code; return 'course'; }
+    activeQuizGuideId = task.id;
+    return 'quiz-guide';
+  }
+  // "guide", "materials" and "drive" are what Study was split into before
+  const old = { course: 'study', guide: 'study', materials: 'study', drive: 'study', schedule: 'week' };
+  const view = old[key] || key;
+  return VIEW_TAB[view] && view !== 'quiz-guide' ? view : 'day';
+}
+
+function setView(mode) {
+  triggerHaptic("light");
+  const old = { today: 'day', daily: 'day', guide: 'study', drive: 'study' };
+  const from = shownScreen;
+  activeView = old[mode] || mode;
+  const hash = viewHash();
+  const changed = hash !== window.location.hash;
+  if (changed) {
+    const st = history.state || {};
+    const url = hash || (window.location.pathname + window.location.search);
+    const move = st.layer ? 'replaceState' : 'pushState';   // a pop-up's own entry gives its place to the new screen
+    if (!st.layer) history.replaceState({ ...st, y: window.scrollY }, '');
+    history[move]({ from }, '', url);
   }
   render();
-  if (changed) window.scrollTo({ top: 0, behavior: 'instant' in document.documentElement.style ? 'instant' : 'auto' });
+  if (changed) window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 function selectDay(day) { 
@@ -4567,18 +3842,10 @@ window.addEventListener("appinstalled", () => {
 function bootApp() {
   initDeviceMode();
   initTheme();
-  activeView = viewFromHash(window.location.hash);
-  if (activeView === "guide") { selectedGuideWeek = null; selectedGuideCourse = "EMC G101"; }
-  if (VIEW_TAB[activeView] === 'study') lastStudyView = activeView;
+  moveOldRevisionTicks();
+  activeView = readHash();
   render();
-  window.addEventListener("popstate", () => {
-    const v = viewFromHash(window.location.hash);
-    if (v !== activeView) { activeView = v; if (VIEW_TAB[v] === 'study') lastStudyView = v; render(); }
-  });
-  window.addEventListener("hashchange", () => {
-    const v = viewFromHash(window.location.hash);
-    if (v !== activeView) setView(v);
-  });
+  watchHistory();
   syncFromGoogleSheets();
   setInterval(updateLiveTracker, 60000);
   if (window._countdownInterval) clearInterval(window._countdownInterval);
