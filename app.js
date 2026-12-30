@@ -19,11 +19,8 @@ let activeTaskFilter = 'all';
 let isFocusModeActive = false;
 let tasksSearchQuery = '';
 let completedTasks = JSON.parse(localStorage.getItem("cufe_completed_tasks") || "[]");
-let currentDetailedTask = null;
 
 // Subject-based Hub State (persisted)
-let activeSubjectFilter = localStorage.getItem("cufe_tasks_subject") || "all";
-if (activeSubjectFilter !== "all" && !(typeof COURSES !== 'undefined' && COURSES[activeSubjectFilter])) activeSubjectFilter = "all";
 let quizChecklistState = JSON.parse(localStorage.getItem("cufe_quiz_checklists") || "{}");
 let activeQuizGuideId = null;
 let calViewDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1); // current month
@@ -74,8 +71,11 @@ function togglePastDaysVisibility() {
   render();
 }
 
+// The day to mark on the class timetable. None once classes are over.
+const classDayToday = () => (teachingEnded(new Date()) ? null : todayDayName);
+
 function isDayInPast(dayIdx) {
-  if (jsDay < 0 || jsDay > 4) return false;
+  if (!classDayToday()) return false;
   return dayIdx < jsDay;
 }
 
@@ -479,7 +479,7 @@ function getExactCountdown(deadlineInput) {
   const diff = new Date(dueStr) - new Date();
 
   if (diff <= 0) {
-    return { text: "منتهي / Expired", isUrgent: false, isPassed: true, diff };
+    return { text: "Over", isUrgent: false, isPassed: true, diff };
   }
 
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
@@ -494,15 +494,6 @@ function getExactCountdown(deadlineInput) {
   return { text, isUrgent, isPassed: false, diff };
 }
 
-
-function updateTaskBadge() {
-  const allTasks = getAllCombinedTasks();
-  const count = allTasks.filter(t => !t.isDone && !t.countdown?.isPassed).length;
-  document.querySelectorAll(".js-task-badge").forEach(badge => {
-    badge.textContent = count;
-    badge.hidden = count === 0;
-  });
-}
 
 function getAllEventsForCalendar() {
   const allEvents = [];
@@ -545,7 +536,7 @@ function getAllEventsForCalendar() {
 }
 
 /* ==========================================================================
-   Modern Neon Dashboard — Official Tasks, Details Modal & Quiz Guide Engine
+   The quizzes, assignments and finals as one list (the screens are in tasks.js)
    ========================================================================== */
 
 function escHtml(str) {
@@ -557,11 +548,6 @@ function escHtml(str) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
-
-activeSubjectFilter = activeSubjectFilter || "all";
-let activeSortOption = "due-date"; // "due-date" | "course" | "readiness"
-if (!activeQuizGuideId) activeQuizGuideId = "gen-quiz-2";
-currentDetailedTask = null;
 
 function getAllCombinedTasks() {
   const list = [];
@@ -582,7 +568,6 @@ function getAllCombinedTasks() {
       list.push({
         ...q,
         dueDate: dueDate,
-        countdownBadge: isPassed ? "منتهي / Expired" : cd.text,
         isQuiz: q.isQuiz !== undefined ? q.isQuiz : !q.type?.toLowerCase().includes("assignment"),
         countdown: cd,
         priority: priority,
@@ -620,7 +605,6 @@ function getAllCombinedTasks() {
         deadline: deadline,
         dueDate: dueDate,
         start: asgn.start,
-        countdownBadge: isPassed ? "منتهي / Expired" : cd.text,
         countdown: cd,
         priority: priority,
         accent: COURSES[asgn.code]?.hex || '#38bdf8',
@@ -724,987 +708,6 @@ function isSessionBadgeVisible(s, badgeType) {
     return asgns.length ? asgns.some(a => !a.countdown?.isPassed) : true;
   }
 }
-
-/* ---------- Checklist & Readiness Engine ---------- */
-
-function buildQuizChecklist(task) {
-  // If task has pre-structured categories (like from MASTER_QUIZZES), return them!
-  if (task.lectures || task.sheets || task.practice || task.formula) {
-    const categories = [];
-    if (task.lectures && task.lectures.length) {
-      categories.push({
-        key: 'lectures',
-        icon: '📘',
-        label: 'Lectures',
-        color: '#38bdf8',
-        items: task.lectures.map(l => ({
-          id: l.id,
-          title: l.title,
-          links: l.slides ? [{ label: 'Slides', icon: '📄', url: l.slides }] : []
-        }))
-      });
-    }
-    if (task.sheets && task.sheets.length) {
-      categories.push({
-        key: 'sheets',
-        icon: '📝',
-        label: task.type === 'Assignment' ? 'Assignment & Solution Files' : 'Sheets & Problems',
-        color: '#f59e0b',
-        items: task.sheets.map(s => {
-          const links = [];
-          if (s.pdf) links.push({ label: task.type === 'Assignment' ? 'Assignment File' : 'PDF', icon: '📄', url: s.pdf });
-          if (s.sol) links.push({ label: task.type === 'Assignment' ? 'Solution File' : 'Sol', icon: '✅', url: s.sol });
-          return { id: s.id, title: s.title, links: links };
-        })
-      });
-    }
-    if (task.practice && task.practice.length) {
-      categories.push({
-        key: 'practice',
-        icon: '🎯',
-        label: 'Practice & Videos',
-        color: '#f43f5e',
-        items: task.practice.map(p => {
-          const isPdf = p.url && (p.url.includes("drive.google.com") || p.title.includes("مسائل") || p.title.includes("تطبيقات") || p.title.includes("PDF") || p.title.includes("Solved"));
-          return {
-            id: p.id,
-            title: p.title,
-            links: p.url ? [{ label: isPdf ? 'Open PDF' : 'Watch', icon: isPdf ? '📄' : '🎬', url: p.url }] : []
-          };
-        })
-      });
-    }
-    if (task.formula && task.formula.length) {
-      categories.push({
-        key: 'formula',
-        icon: '💡',
-        label: 'Quick Formula & Tips',
-        color: '#a855f7',
-        items: task.formula.map(f => ({
-          id: f.id,
-          title: f.title,
-          links: f.url ? [{ label: 'Guide', icon: '↗', url: f.url }] : []
-        }))
-      });
-    }
-    return categories;
-  }
-
-  // Fallback to weekly guide parser
-  const groups = [
-    { key: 'lectures', icon: '📘', label: 'Lectures', color: '#38bdf8', items: [] },
-    { key: 'sheets',   icon: '📝', label: 'Sheets & Problems', color: '#f59e0b', items: [] },
-    { key: 'practice', icon: '🎯', label: 'Practice & Videos', color: '#f43f5e', items: [] },
-    { key: 'formula',  icon: '💡', label: 'Quick Formula & Tips', color: '#a855f7', items: [] }
-  ];
-  const [L, S, V, N] = groups;
-  const pushUnique = (grp, item) => {
-    if (grp.items.some(i => i.id === item.id)) return;
-    grp.items.push(item);
-  };
-
-  const guides = getSubjectGuides(task.code);
-  guides.forEach(g => {
-    const wk = String(g.week || '').replace(/\s+/g, '');
-    if (g.lectures) {
-      pushUnique(L, {
-        id: `lec-${wk}`,
-        title: g.lectures,
-        links: g.slides_url ? [{ label: 'Slides', icon: '📄', url: g.slides_url }] : []
-      });
-    }
-    if (g.sheet) {
-      const links = [];
-      if (g.sheet_url) links.push({ label: 'PDF', icon: '📄', url: g.sheet_url });
-      if (g.solution_url) links.push({ label: 'Sol', icon: '📄', url: g.solution_url });
-      pushUnique(S, { id: `sht-${wk}`, title: g.sheet, links: links });
-    }
-    if (g.playlists && g.playlists.length) {
-      g.playlists.forEach((p, idx) => {
-        pushUnique(V, {
-          id: `vid-${wk}-${idx}`,
-          title: p.title,
-          links: p.url ? [{ label: 'Watch', icon: '🎬', url: p.url }] : []
-        });
-      });
-    }
-    if (g.summary_url || g.summary_title) {
-      pushUnique(N, {
-        id: `sum-${wk}`,
-        title: g.summary_title || 'Summary Notes & Formulas',
-        links: g.summary_url ? [{ label: 'Guide', icon: '↗', url: g.summary_url }] : []
-      });
-    }
-  });
-
-  if (!L.items.length) {
-    L.items.push({ id: `lec-def-${task.id}`, title: 'Review all assigned lectures and slides', links: [] });
-  }
-  if (!S.items.length) {
-    S.items.push({ id: `sht-def-${task.id}`, title: 'Solve textbook and tutorial exercises', links: [] });
-  }
-  if (!V.items.length) {
-    V.items.push({ id: `vid-def-${task.id}`, title: 'Watch explanation recordings and solved problems', links: [] });
-  }
-  if (!N.items.length) {
-    N.items.push({ id: `sum-def-${task.id}`, title: 'Key exam formulas & checklist revision', links: [] });
-  }
-
-  return groups;
-}
-
-// Initial mockup defaults for official tasks (MTH Quiz 1, GEN Marketing, THE 1, MTH Assignment 1)
-(function initDefaultQuizChecklist() {
-  if (!localStorage.getItem("cufe_quiz_checklists")) {
-    const defaultState = {
-      "mth-quiz-1": {
-        "mth-lec-1": 1,
-        "mth-sht-1": 1
-      },
-      "the-1": {
-        "emc-lec-1": 1,
-        "emc-sht-1": 1
-      },
-      "mth-assign-1": {
-        "mth-lec-1": 1,
-        "mth-sht-1": 1
-      }
-    };
-    quizChecklistState = defaultState;
-    localStorage.setItem("cufe_quiz_checklists", JSON.stringify(defaultState));
-  }
-})();
-
-function getQuizProgressById(taskId) {
-  const allTasks = getAllCombinedTasks();
-  const task = allTasks.find(t => t.id === taskId);
-  if (!task) return { done: 0, total: 0, pct: 0, categories: [], state: {} };
-  if (task.isFinal) return { ...courseProgress(task.code), categories: [], state: {} };
-  const categories = buildQuizChecklist(task);
-  const st = quizChecklistState[task.id] || {};
-  const allItems = categories.flatMap(c => c.items);
-  const doneCount = allItems.filter(i => !!st[i.id]).length;
-  const totalCount = allItems.length;
-  const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
-  return {
-    done: doneCount,
-    total: totalCount,
-    pct: pct,
-    categories: categories,
-    state: st
-  };
-}
-
-function getOverallPreparednessPct() {
-  const allTasks = getAllCombinedTasks();
-  const quizTasks = allTasks.filter(isQuizTask);
-  if (!quizTasks.length) return 70;
-
-  let totalItems = 0;
-  let totalDone = 0;
-  quizTasks.forEach(task => {
-    const p = getQuizProgressById(task.id);
-    totalItems += p.total;
-    totalDone += p.done;
-  });
-
-  if (!totalItems) return 70;
-  return Math.round((totalDone / totalItems) * 100);
-}
-
-function renderCircularGaugeSvg(pct, size, strokeWidth, color, label) {
-  const radius = (size - strokeWidth) / 2;
-  const circ = 2 * Math.PI * radius;
-  const offset = circ * (1 - Math.min(Math.max(pct, 0), 100) / 100);
-
-  return `
-    <div class="circular-gauge-box" style="width:${size}px; height:${size}px;">
-      <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-        <circle cx="${size/2}" cy="${size/2}" r="${radius}" class="gauge-circle-bg" stroke-width="${strokeWidth}" />
-        <circle cx="${size/2}" cy="${size/2}" r="${radius}" class="gauge-circle-fill" stroke-width="${strokeWidth}"
-          stroke="${color}" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" />
-      </svg>
-      <div class="gauge-center-content">
-        <span class="gauge-pct-val">${pct}%</span>
-        ${label ? `<span class="gauge-sub-lbl">${label}</span>` : ''}
-      </div>
-    </div>
-  `;
-}
-
-function getTimeBasedGreeting() {
-  const hr = new Date().getHours();
-  if (hr < 12) return "Good morning, Engineers 👋";
-  if (hr < 18) return "Welcome back, Engineers 👋";
-  return "Ready to crush your exams? 🚀";
-}
-
-/* ==========================================================================
-   PAGE 1: Main Tasks View (Upcoming Tasks & Quizzes)
-   ========================================================================== */
-
-function renderTasksScreen() {
-  const container = document.getElementById("viewContainer");
-  if (!container) return;
-
-  const greeting = getTimeBasedGreeting();
-  const overallPct = getOverallPreparednessPct();
-
-  container.innerHTML = `
-    <div class="modern-tasks-dashboard">
-      <!-- Top Header Row -->
-      <header class="dash-top-header">
-        <div class="dash-header-left">
-          <div class="dash-greeting-line">${greeting}</div>
-          <div class="dash-sub-line">Stay consistent. You got this!</div>
-          <h1 class="dash-page-title">Upcoming Tasks & Quizzes</h1>
-          <p class="dash-page-subtitle">Your next exams, quizzes and important deadlines</p>
-        </div>
-
-        <div class="dash-header-right">
-          <!-- This Week Badge -->
-          <div class="dash-week-badge-box">
-            <span class="week-cal-icon">📅</span>
-            <div class="week-text-col">
-              <span class="week-title">This Week</span>
-              <span class="week-range">Sep 22 - Sep 28</span>
-            </div>
-          </div>
-
-          <!-- Circular Preparedness Gauge -->
-          <div class="dash-prepared-box">
-            ${renderCircularGaugeSvg(overallPct, 64, 5.5, "#06b6d4", "Prepared")}
-          </div>
-        </div>
-      </header>
-
-      <!-- Filter & Sort Bar -->
-      <div class="dash-filter-sort-bar">
-        <!-- Subject Pills -->
-        <nav class="dash-subject-pills" role="tablist">
-          <button class="subj-pill-btn ${activeSubjectFilter === 'all' ? 'active' : ''}" data-code="all" onclick="setSubjectFilterPill('all')">All</button>
-          <button class="subj-pill-btn ${activeSubjectFilter === 'MTH G102' ? 'active' : ''}" data-code="MTH G102" onclick="setSubjectFilterPill('MTH G102')">MTH G102</button>
-          <button class="subj-pill-btn ${activeSubjectFilter === 'EMC G101' ? 'active' : ''}" data-code="EMC G101" onclick="setSubjectFilterPill('EMC G101')">EMC G101</button>
-          <button class="subj-pill-btn ${activeSubjectFilter === 'GEN G119' ? 'active' : ''}" data-code="GEN G119" onclick="setSubjectFilterPill('GEN G119')">GEN G119</button>
-          <button class="subj-pill-btn ${activeSubjectFilter === 'MDP G111' ? 'active' : ''}" data-code="MDP G111" onclick="setSubjectFilterPill('MDP G111')">MDP G111</button>
-          <button class="subj-pill-btn ${activeSubjectFilter === 'MDP G121' ? 'active' : ''}" data-code="MDP G121" onclick="setSubjectFilterPill('MDP G121')">MDP G121</button>
-          <button class="subj-pill-btn ${activeSubjectFilter === 'EPE G113' ? 'active' : ''}" data-code="EPE G113" onclick="setSubjectFilterPill('EPE G113')">EPE G113</button>
-        </nav>
-
-        <!-- Sort Dropdown -->
-        <div class="dash-sort-box">
-          <span class="sort-lbl">Sort by</span>
-          <select class="dash-sort-select" onchange="handleSortOptionChange(this.value)">
-            <option value="due-date" ${activeSortOption === 'due-date' ? 'selected' : ''}>Due Date</option>
-            <option value="course" ${activeSortOption === 'course' ? 'selected' : ''}>Course</option>
-            <option value="readiness" ${activeSortOption === 'readiness' ? 'selected' : ''}>Readiness</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Bento Cards Grid (2-Columns on desktop, 1 on mobile) -->
-      <div class="dash-bento-grid" id="tasksBentoGrid"></div>
-    </div>
-  `;
-
-  renderTasksGridOnly();
-}
-
-function renderTasksGridOnly() {
-  const grid = document.getElementById("tasksBentoGrid");
-  if (!grid) return;
-
-  const allTasks = getAllCombinedTasks();
-  let list = allTasks;
-
-  // Filter by subject
-  if (activeSubjectFilter && activeSubjectFilter !== "all") {
-    const f = activeSubjectFilter.trim().toUpperCase();
-    list = list.filter(t => {
-      if (!t.code) return false;
-      const c = t.code.trim().toUpperCase();
-      return c === f || c.replace(/\s+/g, '') === f.replace(/\s+/g, '') || c.startsWith(f.split(' ')[0]);
-    });
-  }
-
-  // Sort
-  if (typeof activeSortOption === 'undefined') activeSortOption = 'due-date';
-  if (activeSortOption === "course") {
-    list.sort((a, b) => (a.code || '').localeCompare(b.code || ''));
-  } else if (activeSortOption === "readiness") {
-    list.sort((a, b) => getQuizProgressById(b.id).pct - getQuizProgressById(a.id).pct);
-  } else {
-    list.sort(sortByDeadline);
-  }
-
-  if (!list.length) {
-    grid.innerHTML = `
-      <div class="dash-empty-grid" style="grid-column: 1 / -1; text-align: center; padding: 48px 16px; background: rgba(18, 26, 43, 0.6); border: 1px dashed rgba(255,255,255,0.1); border-radius: 16px;">
-        <div class="empty-icon" style="font-size: 32px; margin-bottom: 8px;">✨</div>
-        <div class="empty-txt" style="color: var(--text-muted); font-size: 14px; font-weight: 600;">No tasks or quizzes found for this filter</div>
-        <button onclick="setSubjectFilterPill('all')" style="margin-top: 14px; background: var(--accent-glow); color: var(--accent-light); border: 1px solid var(--accent); padding: 6px 16px; border-radius: 9999px; font-weight: 700; cursor: pointer;">Show All Tasks</button>
-      </div>
-    `;
-    return;
-  }
-
-  const activeTasks = list.filter(t => !t.countdown?.isPassed);
-  const expiredTasks = list.filter(t => !!t.countdown?.isPassed);
-
-  let html = '';
-  if (activeTasks.length > 0) {
-    html += `<h3 class="tasks-sec-h">Coming up <span>${activeTasks.length}</span></h3>`;
-    html += activeTasks.map(t => renderBentoTaskCard(t)).join('');
-  } else {
-    html += `
-      <div class="tasks-clear">
-        <div class="tasks-clear-ic" aria-hidden="true">✓</div>
-        <strong>You're all caught up</strong>
-        <span dir="rtl">مفيش كويزات ولا تسليمات جاية دلوقتي${activeSubjectFilter !== 'all' ? ' في المادة دي' : ''}.</span>
-      </div>`;
-  }
-
-  if (expiredTasks.length > 0) {
-    html += `<h3 class="tasks-sec-h is-past">Past <span>${expiredTasks.length}</span></h3>`;
-    html += expiredTasks.map(t => renderBentoTaskCard(t)).join('');
-  }
-
-  grid.innerHTML = html;
-  updateCountdowns();
-}
-
-function renderBentoTaskCard(task) {
-  const initial = (task.code || '').split(' ')[0] || task.code || 'TASK';
-  const meta = getCourseMeta(task.code);
-  const accentColor = task.accent || meta.hex || '#38bdf8';
-  const accentName = task.accentName || 'cyan';
-
-  const dueDate = task.dueDate || task.deadline;
-  const dObj = new Date(dueDate);
-  const formattedDate = task.dateDisplay || (!isNaN(dObj.getTime())
-    ? dObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-    : (dueDate || 'Scheduled'));
-
-  const instructorName = task.instructor || (typeof COURSES !== 'undefined' && COURSES[task.code]?.instructor) || "CUFE Staff";
-  const locationOrInstructor = task.room 
-    ? (task.instructor ? `${task.instructor} • ${task.room}` : task.room)
-    : instructorName;
-  const locationIcon = task.room ? '📍' : '👤';
-
-  const cd = task.isFinal ? task.countdown : getExactCountdown(task);
-  const cdText = cd.text;
-  const isUrgent = cd.isUrgent;
-  const isExpired = cd.isPassed;
-  const dueDateStr = dueDate || '';
-
-  // Right Button Label & Action logic
-  let rightBtnLabel = 'Study guide ↗';
-  let rightBtnAction = `openQuizPreparationGuide('${task.id}')`;
-
-  if (task.isFinal) {
-    rightBtnLabel = 'Course page ↗';
-  } else if (task.id === 'gen-quiz-3' || task.id === 'gen-quiz-2' || (task.code === 'GEN G119' && task.isQuiz)) {
-    rightBtnLabel = 'Practice quiz ↗';
-    rightBtnAction = `openMarketingQuiz3Modal()`;
-  } else if (task.type === 'Assignment' || task.type?.toLowerCase().includes('assignment') || task.id.includes('assign')) {
-    rightBtnLabel = 'Assignment & solution ↗';
-    rightBtnAction = `openQuizPreparationGuide('${task.id}')`;
-  }
-
-  return `
-    <article class="bento-task-card bento-${accentName} ${task.isDone ? 'is-completed' : ''} ${isExpired ? 'is-expired' : ''}" style="--bento-c: ${accentColor};" data-task-id="${task.id}" data-due="${escHtml(dueDateStr)}">
-      <div class="bento-card-top">
-        <div class="bento-subj-tag">
-          <span class="bento-subj-initial">${initial}</span>
-          <span class="bento-subj-code">${escHtml(task.code || '')}</span>
-        </div>
-        <span class="bento-type-pill">${escHtml(task.type || 'Quiz')}</span>
-      </div>
-
-      <h3 class="bento-card-title">${escHtml(task.title || '')}</h3>
-
-      <div class="bento-card-inst">
-        <span class="bento-inst-icon">${locationIcon}</span>
-        <span>${escHtml(locationOrInstructor)}</span>
-      </div>
-
-      <div class="bento-card-meta-row">
-        <div class="bento-card-date">
-          <span class="cal-mini-icon">📅</span>
-          <span>${escHtml(formattedDate)}</span>
-        </div>
-        <span class="bento-countdown-badge ${isExpired ? 'expired' : (isUrgent ? 'urgent' : '')}" data-due="${escHtml(dueDateStr)}" data-end="${task.isFinal ? escHtml(task.end) : ''}" style="${isExpired ? 'border-color:#ef4444;color:#f87171;background:rgba(239,68,68,0.15);box-shadow:0 0 10px rgba(239,68,68,0.25);' : ''}">
-          ${escHtml(isExpired ? 'منتهي / Expired' : cdText)}
-        </span>
-      </div>
-
-      <div class="bento-card-actions">
-        <button class="btn-official-details" onclick="${task.isFinal ? `openFinal('${task.id}')` : `openOfficialExamModal('${task.id}')`}">
-          <span>${task.isFinal ? 'Exam timetable' : 'Details & files'}</span>
-        </button>
-        <button class="btn-open-guide" onclick="${rightBtnAction}">
-          <span>${escHtml(rightBtnLabel)}</span>
-        </button>
-      </div>
-    </article>
-  `;
-}
-
-function updateCountdowns() {
-  const badges = document.querySelectorAll(".bento-countdown-badge");
-  let anyPassedChanged = false;
-  badges.forEach(badge => {
-    const dueStr = badge.getAttribute("data-due") || badge.closest("[data-due]")?.getAttribute("data-due");
-    if (!dueStr) return;
-    const cd = getExactCountdown(dueStr);
-    const card = badge.closest(".bento-task-card");
-    const end = badge.getAttribute("data-end");
-    if (cd.isPassed && end && new Date() < new Date(end)) {
-      badge.textContent = "Exam now";
-      return;
-    }
-    if (cd.isPassed) {
-      badge.textContent = "منتهي / Expired";
-      badge.classList.add("expired");
-      badge.classList.remove("urgent");
-      badge.style.borderColor = "#ef4444";
-      badge.style.color = "#f87171";
-      badge.style.background = "rgba(239, 68, 68, 0.15)";
-      badge.style.boxShadow = "0 0 10px rgba(239, 68, 68, 0.25)";
-      if (card && !card.classList.contains("is-expired")) {
-        card.classList.add("is-expired");
-        anyPassedChanged = true;
-      }
-    } else {
-      badge.textContent = cd.text;
-      badge.classList.remove("expired");
-      badge.classList.toggle("urgent", cd.isUrgent);
-      badge.style.borderColor = "";
-      badge.style.color = "";
-      badge.style.background = "";
-      badge.style.boxShadow = "";
-      if (card) card.classList.remove("is-expired");
-    }
-  });
-  if (anyPassedChanged) {
-    updateTaskBadge();
-  }
-}
-window.updateCountdowns = updateCountdowns;
-
-function setSubjectFilterPill(code) {
-  triggerHaptic("light");
-  activeSubjectFilter = code;
-  localStorage.setItem("cufe_tasks_subject", code);
-  renderTasksGridOnly();
-
-  document.querySelectorAll(".subj-pill-btn").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.code === code);
-  });
-}
-
-function handleSortOptionChange(val) {
-  triggerHaptic("light");
-  activeSortOption = val;
-  renderTasksGridOnly();
-}
-
-/* ==========================================================================
-   PAGE 2: Quiz Preparation Guide View
-   ========================================================================== */
-
-// A final is prepared on its course page; the other quizzes and assignments have a list of their own
-function openQuizPreparationGuide(taskId) {
-  const final = finalsList().find(f => f.id === taskId);
-  if (final) return openCourse(final.code);
-  closeLayers();
-  activeQuizGuideId = taskId;
-  setView("quiz-guide");
-}
-
-function openQuizGuide(taskId) {
-  openQuizPreparationGuide(taskId || 'mth-quiz-1');
-}
-
-function openQuizPrepGuide(taskId) {
-  openQuizPreparationGuide(taskId || 'mth-quiz-1');
-}
-window.openQuizPrepGuide = openQuizPrepGuide;
-
-function renderQuizPreparationGuideView(taskId) {
-  const container = document.getElementById("viewContainer");
-  if (!container) return;
-
-  const allTasks = getAllCombinedTasks();
-  let task = allTasks.find(t => t.id === taskId);
-  if (!task) {
-    task = allTasks.find(isQuizTask) || allTasks[0];
-  }
-  if (!task) {
-    container.innerHTML = `
-      <div class="qg-standalone-view">
-        <div style="text-align:center;padding:40px;color:var(--text-muted);">Quiz data not found.</div>
-      </div>
-    `;
-    return;
-  }
-
-  activeQuizGuideId = task.id;
-  const p = getQuizProgressById(task.id);
-  const instructorName = task.instructor || COURSES[task.code]?.instructor || "CUFE Staff";
-
-  const dObj = new Date(task.deadline);
-  const formattedDate = task.dateDisplay || (!isNaN(dObj.getTime())
-    ? dObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-    : task.deadline);
-
-  container.innerHTML = `
-    <div class="qg-standalone-view" id="qgViewRoot">
-      <!-- Hero Header Section -->
-      <header class="qg-hero-header">
-        <div class="qg-hero-left">
-          <div class="qg-hero-titles">
-            <div class="qg-hero-meta">
-              ${/staff/i.test(instructorName) ? '' : `<span>${escHtml(instructorName)}</span>`}
-              <span>${escHtml(formattedDate)}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="qg-hero-right">
-          <div id="qgReadinessRingBox">
-            ${renderCircularGaugeSvg(p.pct, 68, 6, "#38bdf8", "Readiness")}
-          </div>
-          <div class="qg-hero-encourage" id="qgHeroEncourage">
-            <span class="encourage-main">${p.pct >= 100 ? 'Fully Prepared!' : (p.pct >= 50 ? 'Great progress!' : 'Keep going!')}</span>
-            <span class="encourage-sub">${p.pct >= 100 ? 'You got this! 🎯' : 'Keep going 🚀'}</span>
-          </div>
-        </div>
-      </header>
-
-      <!-- Wide Glowing Progress Bar -->
-      <div class="qg-glowing-bar-row">
-        <div class="qg-glowing-bar-track">
-          <div class="qg-glowing-bar-fill" id="qgProgressFill" style="width: ${p.pct}%;"></div>
-        </div>
-        <span class="qg-glowing-bar-pct" id="qgProgressPct">${p.pct}%</span>
-      </div>
-
-      <!-- 4 Bento Grid Cards (2x2 Grid) -->
-      <div class="qg-bento-cards-grid">
-        ${renderQuizGuideBentoGridHtml(task, p)}
-      </div>
-      ${COURSES[task.code] ? `<div class="grp-card qg-more">${rowHtml({ icon: 'study', color: courseOf(task.code).hex, title: 'Course page', sub: `كل محاضرات وشيتات ${escHtml(task.code)}`, onclick: `openCourse('${escHtml(task.code)}')` })}</div>` : ''}
-    </div>
-  `;
-}
-
-function renderQuizGuideBentoGridHtml(task, p) {
-  const categoriesToRender = p.categories.filter(cat => cat.items && cat.items.length > 0);
-  if (!categoriesToRender.length) {
-    return `<div style="grid-column:1/-1;text-align:center;padding:32px;color:var(--text-muted);">No additional files.</div>`;
-  }
-
-  return categoriesToRender.map(cat => {
-    const isCompletedCount = cat.items.filter(i => !!p.state[i.id]).length;
-    const totalCount = cat.items.length;
-
-    return `
-      <section class="qg-bento-card qg-bento-${cat.key}">
-        <div class="qg-card-head">
-          <div class="qg-card-title-group">
-            <div class="qg-card-icon-squircle">${cat.icon}</div>
-            <h2 class="qg-card-label">${escHtml(cat.label)}</h2>
-          </div>
-          <span class="qg-card-counter" id="qgCount-${cat.key}">${isCompletedCount}/${totalCount} completed</span>
-        </div>
-
-        <div class="qg-card-items-list">
-          ${cat.items.map(item => {
-            const isChecked = !!p.state[item.id];
-            return `
-              <div class="qg-checklist-row ${isChecked ? 'is-completed' : ''}" id="qgRow-${item.id}">
-                <button class="qg-checkbox-circle ${isChecked ? 'checked' : ''}" id="qgCheck-${item.id}"
-                  role="checkbox" aria-checked="${isChecked}"
-                  onclick="toggleQuizChecklistItem('${task.id}', '${item.id}')">
-                  ${isChecked ? '✓' : ''}
-                </button>
-
-                <div class="qg-item-title-box" onclick="toggleQuizChecklistItem('${task.id}', '${item.id}')">
-                  <span class="qg-item-title-txt">${escHtml(item.title)}</span>
-                </div>
-
-                ${item.links && item.links.length ? `
-                  <div class="qg-item-pills">
-                    ${item.links.map(l => `
-                      <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="qg-mini-pill-btn">
-                        <span>${l.icon || '↗'}</span>
-                        <span>${escHtml(l.label)}</span>
-                      </a>
-                    `).join('')}
-                  </div>
-                ` : ''}
-              </div>
-            `;
-          }).join('')}
-        </div>
-      </section>
-    `;
-  }).join('');
-}
-
-function toggleQuizChecklistItem(taskId, itemId) {
-  triggerHaptic("light");
-  if (!quizChecklistState[taskId]) {
-    quizChecklistState[taskId] = {};
-  }
-  const beforePct = getQuizProgressById(taskId).pct;
-  if (quizChecklistState[taskId][itemId]) {
-    delete quizChecklistState[taskId][itemId];
-  } else {
-    quizChecklistState[taskId][itemId] = Date.now();
-  }
-  localStorage.setItem("cufe_quiz_checklists", JSON.stringify(quizChecklistState));
-
-  const afterProgress = getQuizProgressById(taskId);
-  const afterPct = afterProgress.pct;
-  if (afterPct === 100 && beforePct < 100 && typeof confetti === 'function') {
-    confetti({ particleCount: 90, spread: 80, origin: { y: 0.55 }, zIndex: 10050 });
-  }
-
-  // Update in-place if currently in Quiz Preparation Guide view
-  if (activeView === "quiz-guide" && activeQuizGuideId === taskId) {
-    const isChecked = !!quizChecklistState[taskId][itemId];
-    const row = document.getElementById(`qgRow-${itemId}`);
-    const checkBtn = document.getElementById(`qgCheck-${itemId}`);
-    if (row) row.classList.toggle("is-completed", isChecked);
-    if (checkBtn) {
-      checkBtn.classList.toggle("checked", isChecked);
-      checkBtn.innerHTML = isChecked ? '✓' : '';
-      checkBtn.setAttribute("aria-checked", String(isChecked));
-    }
-
-    // Update category counters
-    afterProgress.categories.forEach(cat => {
-      const badge = document.getElementById(`qgCount-${cat.key}`);
-      if (badge) {
-        const doneInCat = cat.items.filter(i => !!afterProgress.state[i.id]).length;
-        badge.textContent = `${doneInCat}/${cat.items.length} completed`;
-      }
-    });
-
-    // Update wide progress bar
-    const barFill = document.getElementById("qgProgressFill");
-    const barPct = document.getElementById("qgProgressPct");
-    if (barFill) barFill.style.width = `${afterPct}%`;
-    if (barPct) barPct.textContent = `${afterPct}%`;
-
-    // Update readiness ring
-    const ringBox = document.getElementById("qgReadinessRingBox");
-    if (ringBox) {
-      ringBox.innerHTML = renderCircularGaugeSvg(afterPct, 68, 6, "#38bdf8", "Readiness");
-    }
-
-    // Update encouragement text
-    const encourage = document.getElementById("qgHeroEncourage");
-    if (encourage) {
-      encourage.innerHTML = `
-        <span class="encourage-main">${afterPct >= 100 ? 'Fully Prepared!' : (afterPct >= 50 ? 'Great progress!' : 'Keep going!')}</span>
-        <span class="encourage-sub">${afterPct >= 100 ? 'You got this! 🎯' : 'Keep going 🚀'}</span>
-      `;
-    }
-  }
-
-  // If in tasks view, re-render
-  if (activeView === "tasks") {
-    renderTasksScreen();
-  }
-}
-
-/* ==========================================================================
-   PAGE 3: Official Exam Details Modal
-   ========================================================================== */
-
-function formatOfficialExamInstruction(rawText) {
-  let text = String(rawText || '').replace(/^[•\-\*]\s*/, '').trim();
-  const isAlert = /⚠️|تنبيه|تريكة|مهم/i.test(text);
-
-  let label = '';
-  let content = text;
-  const colonMatch = text.match(/^([^:]{2,35}:)\s*(.*)$/);
-  if (colonMatch) {
-    label = colonMatch[1];
-    content = colonMatch[2];
-  }
-
-  // Isolate English words/phrases, parentheses, signed percentages, URLs, and times
-  const enRegex = /(\([A-Za-z0-9_\-./\s%+:]+\)|(?:https?:\/\/|www\.)[^\s<]+|[a-zA-Z0-9_\-]+\.[a-zA-Z0-9_\-./]+|[+\-]?\d+(?:\.\d+)?%|\b\d{1,2}:\d{2}\b|[A-Za-z][A-Za-z0-9_\-/%+:]*(?:\s+[A-Za-z0-9_\-/%+:]+)*)/g;
-  
-  let escapedLabel = escHtml(label);
-  let escapedContent = escHtml(content).replace(enRegex, match => `<span class="en-term" dir="ltr">${match}</span>`);
-
-  return { isAlert, label: escapedLabel, content: escapedContent };
-}
-
-function openOfficialExamModal(taskId) {
-  triggerHaptic("heavy");
-  const allTasks = getAllCombinedTasks();
-  const task = allTasks.find(t => t.id === taskId);
-  if (!task) return;
-
-  const modal = document.getElementById("officialExamModal");
-  const body = document.getElementById("officialExamModalBody");
-  if (!modal || !body) return;
-
-  const modalTitle = modal.querySelector(".exam-modal-title");
-  const modalSub = modal.querySelector(".exam-modal-subtitle");
-  if (modalTitle) modalTitle.textContent = task.title || "Official Details & Files";
-  if (modalSub) modalSub.textContent = `${task.code || ''} • ${task.type || 'Official Exam Details'}`;
-
-  const sObj = new Date(task.start);
-  const formattedStart = !isNaN(sObj.getTime())
-    ? `${sObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} (${sObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })})`
-    : (task.start || task.dateDisplay || "Oct 2026");
-
-  const dObj = new Date(task.dueDate || task.deadline);
-  const formattedEnd = !isNaN(dObj.getTime())
-    ? `${dObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} (${dObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })})`
-    : (task.deadline || task.dateDisplay || "Oct 2026");
-
-  const instructorName = task.instructor || (typeof COURSES !== 'undefined' && COURSES[task.code]?.instructor) || "CUFE Staff";
-  const instructionsList = task.instructions && task.instructions.length ? task.instructions : [
-    "Make sure to read all instructions carefully.",
-    "The exam is time-limited.",
-    "Use only the official submission form.",
-    "Late submissions will not be accepted."
-  ];
-
-  // Build full list of official files & links
-  const filesList = [];
-  if (Array.isArray(task.sheets)) {
-    task.sheets.forEach(s => {
-      if (s.pdf) {
-        filesList.push({
-          title: s.title || s.name || 'ملف الأسئلة / الشيت',
-          url: s.pdf,
-          icon: '📄',
-          bg: 'linear-gradient(135deg, #0284c7 0%, #38bdf8 100%)',
-          shadow: '0 4px 14px rgba(56, 189, 248, 0.35)'
-        });
-      }
-      if (s.sol && s.sol !== s.pdf) {
-        filesList.push({
-          title: s.solTitle || `حل ${s.title || s.name || 'النموذجي'}`,
-          url: s.sol,
-          icon: '✅',
-          bg: 'linear-gradient(135deg, #059669 0%, #10b981 100%)',
-          shadow: '0 4px 14px rgba(16, 185, 129, 0.35)'
-        });
-      }
-    });
-  }
-  if (Array.isArray(task.lectures)) {
-    task.lectures.forEach(l => {
-      if (l.slides && !filesList.some(f => f.url === l.slides)) {
-        filesList.push({
-          title: l.title || 'سلايدات المحاضرة (Slides)',
-          url: l.slides,
-          icon: '📊',
-          bg: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
-          shadow: '0 4px 14px rgba(99, 102, 241, 0.35)'
-        });
-      }
-    });
-  }
-  if (task.submissionUrl && !filesList.some(f => f.url === task.submissionUrl)) {
-    filesList.push({
-      title: task.type === 'Assignment' ? '📁 مجلد الأسينمنت والتسليم الرسمي' : '🚀 فورم / موقع التسليم الرسمي (Official Submission)',
-      url: task.submissionUrl,
-      icon: task.type === 'Assignment' ? '📁' : '🚀',
-      bg: 'linear-gradient(135deg, #0284c7 0%, #38bdf8 100%)',
-      shadow: '0 4px 14px rgba(56, 189, 248, 0.35)'
-    });
-  }
-  if (task.solutionUrl && !filesList.some(f => f.url === task.solutionUrl)) {
-    filesList.push({
-      title: '✅ فولدر / ملف الحلول النموذجية (Official Solution)',
-      url: task.solutionUrl,
-      icon: '✅',
-      bg: 'linear-gradient(135deg, #059669 0%, #10b981 100%)',
-      shadow: '0 4px 14px rgba(16, 185, 129, 0.35)'
-    });
-  }
-
-  const isMarketing = task.id === 'gen-quiz-2' || (task.code === 'GEN G119' && task.isQuiz);
-
-  body.innerHTML = `
-    <div class="official-exam-grid">
-      <!-- Left Column: Exam Details Meta -->
-      <div class="exam-meta-column">
-        <div class="exam-meta-item">
-          <div class="meta-label"><span>📄</span><span>Exam / Task Title</span></div>
-          <div class="meta-value highlight">${escHtml(task.title)}</div>
-        </div>
-
-        <div class="exam-meta-item">
-          <div class="meta-label"><span>🎓</span><span>Course</span></div>
-          <div class="meta-value">${escHtml(task.code)} — ${escHtml(COURSES[task.code]?.name || '')}</div>
-        </div>
-
-        <div class="exam-meta-item">
-          <div class="meta-label"><span>👨‍🏫</span><span>Instructor / Staff</span></div>
-          <div class="meta-value">${escHtml(instructorName)}</div>
-        </div>
-
-        ${task.room ? `
-          <div class="exam-meta-item">
-            <div class="meta-label"><span>📍</span><span>Location / المكان</span></div>
-            <div class="meta-value highlight" style="color: #38bdf8;">${escHtml(task.room)}</div>
-          </div>
-        ` : ''}
-
-        ${task.marks ? `
-          <div class="exam-meta-item">
-            <div class="meta-label"><span>🎯</span><span>Marks / الدرجة</span></div>
-            <div class="meta-value">${escHtml(task.marks)}</div>
-          </div>
-        ` : ''}
-
-        <div class="exam-meta-item">
-          <div class="meta-label"><span>📅</span><span>Start Date</span></div>
-          <div class="meta-value">${formattedStart}</div>
-        </div>
-
-        <div class="exam-meta-item">
-          <div class="meta-label"><span>📅</span><span>Deadline / التسليم</span></div>
-          <div class="meta-value">${formattedEnd}</div>
-        </div>
-
-        <div class="exam-meta-item">
-          <div class="meta-label"><span>⏳</span><span>Status / الحالة</span></div>
-          <div class="meta-value" style="${task.isPassed ? 'color:#f87171;font-weight:800;' : 'color:#38bdf8;font-weight:800;'}">
-            ${task.isPassed ? 'منتهي / Expired' : 'قادم / Active Upcoming'}
-          </div>
-        </div>
-
-        <!-- Files & Links Section -->
-        <div class="exam-meta-item submission-item">
-          <div class="meta-label"><span>📁</span><span>المستندات والروابط الرسمية (Official Files & Links)</span></div>
-          <div style="display:flex;flex-direction:column;gap:8px;width:100%;">
-            ${filesList.map(f => `
-              <a href="${f.url}" target="_blank" rel="noopener noreferrer" class="exam-open-form-btn" style="background:${f.bg};box-shadow:${f.shadow};">
-                <span>${f.icon} ${escHtml(f.title)}</span>
-                <span class="btn-arrow">↗</span>
-              </a>
-            `).join('')}
-
-            ${isMarketing ? `
-              <button onclick="closeOfficialExamModal(); openMarketingQuiz3Modal();" class="exam-open-form-btn" style="background:linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);box-shadow:0 4px 14px rgba(6, 182, 212, 0.35);cursor:pointer;border:none;">
-                <span>🎮 فتح محاكي الكويز والـ Test Bank التفاعلي (Quiz Simulator)</span>
-                <span class="btn-arrow">↗</span>
-              </button>
-            ` : ''}
-
-            <button onclick="closeOfficialExamModal(); openQuizPreparationGuide('${task.id}');" class="exam-open-form-btn" style="background:linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);box-shadow:0 4px 14px rgba(6, 182, 212, 0.35);cursor:pointer;border:none;">
-              <span>⚡ فتح دليل المذاكرة الشامل (Open Study Guide)</span>
-              <span class="btn-arrow">↗</span>
-            </button>
-          </div>
-          <span class="meta-sub-hint">${task.type === 'Assignment' ? 'المسائل والتعليمات موضحة في القائمة المجاورة' : 'جميع الملفات والروابط معتمدة رسمياً'}</span>
-        </div>
-      </div>
-
-      <!-- Right Column: Instructions List -->
-      <div class="exam-instructions-column">
-        <div class="instructions-box">
-          <div class="instructions-header">
-            <span class="instructions-header-icon">📋</span>
-            <span>${task.type === 'Assignment' ? 'قائمة المسائل المطلوبة والتعليمات' : 'تعليمات وتنبيهات الامتحان (Official Instructions)'}</span>
-          </div>
-
-          <div class="instructions-list">
-            ${instructionsList.map((inst, idx) => {
-              const item = formatOfficialExamInstruction(inst);
-              return `
-                <div class="instruction-item ${item.isAlert ? 'is-alert' : ''}">
-                  <span class="instruction-badge ${item.isAlert ? 'badge-alert' : ''}">${idx + 1}</span>
-                  <div class="instruction-content">
-                    <div class="instruction-text">
-                      ${item.label ? `<strong class="instruction-label ${item.isAlert ? 'is-alert' : ''}">${item.label}</strong> ` : ''}${item.content}
-                    </div>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Centered Footer Close Button -->
-    <div class="official-exam-footer">
-      <button class="btn-got-it" onclick="closeOfficialExamModal()">
-        Got it, thanks!
-      </button>
-    </div>
-  `;
-
-  modal.classList.add("open");
-}
-
-function closeOfficialExamModal() {
-  triggerHaptic("light");
-  const modal = document.getElementById("officialExamModal");
-  if (modal) modal.classList.remove("open");
-}
-
-// Close on overlay backdrop click
-document.addEventListener("click", e => {
-  const modal = document.getElementById("officialExamModal");
-  if (modal && e.target === modal) {
-    closeOfficialExamModal();
-  }
-});
-
-function openTaskDetails(taskId) {
-  openOfficialExamModal(taskId);
-}
-
-function closeTaskDetails() {
-  const overlay = document.getElementById("taskDetailsOverlay");
-  if (overlay) overlay.classList.remove("open");
-  currentDetailedTask = null;
-}
-
-function toggleTaskCompleted(taskId) {
-  triggerHaptic("heavy");
-  const wasDone = completedTasks.includes(taskId);
-  if (wasDone) {
-    completedTasks = completedTasks.filter(id => id !== taskId);
-  } else {
-    completedTasks.push(taskId);
-    if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 75, origin: { y: 0.6 } });
-  }
-  localStorage.setItem("cufe_completed_tasks", JSON.stringify(completedTasks));
-
-  if (activeView === "tasks") {
-    renderTasksScreen();
-  } else if (activeView === "quiz-guide") {
-    renderQuizPreparationGuideView(taskId);
-  }
-
-  updateTaskBadge();
-}
-
-function refreshTasksHub() {
-  updateTaskBadge();
-  if (activeView === 'tasks') {
-    renderTasksScreen();
-  } else if (activeView === 'quiz-guide' && activeQuizGuideId) {
-    renderQuizPreparationGuideView(activeQuizGuideId);
-  }
-}
-
 
 function openMonthCalendarModal() {
   triggerHaptic("heavy");
@@ -1811,40 +814,49 @@ function showCalendarDayDetails(dateIso) {
    CUFE Mechanical Engineering — Batch 30 Application Logic Engine (Part 2 / 2)
    ========================================================================== */
 
-function initNotifications() {
-  const readIds = JSON.parse(localStorage.getItem("cufe_read_notifs") || "[]");
-  const hasUnread = NOTIFICATIONS.some(n => !readIds.includes(n.id));
-  document.querySelectorAll(".js-notif-dot").forEach(dot => { dot.hidden = !hasUnread; });
+// Only the last two weeks can be news. Older notices stay, folded, and light no dot.
+const NOTICE_NEWS_DAYS = 14;
+const noticeDate = (n) => { const d = new Date(n.date || ''); return isNaN(d) ? null : d; };
+const isNews = (n) => { const d = noticeDate(n); return !!d && fxDayGap(d, new Date()) <= NOTICE_NEWS_DAYS; };
+const noticeText = (s) => plainTitle(String(s || '').replace(/[\s—–-]*[[(]?\s*منتهي(?:\s*\/\s*Expired)?\s*[\])]?/g, ''));
 
+function unreadNotices() {
+  const read = JSON.parse(localStorage.getItem("cufe_read_notifs") || "[]");
+  return NOTIFICATIONS.filter(n => isNews(n) && !read.includes(n.id));
+}
+
+function noticeHtml(n, open) {
+  const seen = new Set();
+  const buttons = (n.actions || []).filter(a => {
+    // "Details" and "study guide" of one quiz are the same page now
+    const id = a.action ? a.action.replace(/^openQuizPrep(?:aration)?Guide|^openOfficialExamModal|^openQuizGuide/, 'openTask') : a.url;
+    return id && !seen.has(id) && seen.add(id);
+  }).map(a => a.action
+    ? `<button type="button" class="cx-chip" onclick="${escHtml(`closeNotifModal(); ${a.action};`)}"><span dir="auto">${escHtml(plainTitle(a.label))}</span></button>`
+    : `<a class="cx-chip" ${linkAttrs(a.url)}><span dir="auto">${escHtml(plainTitle(a.label))}</span>${icon('out')}</a>`).join('');
+  return `
+    <details class="nt" ${open ? 'open' : ''}>
+      <summary><span class="nt-t"><b dir="auto">${escHtml(noticeText(n.title))}</b><small>${[n.date, noticeText(n.tag)].filter(Boolean).map(escHtml).join(' · ')}</small></span>${icon('chevron', 'chev')}</summary>
+      <div class="nt-b">${textLines(n.body).map(l => `<p dir="auto">${escHtml(plainTitle(l))}</p>`).join('')}${buttons ? `<div class="cx-chips">${buttons}</div>` : ''}</div>
+    </details>`;
+}
+
+function initNotifications() {
+  const news = unreadNotices().length > 0;
+  document.querySelectorAll(".js-notif-dot").forEach(dot => { dot.hidden = !news; });
   const list = document.getElementById("notifList");
-  if (list) {
-    list.innerHTML = NOTIFICATIONS.map(n => `
-      <div class="modal-item">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-size:9.5px;font-weight:800;color:var(--accent)">${n.tag || 'Notice'}</span>
-          <span style="font-family:'JetBrains Mono';font-size:10px;color:var(--text-muted)">${n.date || ''}</span>
-        </div>
-        <div style="font-size:13px;font-weight:700;color:var(--text-main);margin-top:2px;">${n.title || ''}</div>
-        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;line-height:1.5;">${n.body || ''}</div>
-        ${n.actions && n.actions.length ? `
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-            ${n.actions.map(a => a.action ? `
-              <button onclick="closeNotifModal(); ${a.action};" class="banner-action-link" style="background:#10b981;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;color:#fff;">${a.label}</button>
-            ` : `
-              <a href="${a.url}" target="_blank" rel="noopener noreferrer" class="banner-action-link banner-official-btn" style="padding:4px 10px;font-size:11px;font-weight:600;">${a.label} ↗</a>
-            `).join('')}
-          </div>
-        ` : ''}
-      </div>
-    `).join("");
-  }
+  if (!list) return;
+  const sorted = [...NOTIFICATIONS].sort((a, b) => (noticeDate(b) || 0) - (noticeDate(a) || 0));
+  const recent = sorted.filter(isNews), older = sorted.filter(n => !isNews(n));
+  list.innerHTML = `
+    ${recent.length ? `<div class="grp-card">${recent.map(n => noticeHtml(n, true)).join('')}</div>` : `<p class="nt-none" dir="rtl">مفيش إعلانات جديدة.</p>`}
+    ${older.length ? `<h3 class="grp-h">Older</h3><div class="grp-card">${older.map(n => noticeHtml(n, false)).join('')}</div>` : ''}`;
 }
 
 function openNotifModal() {
   triggerHaptic("heavy");
   document.getElementById("notifModal").classList.add("open");
-  const allIds = NOTIFICATIONS.map(n => n.id);
-  localStorage.setItem("cufe_read_notifs", JSON.stringify(allIds));
+  localStorage.setItem("cufe_read_notifs", JSON.stringify(NOTIFICATIONS.map(n => n.id)));
   document.querySelectorAll(".js-notif-dot").forEach(dot => { dot.hidden = true; });
   if (activeView === "more") renderMoreScreen();
 }
@@ -1907,7 +919,13 @@ function updateDayProgressBar() {
   barFill.style.width = `${percentage}%`;
 }
 
+// An app left open overnight still shows yesterday: start again, unless something is open on top
+function newDayReload() {
+  if (document.visibilityState === 'visible' && new Date().toDateString() !== jsDateNow.toDateString() && !layerCount()) location.reload();
+}
+
 function updateLiveTracker() {
+  newDayReload();
   if (activeView === "day" && typeof renderTodayDeck === "function") renderTodayDeck();
   const now = new Date();
   const clockEl = document.getElementById("liveClock");
@@ -2141,7 +1159,7 @@ function renderDailyAgenda() {
             <span style="font-family:'JetBrains Mono';font-size:13px;font-weight:800;color:${isCancelled ? '#ef4444' : (isCurrentActive ? '#ef4444' : course.color)}">${s.code}</span>
             <div class="badges-group">
               ${isCancelled ? '<span class="badge" style="background:#ef4444;color:#fff;font-weight:800;padding:2px 7px;border-radius:5px;box-shadow:0 0 10px rgba(239,68,68,0.4);">🚫 ملغية</span>' : ''}
-              ${s.quizBadge && isSessionBadgeVisible(s, 'quiz') ? `<span class="badge-quiz-glow" onclick="${s.code === 'GEN G119' ? "openMarketingQuiz4Modal()" : (s.code === 'MDP G121' ? `openSessionNoticeModal('${s.day}', ${s.start}, '${s.code}')` : `openQuizPrepGuide('${s.quizTaskId || 'gen-quiz-4'}')`)}" style="cursor:pointer;" title="${escHtml(s.quizBadge)}">${escHtml(s.quizBadge)}</span>` : ''}
+              ${s.quizBadge && isSessionBadgeVisible(s, 'quiz') ? `<span class="badge-quiz-glow" onclick="${s.code === 'GEN G119' ? "openMarketingQuiz4Modal()" : (s.code === 'MDP G121' ? `openSessionNoticeModal('${s.day}', ${s.start}, '${s.code}')` : `openTask('${s.quizTaskId || ''}')`)}" style="cursor:pointer;" title="${escHtml(s.quizBadge)}">${escHtml(s.quizBadge)}</span>` : ''}
               ${s.assignmentBadge && isSessionBadgeVisible(s, 'assignment') ? `<span class="badge-assignment-glow" onclick="event.stopPropagation(); openSessionNoticeModal('${s.day}', ${s.start}, '${s.code}')" style="cursor:pointer;" title="${escHtml(s.assignmentBadge)}">${escHtml(s.assignmentBadge)}</span>` : ''}
               ${isCurrentActive && !isCancelled ? '<span class="badge-live-now">🔴 LIVE NOW</span>' : ''}
               ${hasTask ? `<span class="badge" style="background:var(--quiz-color);color:#fff;font-weight:800;cursor:pointer" onclick="setView('tasks')">Quiz</span>` : ''}
@@ -2729,7 +1747,7 @@ function updateTimelineLiveIndicator() {
   const now = new Date();
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
   const jsDayIdx = now.getDay();
-  const isWeekday = (jsDayIdx >= 0 && jsDayIdx <= 4);
+  const isWeekday = !!classDayToday();
 
   const badge = document.getElementById("timelineLiveTimeBadge");
   const lineWrap = document.getElementById("timelineLiveLineWrap");
@@ -2750,7 +1768,7 @@ function updateTimelineLiveIndicator() {
 
   // Update LIVE card highlights
   const effectiveSessions = getActiveEffectiveSessions();
-  const todayName = isWeekday ? DAYS[jsDayIdx].full : null;
+  const todayName = classDayToday();
 
   document.querySelectorAll(".grid-card").forEach(card => {
     const sessId = card.getAttribute("data-sess-id");
@@ -2810,7 +1828,7 @@ function renderWeekMatrix() {
 
   // 2. Days Columns Header (Sun • Mon • Tue • Wed • Thu)
   DAYS.forEach((d, i) => {
-    const isToday = (d.full === todayDayName);
+    const isToday = (d.full === classDayToday());
     const isPast = isDayInPast(d.dayIdx);
     const dayTasks = activeAssessments.filter(a => a.day === d.full && isAssessmentInCurrentWeek(a.date, d.full));
     const hasQuiz = dayTasks.length > 0;
@@ -2849,7 +1867,7 @@ function renderWeekMatrix() {
   // 4. Subtle Calendar Grid Lines (No dashes)
   for (let c = 2; c <= 6; c++) {
     const colDayIdx = c - 2;
-    const isColToday = (DAYS[colDayIdx] && DAYS[colDayIdx].full === todayDayName);
+    const isColToday = (DAYS[colDayIdx] && DAYS[colDayIdx].full === classDayToday());
     for (let r = 2; r <= 10; r++) {
       const emptyBg = document.createElement("div");
       emptyBg.className = "matrix-cell-empty" + (isColToday ? " is-today-col" : "");
@@ -2864,7 +1882,7 @@ function renderWeekMatrix() {
   const now = new Date();
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
   const jsDayIdx = now.getDay();
-  const isWeekday = (jsDayIdx >= 0 && jsDayIdx <= 4);
+  const isWeekday = !!classDayToday();
 
   if (isWeekday && currentMinutes >= 480 && currentMinutes <= 1020) {
     const todayCol = jsDayIdx + 2;
@@ -2908,7 +1926,7 @@ function renderWeekMatrix() {
 
   DAYS.forEach((d, dIdx) => {
     const col = dIdx + 2;
-    const isDayToday = (d.full === todayDayName);
+    const isDayToday = (d.full === classDayToday());
     const isPast = isDayInPast(d.dayIdx);
     const daySessions = effectiveSessions.filter(s => s.day === d.full);
     const dayTasks = activeAssessments.filter(a => a.day === d.full && isAssessmentInCurrentWeek(a.date, d.full));
@@ -2973,7 +1991,7 @@ function renderWeekMatrix() {
             <span class="code" style="${isCancelled ? 'color:#ef4444;' : `color:${course.hex};`}">${sess.code}</span>
             <div class="card-badges">
               ${isCancelled ? '<span class="type" style="background:#ef4444;color:#fff;font-weight:800;">ملغية</span>' : ''}
-              ${sess.quizBadge && isSessionBadgeVisible(sess, 'quiz') ? `<span class="badge-quiz-glow matrix-quiz-badge" onclick="event.stopPropagation(); ${sess.code === 'GEN G119' ? "openMarketingQuiz4Modal()" : (sess.code === 'MDP G121' ? `openSessionNoticeModal(${dIdx}, ${sess.start}, '${sess.code}')` : `openQuizPrepGuide('${sess.quizTaskId || 'gen-quiz-4'}')`)}" style="cursor:pointer;" title="${escHtml(sess.quizBadge)}">${escHtml(sess.quizBadge)}</span>` : ''}
+              ${sess.quizBadge && isSessionBadgeVisible(sess, 'quiz') ? `<span class="badge-quiz-glow matrix-quiz-badge" onclick="event.stopPropagation(); ${sess.code === 'GEN G119' ? "openMarketingQuiz4Modal()" : (sess.code === 'MDP G121' ? `openSessionNoticeModal(${dIdx}, ${sess.start}, '${sess.code}')` : `openTask('${sess.quizTaskId || ''}')`)}" style="cursor:pointer;" title="${escHtml(sess.quizBadge)}">${escHtml(sess.quizBadge)}</span>` : ''}
               ${sess.assignmentBadge && isSessionBadgeVisible(sess, 'assignment') ? `<span class="badge-assignment-glow matrix-assignment-badge" onclick="event.stopPropagation(); openSessionNoticeModal(${dIdx}, ${sess.start}, '${sess.code}')" style="cursor:pointer;" title="${escHtml(sess.assignmentBadge)}">${escHtml(sess.assignmentBadge)}</span>` : ''}
               ${sess.attendance && !isCancelled ? '<span class="badge-attendance" title="⚠️ ATTENDANCE: الحضور إلزامي ومحسوب">Attendance</span>' : ''}
               ${isLiveNow && !isCancelled ? '<span class="badge-live-now">Live</span>' : ''}
@@ -3543,7 +2561,7 @@ function render() {
   } else if (activeView === "tasks") {
     renderTasksScreen();
   } else if (activeView === "quiz-guide") {
-    renderQuizPreparationGuideView(activeQuizGuideId);
+    renderTaskPage(activeQuizGuideId);
   } else if (activeView === "more") {
     renderMoreScreen();
   } else {
@@ -3554,7 +2572,7 @@ function render() {
 
   updateLiveTracker();
   updateAcademicCalendarInfo();
-  updateCountdowns();
+  updateTaskBadge();
 }
 
 // Which tab each screen belongs to
@@ -3848,7 +2866,5 @@ function bootApp() {
   watchHistory();
   syncFromGoogleSheets();
   setInterval(updateLiveTracker, 60000);
-  if (window._countdownInterval) clearInterval(window._countdownInterval);
-  window._countdownInterval = setInterval(updateCountdowns, 60000);
-  updateCountdowns();
+  document.addEventListener('visibilitychange', newDayReload);
 }

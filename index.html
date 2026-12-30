@@ -29,8 +29,8 @@
   <!-- Design refresh layer: accessibility floor, tokens, touch targets (loads last) -->
   <link rel="stylesheet" href="design-refresh.css?v=2">
   <!-- 2026 restructure: Apple-style shell and tokens (loads last) -->
-  <link rel="stylesheet" href="ui.css?v=19">
-  <link rel="stylesheet" href="course.css?v=1">
+  <link rel="stylesheet" href="ui.css?v=20">
+  <link rel="stylesheet" href="course.css?v=2">
   <link rel="stylesheet" href="testbank.css?v=6">
   <link rel="stylesheet" href="vault.css?v=4">
 
@@ -155,33 +155,6 @@
   </div>
 
   <!-- Modals & Slide-overs -->
-  <div class="details-page-overlay" id="taskDetailsOverlay">
-    <div class="details-header">
-      <button class="details-back-btn" onclick="closeTaskDetails()">
-        <span>◀</span><span>الرجوع للمهام</span>
-      </button>
-      <span style="font-size:12px;font-weight:800;color:var(--text-muted);">TASK DETAILS</span>
-    </div>
-    <div id="taskDetailsContent"></div>
-  </div>
-
-  <!-- Official Exam Details Modal (Modern Neon Dashboard) -->
-  <div class="modal-overlay official-exam-modal-overlay" id="officialExamModal">
-    <div class="modal-card official-exam-modal-card">
-      <div class="modal-head official-exam-head">
-        <div class="exam-modal-head-title">
-          <div class="exam-icon-squircle">📄</div>
-          <div>
-            <h2 class="exam-modal-title">Official Exam Details</h2>
-            <p class="exam-modal-subtitle">Important information about your exam</p>
-          </div>
-        </div>
-        <button class="modal-close" onclick="closeOfficialExamModal()" aria-label="إغلاق">✕</button>
-      </div>
-      <div class="modal-body official-exam-body" id="officialExamModalBody"></div>
-    </div>
-  </div>
-
   <!-- Interactive Monthly Calendar Modal -->
   <div class="modal-overlay" id="fullMonthCalendarModal">
     <div class="modal-card">
@@ -237,7 +210,7 @@
   <div class="modal-overlay" id="notifModal">
     <div class="modal-card">
       <div class="modal-head">
-        <span class="modal-title">Batch 30 Notices & Alerts</span>
+        <span class="modal-title">Notices</span>
         <button class="modal-close" onclick="closeNotifModal()" aria-label="إغلاق">×</button>
       </div>
       <div class="modal-body" id="notifList"></div>
@@ -261,17 +234,6 @@
       <div class="glass-notice-body" id="sessionNoticeModalBody"></div>
     </div>
   </div>
-  <!-- Interactive Quiz Guide Modal -->
-  <div class="modal-overlay quiz-guide-modal" id="quizGuideModal">
-    <div class="modal-card quiz-guide-card" id="quizGuideCard">
-      <div class="modal-head quiz-guide-head">
-        <div id="quizGuideHeadInfo"></div>
-        <button class="modal-close" onclick="closeQuizGuide()" aria-label="إغلاق">×</button>
-      </div>
-      <div class="modal-body quiz-guide-body" id="quizGuideBody"></div>
-    </div>
-  </div>
-
   <!-- iOS PWA Install Instruction Modal -->
   <div class="modal-overlay" id="iosInstallModal">
     <div class="modal-card" style="max-width:440px;">
@@ -312,12 +274,14 @@
   <script src="./data.js?v=148"></script>
   <!-- Content the course teams edit at admin.mecha30.com; if it can't load, data.js is used as is -->
   <script src="/api/content.js"></script>
-  <script src="./app.js?v=157"></script>
-  <script src="./finals.js?v=3"></script>
-  <script src="./course.js?v=1"></script>
+  <script src="./app.js?v=158"></script>
+  <script src="./finals.js?v=4"></script>
+  <script src="./course.js?v=2"></script>
+  <script src="./plan.js?v=1"></script>
+  <script src="./tasks.js?v=1"></script>
   <script src="./testbank.js?v=8"></script>
   <script src="./vault.js?v=6"></script>
-  <script src="./ui.js?v=9"></script>
+  <script src="./ui.js?v=10"></script>
 </body>
 
 </html>

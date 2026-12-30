@@ -86,7 +86,7 @@ function renderPageHead(tab) {
     e = list.length ? `${list.length} exams · ${day(list[0])} – ${day(list[list.length - 1])}` : "Exam timetable";
     t = "Finals";
   } else if (tab === "week") {
-    e = `Week ${currentDisplayWeek} · ${sec}`;
+    e = `${takeover ? 'Classes are over' : 'Week ' + currentDisplayWeek} · ${sec}`;
     t = "Week";
   } else if (activeView === "course") {
     const c = courseOf(selectedCourse);
@@ -100,12 +100,12 @@ function renderPageHead(tab) {
     e = `${Object.keys(COURSES).length} courses`;
     t = "Study";
   } else if (activeView === "quiz-guide") {
-    const q = getAllCombinedTasks().find(x => x.id === activeQuizGuideId) || {};
-    e = [q.code, q.type].filter(Boolean).join(" · ");
-    t = q.title || "Revision list";
+    const q = realTasks().find(x => x.id === activeQuizGuideId);
+    e = q ? `${q.code} · ${courseOf(q.code).name}` : "";
+    t = q ? taskName(q).name : "Tasks";
   } else if (tab === "tasks") {
-    const open = getAllCombinedTasks().filter(x => !x.isDone && !x.countdown?.isPassed).length;
-    e = `${open} upcoming`;
+    const open = realTasks().filter(x => !taskIsOver(x)).length;
+    e = open ? `${open} coming up` : "Quizzes and assignments";
     t = "Tasks";
   } else {
     e = "ME1 · Batch 30";
@@ -286,7 +286,7 @@ function deadlineCardHtml() {
   const lead = parts.slice(0, 2).join(' ');
   const quiz = isQuizTask(t);
   return `
-    <button class="deck-card due-card ${cd.isUrgent ? 'is-urgent' : ''}" style="--c:${c.hex}" onclick="openQuizPreparationGuide('${escHtml(t.id)}')">
+    <button class="deck-card due-card ${cd.isUrgent ? 'is-urgent' : ''}" style="--c:${c.hex}" data-task-open="${escHtml(t.id)}">
       <div class="deck-kicker">Next ${t.isFinal ? 'exam' : quiz ? 'quiz' : 'deadline'}</div>
       <div class="due-count" data-due="${escHtml(t.dueDate || t.deadline || '')}">${escHtml(lead)}</div>
       <div class="due-title"><span class="due-code">${escHtml(t.code || '')}</span>${escHtml(t.title || '')}</div>
@@ -299,6 +299,7 @@ function renderTodayDeck() {
   const finals = finalsState();
   if (['soon', 'exams', 'done'].includes(finals.phase)) {
     deck.innerHTML = finalsDeckHtml(finals);
+    if (finalsTakeover()) drawPlan();
     return;
   }
   const st = getTodayState();
@@ -364,14 +365,15 @@ function renderWeekTable() {
   const mins = now.getHours() * 60 + now.getMinutes();
   const hourLabel = i => { const h = 8 + i; return `${h > 12 ? h - 12 : h}<small>${h >= 12 ? "PM" : "AM"}</small>`; };
 
+  const dated = !teachingEnded(new Date());   // after the last class it is a plan, not this week
   const head = DAYS.map(d => {
     const date = new Date(sunday); date.setDate(sunday.getDate() + d.dayIdx);
-    const today = d.full === todayDayName;
-    return `<span class="tt-day ${today ? "is-today" : ""}"><small>${d.short}</small><b>${date.getDate()}</b></span>`;
+    const today = d.full === classDayToday();
+    return `<span class="tt-day ${today ? "is-today" : ""}"><small>${d.short}</small>${dated ? `<b>${date.getDate()}</b>` : ''}</span>`;
   }).join("");
 
   const cols = DAYS.map(d => {
-    const today = d.full === todayDayName;
+    const today = d.full === classDayToday();
     const past = isDayInPast(d.dayIdx) && !showPastDays;
     const list = all.filter(s => s.day === d.full).sort((a, b) => a.start - b.start || b.span - a.span);
     const blocks = layoutLanes(list).map(({ s, lane, lanes }) => {
@@ -422,7 +424,7 @@ function weekRowHtml(s) {
   const now = new Date();
   const mins = now.getHours() * 60 + now.getMinutes();
   const w = sessionWindow(s);
-  const live = s.day === todayDayName && mins >= w.start && mins < w.end && !s.cancelled;
+  const live = s.day === classDayToday() && mins >= w.start && mins < w.end && !s.cancelled;
   const dim = highlightedCourse && highlightedCourse !== s.code;
   const open = sessionOpenAction(s);
   const tags = [
@@ -454,11 +456,11 @@ function renderWeekList() {
   container.innerHTML = weekModeSeg() + `<div class="wk-list">${DAYS.map(d => {
     const list = all.filter(s => s.day === d.full).sort((a, b) => a.start - b.start);
     const date = new Date(sunday); date.setDate(sunday.getDate() + d.dayIdx);
-    const isToday = d.full === todayDayName;
+    const isToday = d.full === classDayToday();
     const past = isDayInPast(d.dayIdx);
     return `
       <section class="wk-day ${isToday ? 'is-today' : ''} ${past ? 'is-past' : ''}">
-        <h3 class="wk-h"><span>${d.full}</span><small>${date.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}</small>${isToday ? '<em>Today</em>' : ''}</h3>
+        <h3 class="wk-h"><span>${d.full}</span>${teachingEnded(new Date()) ? '' : `<small>${date.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}</small>`}${isToday ? '<em>Today</em>' : ''}</h3>
         <div class="grp-card">${list.length ? list.map(weekRowHtml).join('') : '<div class="wk-empty">No classes</div>'}</div>
       </section>`;
   }).join('')}</div>`;
@@ -492,14 +494,7 @@ function setDynamicsSlot(k) {
 function renderMoreScreen() {
   const container = document.getElementById("viewContainer");
   if (!container) return;
-  const readIds = JSON.parse(localStorage.getItem("cufe_read_notifs") || "[]");
-  const unread = NOTIFICATIONS.filter(n => !readIds.includes(n.id)).length;
-  const finals = finalsState();
-  const when = finals.next ? finals.next.from : null;
-  const finalsRow = !finals.list.length ? '' : rowHtml({
-    icon: 'exam', color: '#FF2D55', title: 'Finals timetable', onclick: "setView('finals')",
-    sub: when ? `${finals.done ? 'الامتحان الجاي' : 'أول امتحان'}: ${FX_AR_DAYS[when.getDay()]} ${when.getDate()}/${when.getMonth() + 1}` : 'كل الامتحانات خلصت'
-  });
+  const unread = unreadNotices().length;
 
   container.innerHTML = `
     <div class="more-wrap">
@@ -532,7 +527,6 @@ function renderMoreScreen() {
       <section class="grp">
         <h3 class="grp-h">Stay on top</h3>
         <div class="grp-card">
-          ${finalsRow}
           ${rowHtml({ icon: 'bell', color: '#FF9500', title: 'Notices', sub: 'إعلانات الدفعة', onclick: 'openNotifModal()', end: unread ? `<span class="row-badge">${unread}</span>` : '' })}
           ${rowHtml({ icon: 'calendar', color: '#FF3B30', title: 'Exam calendar', sub: 'كل الكويزات والامتحانات في الشهر', onclick: 'openMonthCalendarModal()' })}
           ${rowHtml({ icon: 'calendarPlus', color: '#0A84FF', title: 'Add to my calendar', sub: 'Google / Apple Calendar (.ics)', onclick: 'exportToCalendar()' })}
@@ -563,7 +557,8 @@ function renderMoreScreen() {
 const VIEW_PARENT = { course: 'study', cad: 'study', 'quiz-guide': 'tasks' };
 
 function screenName(key) {
-  const names = { day: 'Today', week: 'Week', finals: 'Finals', study: 'Study', tasks: 'Tasks', more: 'More', cad: 'SolidWorks', 'quiz-guide': 'Revision list' };
+  const names = { day: 'Today', week: 'Week', finals: 'Finals', study: 'Study', tasks: 'Tasks', more: 'More', cad: 'SolidWorks' };
+  if (key === 'quiz-guide') { const t = realTasks().find(x => x.id === activeQuizGuideId); return t ? taskName(t).name : 'Tasks'; }
   return names[key] || key;
 }
 

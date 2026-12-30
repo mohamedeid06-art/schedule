@@ -86,7 +86,7 @@ function finalTasks() {
       id: f.id, code: f.code, title: `${c.name} — Final`, type: 'Final exam', isFinal: true, isQuiz: true,
       instructor: c.instructor || 'CUFE Staff', dateDisplay: `${fxDate(f.from)} · ${fxRange(f)}`,
       start: f.start, deadline: f.start, dueDate: f.start, end: f.end, room: f.room || '',
-      countdown: cd, countdownBadge: cd.text, priority, accent: c.hex,
+      countdown: cd, priority, accent: c.hex,
       desc: f.note || '', instructions: [], isDone, isPassed: cd.isPassed
     };
   });
@@ -119,6 +119,7 @@ function finalsHeroHtml(st) {
   const c = courseOf(f.code);
   const w = finalsWhen(f);
   const p = courseProgress(f.code);
+  const today = w.live || fxDayGap(new Date(), f.from) <= 0;   // too late to count lectures
   return `
     <article class="now-card fx-hero" style="--c:${c.hex}">
       <div class="now-glow" aria-hidden="true"></div>
@@ -133,27 +134,14 @@ function finalsHeroHtml(st) {
         </div>
         <div class="now-big"><b>${w.big}</b><span>${w.unit}</span></div>
       </div>
-      ${w.live ? `<div class="now-bar" role="progressbar" aria-valuenow="${w.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${w.pct}%"></i></div>` : ''}
+      ${w.live ? `<div class="now-bar" role="progressbar" aria-label="Exam time" aria-valuenow="${w.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${w.pct}%"></i></div>`
+        : p.total && !today ? `<div class="now-bar" role="progressbar" aria-label="Revised" aria-valuenow="${p.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p.pct}%"></i></div><p class="cx-pace">${p.done} of ${p.total} done</p>` : ''}
       <div class="now-actions">
-        <button class="now-room now-cta" onclick="openCourse('${escHtml(f.code)}')">${icon('study')}<span>${p.done ? 'Continue studying' : 'Start studying'}</span></button>
+        <button class="now-room now-cta" onclick="openCourse('${escHtml(f.code)}')">${icon('study')}<span>${today ? 'Course page' : p.done ? 'Continue studying' : 'Start studying'}</span></button>
         ${canPractise(f) ? `<button class="now-ghost" onclick="openMarketingQuizArenaModal(null, 'all')">${icon('target')}<span>Practice</span></button>` : ''}
         ${f.room ? `<button class="now-ghost" data-room="${escHtml(f.room)}" onclick="showRoomDetails(this.dataset.room)">${icon('pin')}<span>${escHtml(f.room)}</span></button>` : ''}
       </div>
     </article>`;
-}
-
-// How far this student is with the next exam's course
-function finalRevisionTileHtml(f) {
-  const p = courseProgress(f.code);
-  if (!p.total) return '';
-  return `
-    <button class="deck-card fx-tile" style="--c:${courseOf(f.code).hex}" onclick="openCourse('${escHtml(f.code)}')">
-      <div class="deck-kicker">Revision · ${escHtml(f.code)}</div>
-      <div class="prog-row">
-        <div class="ring-wrap">${ringHtml(p.pct, 52)}<span class="ring-pct">${p.pct}%</span></div>
-        <div class="prog-num"><b>${p.done}<small>/${p.total}</small></b><span>lectures and sheets</span></div>
-      </div>
-    </button>`;
 }
 
 // The exam after the next one, and how many free days there are to prepare it
@@ -177,10 +165,9 @@ function finalThenTileHtml(st) {
 }
 
 function finalsDeckHtml(st) {
-  if (!st.next) return finalsHeroHtml(st);
-  // While classes are on, a deadline that is still coming matters more than the exam after next
-  const deadline = st.phase === 'soon' && nextTask();
-  return finalsHeroHtml(st) + `<div class="deck-side">${finalRevisionTileHtml(st.next)}${deadline ? deadlineCardHtml() : finalThenTileHtml(st)}</div>`;
+  // Once classes are over the plan comes right under the exam (renderFinalsToday)
+  if (!st.next || st.phase === 'exams') return finalsHeroHtml(st);
+  return finalsHeroHtml(st) + `<div class="deck-side">${deadlineCardHtml()}${finalThenTileHtml(st)}</div>`;
 }
 
 /* ---------- The timetable ---------- */
@@ -228,9 +215,8 @@ function finalsProgressHtml(st) {
     </div>`;
 }
 
-function finalsToolsRows(withClasses) {
+function finalsToolsRows() {
   return `
-    ${withClasses ? rowHtml({ icon: 'week', color: '#5856D6', title: 'Class timetable', sub: 'جدول المحاضرات والسكاشن', onclick: "setView('week')" }) : ''}
     ${rowHtml({ icon: 'calendarPlus', color: '#0A84FF', title: 'Add exams to my calendar', sub: 'بتنبيه قبل كل امتحان بيوم', onclick: 'exportFinalsToCalendar()' })}
     ${rowHtml({ icon: 'link', color: '#34C759', title: 'Share the timetable', sub: 'ابعته على جروب الواتساب', onclick: 'shareFinals(this)' })}`;
 }
@@ -249,7 +235,7 @@ function renderFinalsScreen() {
       <div class="fx-side">
         ${finalsHeroHtml(st)}
         ${finalsProgressHtml(st)}
-        <div class="grp-card">${finalsToolsRows(false)}</div>
+        <div class="grp-card">${finalsToolsRows()}</div>
       </div>
       <div class="fx-main">
         <h3 class="grp-h">Exam timetable</h3>
@@ -259,31 +245,37 @@ function renderFinalsScreen() {
     </div>`;
 }
 
-// Today once classes are over: the whole timetable, one line per exam
+// Today once classes are over: today's plan (plan.js), then what comes after it
+let todayNext = null;   // the exam Today was drawn for
 function renderFinalsToday() {
   const box = document.getElementById('viewContainer');
   if (!box) return;
   const st = finalsState();
   const now = new Date();
+  todayNext = st.next && st.next.id;
+  const due = realTasks().filter((t) => !taskIsOver(t)).sort(sortByDeadline);
+  const after = st.next && st.list[st.list.findIndex((f) => f.id === st.next.id) + 1];
+  const left = st.list.filter((f) => f.to > now).length;
+  const last = st.list[st.list.length - 1];
   box.innerHTML = `
-    <section class="fx-today">
-     <div>
-      <h3 class="grp-h">Exam timetable</h3>
-      <ol class="grp-card fx-mini">
-        ${st.list.map((f, i) => `${i ? fxGapHtml(st.list[i - 1], f, f.to <= now) : ''}
-          <li class="${f.to <= now ? 'is-done' : ''} ${st.next && st.next.id === f.id ? 'is-next' : ''}" style="--c:${courseOf(f.code).hex}">
-            <button type="button" onclick="openCourse('${escHtml(f.code)}')">
-              ${fxDateBlock(f.from)}
-              <span class="row-t"><span>${escHtml(courseOf(f.code).name)}</span><small>${escHtml(f.code)} · ${fxRange(f)}${f.room ? ` · ${escHtml(f.room)}` : ''}</small></span>
-              <span class="row-end">${f.to <= now ? icon('check') : icon('chevron', 'chev')}</span>
-            </button>
-          </li>`).join('')}
-      </ol>
-     </div>
-     <div>
-      <h3 class="grp-h">Shortcuts</h3>
-      <div class="grp-card">${finalsToolsRows(true)}</div>
-     </div>
+    <section class="fx-today ${st.next ? '' : 'is-over'}">
+      ${st.next ? `<div>${planCardHtml()}</div>` : ''}
+      <div class="fx-after">
+        ${due.length ? `<div><h3 class="grp-h">Due</h3><ol class="grp-card fx-mini">${due.map(taskRowHtml).join('')}</ol></div>` : ''}
+        <div>
+          <h3 class="grp-h">${after ? 'After this' : 'Finals'}</h3>
+          <div class="grp-card">
+            ${after ? `
+              <ol class="fx-mini"><li style="--c:${courseOf(after.code).hex}">
+                <button type="button" data-course="${escHtml(after.code)}">
+                  ${fxDateBlock(after.from)}
+                  <span class="row-t"><span>${escHtml(courseOf(after.code).name)}</span><small>${escHtml(after.code)} · <span class="${fxStudyDays(st.next, after) <= 1 ? 'fx-tight' : ''}">${fxDaysText(fxStudyDays(st.next, after))} between</span></small></span>
+                  <span class="row-end">${icon('chevron', 'chev')}</span>
+                </button></li></ol>` : ''}
+            ${rowHtml({ icon: 'exam', color: '#FF2D55', title: 'Exam timetable', sub: left ? `${left} of ${st.list.length} left · last one ${fxDate(last.from)}` : `${st.list.length} exams, all done`, onclick: "setView('finals')" })}
+          </div>
+        </div>
+      </div>
     </section>`;
 }
 

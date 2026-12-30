@@ -86,10 +86,17 @@ function toggleCourseStep(code, week, key) {
   }
   localStorage.setItem('cufe_guide_progress', JSON.stringify(guideProgress));
   updateCourseTicks();
+  refreshPlan();
   const p = courseProgress(code);
   if (key[0] !== 'v' && t[key] && p.total && p.done === p.total && typeof confetti === 'function') {
     confetti({ particleCount: 90, spread: 80, origin: { y: 0.55 }, zIndex: 10050 });
   }
+}
+
+function setWeekDone(g) {
+  const id = `${g.week}|${g.code}`;
+  guideProgress[id] = { practice: false, review: false, videos: [], ...guideProgress[id], lecture: true, sheet: true };
+  localStorage.setItem('cufe_guide_progress', JSON.stringify(guideProgress));
 }
 
 // The finals used to have a revision list with ticks of its own. Move them, once,
@@ -175,7 +182,6 @@ function courseHeroHtml(code, still) {
   const over = !!f && f.to <= now;
   const w = f && !over ? finalsWhen(f, now) : null;
   const days = w ? fxDayGap(now, f.from) : null;
-  const left = p.total - p.done;
   const pill = !f ? 'This term' : over ? 'Exam done' : w.live ? 'Exam now' : days <= 0 ? 'Final today' : days === 1 ? 'Final tomorrow' : 'Final';
   const files = courseFiles(code);
   const exams = files.find((l) => l.label === 'Past exams');
@@ -190,7 +196,7 @@ function courseHeroHtml(code, still) {
     title = s.title;
     actions = `
       ${s.main ? `<a class="now-room now-cta" ${linkAttrs(s.main.url)}>${icon(s.main.icon)}<span>Open ${{ slides: 'slides', mic: 'recording', check: 'solution' }[s.main.icon] || s.kind.toLowerCase()}</span></a>` : ''}
-      <button type="button" class="now-ghost" data-tick="${key}" data-week="${escHtml(g.week)}">${icon('check')}<span>Mark done</span></button>`;
+      <button type="button" class="now-ghost" data-tick="${key}" data-week="${escHtml(g.week)}" data-code="${escHtml(code)}">${icon('check')}<span>Mark done</span></button>`;
   } else if (p.total) {
     kicker = 'Nothing left to tick';
     title = 'Every week here is done';
@@ -199,8 +205,7 @@ function courseHeroHtml(code, still) {
     title = 'No weeks added yet';
     actions = `<a class="now-room now-cta" ${linkAttrs(files[files.length - 1].url)}>${icon('folder')}<span>${files[files.length - 1].label}</span></a>`;
   }
-  // A pace is only worth showing once the exam is near enough to plan for
-  const pace = left && days > 0 && days <= 21 ? ` · ${Math.ceil(left / days) === 1 && left < days ? 'less than one' : `about ${Math.ceil(left / days)}`} a day until the exam` : '';
+  const plan = planLineFor(code);
 
   return `
     <article class="now-card fx-hero cx-hero ${still ? 'is-still' : ''} ${over ? 'is-over' : ''}" id="cxHero" style="--c:${c.hex}">
@@ -218,7 +223,7 @@ function courseHeroHtml(code, still) {
       </div>
       ${p.total && !over ? `
         <div class="now-bar" role="progressbar" aria-label="Weeks done" aria-valuenow="${p.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p.pct}%"></i></div>
-        <p class="cx-pace">${p.done} of ${p.total} done${pace}</p>` : ''}
+        <p class="cx-pace">${p.done} of ${p.total} done${plan ? ` · ${plan}` : ''}</p>` : ''}
       ${actions || (f && f.room && !over) ? `<div class="now-actions">${actions}${f && f.room && !over ? `<button type="button" class="now-ghost" data-room="${escHtml(f.room)}" onclick="showRoomDetails(this.dataset.room)">${icon('pin')}<span>${escHtml(f.room)}</span></button>` : ''}</div>` : ''}
     </article>`;
 }
@@ -227,7 +232,7 @@ function courseHeroHtml(code, still) {
 
 function tickHtml(g, key, label) {
   const on = stepDone(g, key);
-  return `<button type="button" class="cx-tick ${on ? 'is-on' : ''}" role="checkbox" aria-checked="${on}" aria-label="${escHtml(label)}" data-tick="${key}" data-week="${escHtml(g.week)}"><i>${icon('check')}</i></button>`;
+  return `<button type="button" class="cx-tick ${on ? 'is-on' : ''}" role="checkbox" aria-checked="${on}" aria-label="${escHtml(label)}" data-tick="${key}" data-week="${escHtml(g.week)}" data-code="${escHtml(g.code)}"><i>${icon('check')}</i></button>`;
 }
 
 const chipHtml = (l, main) => `<a class="cx-chip ${main ? 'is-main' : ''}" ${linkAttrs(l.url)}>${icon(l.icon)}<span dir="auto">${escHtml(l.label)}</span></a>`;
@@ -336,12 +341,20 @@ function courseTasksHtml(code) {
   const rows = tasks.map((t) => {
     const due = new Date(t.dueDate || t.deadline);
     return `
-      <button type="button" class="row" data-task="${escHtml(t.id)}" onclick="openOfficialExamModal(this.dataset.task)">
+      <button type="button" class="row" data-task-open="${escHtml(t.id)}">
         <span class="row-t"><span dir="auto">${escHtml(plainTitle(t.title))}</span><small>${t.isPassed ? 'Was' : 'Due'} ${isNaN(due) ? '' : fxDate(due)}</small></span>
         <span class="row-end">${icon('chevron', 'chev')}</span>
       </button>`;
   }).join('');
   return panelHtml('tasks', 'tasks', '#FF9500', 'Quizzes and assignments', plural(tasks.length, 'item'), rows);
+}
+
+// Long tips fold to a few lines
+function foldTips(box) {
+  const tips = box.querySelector('.cx-tips');
+  if (!tips || tips.classList.contains('is-open')) return;
+  const list = tips.querySelector('.cx-notes');
+  tips.classList.toggle('is-open', list.scrollHeight <= list.clientHeight + 40);
 }
 
 function renderCourseScreen() {
@@ -405,12 +418,7 @@ function renderCourseScreen() {
       </div>
     </div>`;
 
-  // Long tips fold to a few lines
-  const tips = box.querySelector('.cx-tips');
-  if (tips && !tips.classList.contains('is-open')) {
-    const list = tips.querySelector('.cx-notes');
-    tips.classList.toggle('is-open', list.scrollHeight <= list.clientHeight + 40);
-  }
+  foldTips(box);
   const focus = courseFocus;
   courseFocus = '';
   if (focus) {
@@ -508,11 +516,11 @@ async function shareCourse(btn) {
 
 document.addEventListener('click', (e) => {
   const tick = e.target.closest('[data-tick]');
-  if (tick && activeView === 'course') { toggleCourseStep(selectedCourse, tick.dataset.week, tick.dataset.tick); return; }
+  if (tick) { toggleCourseStep(tick.dataset.code, tick.dataset.week, tick.dataset.tick); return; }
   const course = e.target.closest('[data-course]');
   if (course) { openCourse(course.dataset.course); return; }
   const more = e.target.closest('[data-more]');
-  if (more) { courseOpen.add('tips'); more.parentElement.classList.add('is-open'); }
+  if (more) { if (activeView === 'course') courseOpen.add('tips'); more.parentElement.classList.add('is-open'); }
 });
 
 // Remember which panels are open ("toggle" does not bubble)
