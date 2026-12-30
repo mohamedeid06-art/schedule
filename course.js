@@ -181,6 +181,7 @@ const courseFinal = (code) => finalsList().find((f) => f.code === code) || null;
 /* ---------- The course page: top card ---------- */
 
 function courseHeroHtml(code, still) {
+  if (!deskMq.matches) return phoneCourseCardHtml(code, still);
   const c = courseOf(code);
   const p = courseProgress(code);
   const f = courseFinal(code);
@@ -338,19 +339,19 @@ function courseTools(code) {
   return rows.join('');
 }
 
-function courseTasksHtml(code) {
-  const tasks = getAllCombinedTasks().filter((t) => t.code === code && !t.isFinal)
-    .sort((a, b) => new Date(b.dueDate || b.deadline || 0) - new Date(a.dueDate || a.deadline || 0));
-  if (!tasks.length) return '';
-  const rows = tasks.map((t) => {
-    const due = new Date(t.dueDate || t.deadline);
-    return `
+const courseTasks = (code) => getAllCombinedTasks().filter((t) => t.code === code && !t.isFinal)
+  .sort((a, b) => new Date(b.dueDate || b.deadline || 0) - new Date(a.dueDate || a.deadline || 0));
+function courseTaskRow(t) {
+  const due = new Date(t.dueDate || t.deadline);
+  return `
       <button type="button" class="row" data-task-open="${escHtml(t.id)}">
         <span class="row-t"><span dir="auto">${escHtml(plainTitle(t.title))}</span><small>${t.isPassed ? 'Was' : 'Due'} ${isNaN(due) ? '' : fxDate(due)}</small></span>
         <span class="row-end">${icon('chevron', 'chev')}</span>
       </button>`;
-  }).join('');
-  return panelHtml('tasks', 'tasks', '#FF9500', 'Quizzes and assignments', plural(tasks.length, 'item'), rows);
+}
+function courseTasksHtml(code) {
+  const tasks = courseTasks(code);
+  return tasks.length ? panelHtml('tasks', 'tasks', '#FF9500', 'Quizzes and assignments', plural(tasks.length, 'item'), tasks.map(courseTaskRow).join('')) : '';
 }
 
 // Long tips fold to a few lines
@@ -372,9 +373,10 @@ function renderCourseScreen() {
   const f = courseFinal(code);
 
   if (courseFocus) {
+    courseTab = COURSE_PARTS[courseFocus] || 'weeks';
     if (deskMq.matches && weeks.some((g) => g.week === courseFocus)) weeks.forEach((g) => courseOpen.delete(g.week));   // one week on show there
     courseOpen.add(weeks.some((g) => g.week === courseFocus) ? courseFocus : String(courseFocus));
-  } else if (!courseOpen.size && weeks.length && !(f && f.to <= new Date())) {
+  } else if (deskMq.matches && !courseOpen.size && weeks.length && !(f && f.to <= new Date())) {
     // Open on what is left to study, or on this week while classes are on
     const current = finalsTakeover() ? p.next && p.next.g : weeks.filter((g) => weekNum(g.week) <= calculateActualAcademicWeek()).pop();
     courseOpen.add((current || weeks[0]).week);
@@ -382,14 +384,14 @@ function renderCourseScreen() {
 
   const last = weeks.length ? Math.max(...weeks.map((g) => weekNum(g.week))) : 0;
   const tools = courseTools(code);
-  box.innerHTML = `
+  box.innerHTML = !deskMq.matches ? phoneCourseHtml(code) : `
     <div class="cx" style="--c:${c.hex}">
       <div class="cx-main">
         <div class="cx-a">${courseHeroHtml(code)}</div>
         ${weeks.length ? `
           <section class="cx-c" id="cx-weeks">
             <h3 class="grp-h">Weeks</h3>
-            ${deskMq.matches ? weeksWideHtml(weeks) : `<ol class="cx-weeks">${weeks.map(weekHtml).join('')}</ol>`}
+            ${weeksWideHtml(weeks)}
             <p class="grp-note">الأسابيع اللي اتضافت على الموقع لحد Week ${last}. راجع على منهج الدكتور إن مفيش حاجة ناقصة.</p>
           </section>` : ''}
       </div>
@@ -417,7 +419,6 @@ function renderCourseScreen() {
           <div class="grp-card">
             ${x.grading.length ? panelHtml('grades', 'clipboard', '#5856D6', 'Grades', x.hours || 'How the marks are split', linesHtml(x.grading)) : ''}
             ${courseTasksHtml(code)}
-            ${deskMq.matches ? '' : rowHtml({ icon: 'link', color: '#8E8E93', title: 'Share this page', sub: 'ابعتها على جروب الواتساب', onclick: 'shareCourse(this)' })}
           </div>
         </section>
       </div>
@@ -472,33 +473,7 @@ function studyOrder() {
 
 function renderStudyScreen() {
   const box = document.getElementById('viewContainer');
-  if (!box) return;
-  if (deskMq.matches) { box.innerHTML = studyWideHtml(); return; }
-  const now = new Date();
-  box.innerHTML = `
-    <button type="button" class="find-field js-find">${icon('search')}<span>Lectures, sheets, rooms</span></button>
-    <div class="cx-list">${studyOrder().map((code) => {
-      const c = courseOf(code);
-      const p = courseProgress(code);
-      const f = courseFinal(code);
-      const over = f && f.to <= now;
-      const days = f && !over ? fxDayGap(now, f.from) : null;
-      const when = over ? 'Exam done' : days === null ? '' : days > 60 ? '' : days <= 0 ? 'Final today' : days === 1 ? 'Final tomorrow' : `Final in ${days} days`;
-      return `
-        <button type="button" class="cx-course ${over ? 'is-over' : ''}" style="--c:${c.hex}" data-course="${escHtml(code)}">
-          <span class="cx-mark" aria-hidden="true">${escHtml(code.split(' ')[0])}</span>
-          <span class="cx-ct"><b>${escHtml(c.name)}</b><small>${[code, when].filter(Boolean).join(' · ')}</small></span>
-          ${over ? `<span class="cx-overic">${icon('check')}</span>` : p.total ? `<span class="cx-ring" role="img" aria-label="${p.done} of ${p.total} done">${ringHtml(p.pct, 44)}<b>${p.done}/${p.total}</b></span>` : ''}
-        </button>`;
-    }).join('')}</div>
-    <section class="grp cx-also">
-      <h3 class="grp-h">Everything else</h3>
-      <div class="grp-card">
-        ${rowHtml({ icon: 'sparkle', color: '#34C759', title: 'SolidWorks hub', sub: 'شيتات الرسم وفيديوهاتها', onclick: 'openCad()' })}
-        ${linkRow({ url: MAIN_SEMESTER_DRIVE, title: 'Batch 30 drive', sub: 'كل ملفات الترم' }, 'folder', '#0A84FF')}
-        ${linkRow({ url: ARCHIVE_BATCH29_DRIVE, title: 'Batch 29 archive', sub: 'ملفات السنة اللي فاتت' }, 'archive', '#8E8E93')}
-      </div>
-    </section>`;
+  if (box) box.innerHTML = deskMq.matches ? studyWideHtml() : phoneStudyHtml();
 }
 
 /* ---------- SolidWorks hub (#cad): the sheets of MDP G111 ---------- */
@@ -525,29 +500,25 @@ let screenWakeLock = null;
 function openCad(focus) {
   closeLayers();
   cadFocus = focus || '';
-  if (cadFocus.startsWith('key-')) courseOpen.add('shortcuts');
   setView('cad');
 }
 
-function renderCadScreen() {
-  const box = document.getElementById('viewContainer');
-  const c = courseOf('MDP G111');
-  if (deskMq.matches) courseOpen.add('shortcuts');   // there is room for them
-  const sheets = SOLIDWORKS_HUB_DATA.map((s) => `
+const cadSheetHtml = (s) => `
     <section id="cad-${escHtml(s.id)}">
       <h3 class="grp-h">${escHtml(s.sheetNum)} · ${escHtml(plainTitle(s.title))}</h3>
       <div class="grp-card">
         ${s.tagline ? `<p class="cad-about" dir="auto">${escHtml(plainTitle(s.tagline))}</p>` : ''}
-        ${(s.pdfs || []).map((l) => linkRow({ ...l, sub: 'Drawing' }, 'pencil', c.hex)).join('')}
+        ${(s.pdfs || []).map((l) => linkRow({ ...l, sub: 'Drawing' }, 'pencil', courseOf('MDP G111').hex)).join('')}
         ${(s.videos || []).map((l) => linkRow({ ...l, sub: l.isSpecial ? 'Exam tips' : 'Video' }, 'play', l.isSpecial ? '#FF9500' : '#FF3B30')).join('')}
       </div>
-    </section>`).join('');
+    </section>`;
+
+function cadLabHtml() {
+  courseOpen.add('shortcuts');   // there is room for them
   const keys = SW_STREAM_DATA.map((k, i) => `
     <div class="cad-key" id="key-${i}"><kbd>${escHtml(k.key)}</kbd><span><b>${escHtml(k.cmd)}</b><small dir="rtl">${escHtml(k.desc)}</small></span></div>`).join('');
-  box.innerHTML = `
-    <div class="cx cad" style="--c:${c.hex}">
-      <div class="cx-main">${sheets}</div>
-      <div class="cx-side">
+  const shortcuts = panelHtml('shortcuts', 'zap', '#5856D6', 'Shortcuts', `${SW_STREAM_DATA.length} keys that save time`, keys);
+  return `
         <section>
           <h3 class="grp-h">In the lab</h3>
           <div class="grp-card">
@@ -556,12 +527,19 @@ function renderCadScreen() {
               <span class="row-t"><span>Keep the screen on</span><small>عشان الرسمة متطفيش وانت شغّال عليها</small></span>
               <i class="cad-sw" aria-hidden="true"></i>
             </button>` : ''}
-            ${panelHtml('shortcuts', 'zap', '#5856D6', 'Shortcuts', `${SW_STREAM_DATA.length} keys that save time`, keys)}
+            ${deskMq.matches ? shortcuts : ''}
             ${linkRow({ url: SW_SHORTCUTS_PDF, title: 'Shortcuts summary', sub: 'PDF على درايف الدفعة' }, 'doc', '#0A84FF')}
-            ${rowHtml({ icon: 'study', color: c.hex, title: 'Course page', sub: 'المحاضرات والأسابيع والملفات', onclick: "openCourse('MDP G111')" })}
+            ${rowHtml({ icon: 'study', color: courseOf('MDP G111').hex, title: 'Course page', sub: 'المحاضرات والأسابيع والملفات', onclick: "openCourse('MDP G111')" })}
+            ${deskMq.matches ? '' : shortcuts}
           </div>
-        </section>
-      </div>
+        </section>`;
+}
+
+function renderCadScreen() {
+  document.getElementById('viewContainer').innerHTML = !deskMq.matches ? phoneCadHtml(cadFocus) : `
+    <div class="cx cad" style="--c:${courseOf('MDP G111').hex}">
+      <div class="cx-main">${SOLIDWORKS_HUB_DATA.map(cadSheetHtml).join('')}</div>
+      <div class="cx-side">${cadLabHtml()}</div>
     </div>`;
   const el = cadFocus && document.getElementById(cadFocus);
   cadFocus = '';
@@ -595,6 +573,7 @@ function openCourse(code, focus) {
   if (!COURSES[code]) return setView('study');
   closeLayers();
   if (selectedCourse !== code) courseOpen = new Set();
+  courseTab = '';   // a course opens at its weeks; going back to it keeps the part you were on
   selectedCourse = code;
   courseFocus = focus || '';
   setView('course');

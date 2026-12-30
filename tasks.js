@@ -34,7 +34,7 @@ function taskRowHtml(t) {
     <li class="${over ? 'is-done' : ''}" style="--c:${courseOf(t.code).hex}">
       <button type="button" data-task-open="${escHtml(t.id)}">
         ${d ? fxDateBlock(d) : ''}
-        <span class="row-t"><span dir="auto">${escHtml(plainTitle(t.title))}</span><small>${[t.code, taskKind(t), over || !d ? '' : fxClock(d)].filter(Boolean).map(escHtml).join(' · ')}</small></span>
+        <span class="row-t"><span dir="auto">${escHtml(plainTitle(t.title))}</span><small>${[...(deskMq.matches ? [t.code, taskKind(t)] : [shortName(t.code)]), over || !d ? '' : fxClock(d)].filter(Boolean).map(escHtml).join(' · ')}</small></span>
         <span class="row-end">${when ? `<em class="tk-when ${days <= 2 ? 'is-soon' : ''}">${when}</em>` : t.isDone ? icon('check') : ''}${icon('chevron', 'chev')}</span>
       </button>
     </li>`;
@@ -57,10 +57,11 @@ function renderTasksScreen() {
       ${finals}
       ${coming.length ? `
         <section><h3 class="grp-h">Coming up</h3><ol class="grp-card fx-mini">${coming.map(taskRowHtml).join('')}</ol></section>`
+      : !deskMq.matches ? `<p class="tk-none">${icon('check')}Nothing due</p>`
       : `<div class="tk-clear">${icon('check')}<b>Nothing due</b><span dir="rtl">مفيش كويزات ولا تسليمات جاية. أول ما ينزل حاجة هتلاقيها هنا.</span></div>`}
       ${past.length ? `
         <section class="grp-card">
-          <details class="cx-panel" ${deskMq.matches ? 'open' : ''}>
+          <details class="cx-panel" ${deskMq.matches || !coming.length ? 'open' : ''}>
             <summary class="row">
               <span class="row-ic" style="--ic:#8E8E93">${icon('archive')}</span>
               <span class="row-t"><span>Past</span><small>${plural(past.length, 'quiz and assignment').replace('quiz and assignments', 'quizzes and assignments')}, with their files</small></span>

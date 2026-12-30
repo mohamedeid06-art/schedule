@@ -13,7 +13,7 @@
     position: fixed; inset: 0 auto 0 0; z-index: 40; width: var(--sb-w);
     display: flex; flex-direction: column; background: var(--sb-bg); border-right: 1px solid var(--border);
   }
-  .tabbar, .mini-bar { display: none !important; }
+  .tabbar { display: none !important; }
   .main-col { margin-left: var(--sb-w); padding-bottom: 28px; }
 
   .sb-brand { display: flex; align-items: center; gap: 10px; padding: 18px 18px 14px; color: inherit; text-decoration: none; }
@@ -66,7 +66,7 @@
   .ph-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
   .ph-title { order: 1; margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.25; }
   .ph-eyebrow { order: 2; font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; }
-  body[data-screen="quiz-guide"] .ph-title { max-width: none; font-size: 24px; }
+  body[data-screen="quiz-guide"] .ph-title { max-width: none; line-height: 1.18; }
   body.has-back .ph-back { flex-basis: 100%; min-height: 36px; font-size: 14px; }
   .ph-back .ic { width: 18px; height: 18px; }
   body[data-screen="course"] .ph-back, body[data-screen="cad"] .ph-back { display: none; }   /* the sidebar says where you are */
@@ -78,7 +78,7 @@
 
   .grp-h, .pl .grp-h { display: flex; align-items: baseline; justify-content: space-between; padding: 0 2px 8px; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text-main); }
   .grp-h > span, .pl .grp-h > span { font-size: 13px; font-weight: 500; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-  .grp-card, .now-card, .deck-card, .cx-course, .cx-weeks, .tk-clear, .banner-card, .tt, .fx-item { border-radius: var(--r-card); }
+  .grp-card, .now-card, .cx-weeks, .tk-clear, .banner-card, .tt { border-radius: var(--r-card); }
   .now-card { padding: 18px 20px; }
   .row-ic { background: var(--fill); color: var(--text-muted); }
   .row { min-height: 50px; }
@@ -96,7 +96,6 @@
   [data-theme="dark"] .day-btn.active { background: var(--fill-2); }
   .past-days-toggle-btn { width: 40px; height: 40px; border-radius: 11px; background: none; box-shadow: none; }
   .past-days-toggle-btn:hover { background: var(--fill); }
-  .cx-also { display: none; }
 
   /* ---------- Week: the whole timetable in the window ---------- */
   .tt { --row: max(66px, calc((100dvh - 156px) / var(--rows))); padding: 10px 12px 12px 8px; }

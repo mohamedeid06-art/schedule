@@ -95,18 +95,19 @@ function planWhy(plan) {
 
 // One tap instead of ticking every week that is already behind you
 function planAskHtml(code) {
+  const phone = !deskMq.matches;
   const chip = (n, text, cls, label) => `<button type="button" class="${cls}" data-upto="${n}" data-code="${escHtml(code)}"${label ? ` aria-label="${label}"` : ''}>${text}</button>`;
   return `
     <div class="pl-ask">
-      <div class="pl-q"><span><b>Where are you in ${escHtml(code)}?</b><small dir="rtl">دوس على آخر أسبوع خلصته</small></span>${chip(0, 'Not started', 'pl-link')}</div>
-      <div class="pl-nums">${courseWeeks(code).map((g) => weekNum(g.week)).map((n) => chip(n, n, 'pl-num', `Week ${n}`)).join('')}</div>
+      <div class="pl-q"><span><b>Where are you in ${escHtml(phone ? shortName(code) : code)}?</b><small dir="rtl">${phone ? 'آخر أسبوع خلصته' : 'دوس على آخر أسبوع خلصته'}</small></span>${phone ? '' : chip(0, 'Not started', 'pl-link')}</div>
+      <div class="pl-nums">${phone ? chip(0, 'None', 'pl-num', 'Not started') : ''}${courseWeeks(code).map((g) => weekNum(g.week)).map((n) => chip(n, n, 'pl-num', `Week ${n}`)).join('')}</div>
     </div>`;
 }
 
 function planRowHtml(it, many) {
   const { g, step } = it;
   const text = `
-    <span class="pl-t"><b>${many ? `<i class="pl-code" style="--c:${courseOf(it.code).hex}">${escHtml(it.code)}</i>` : ''}Week ${weekNum(g.week)} · ${step.kind}</b><small dir="auto">${escHtml(step.title)}</small></span>
+    <span class="pl-t"><b>${many ? `<i class="pl-code" style="--c:${courseOf(it.code).hex}">${escHtml(deskMq.matches ? it.code : shortName(it.code))}</i>` : ''}Week ${weekNum(g.week)} · ${step.kind}</b><small dir="auto">${escHtml(step.title)}</small></span>
     ${icon(step.main ? 'out' : 'chevron')}`;
   return `
     <li class="pl-row ${it.done ? 'is-done' : ''}">

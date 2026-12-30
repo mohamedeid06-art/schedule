@@ -67,7 +67,10 @@ function renderTools() {
     finals: () => tool('calendarPlus', 'Add to calendar', 'exportFinalsToCalendar()') + tool('link', 'Share', 'shareFinals(this)'),
     course: () => tool('link', 'Share', 'shareCourse(this)')
   }[activeView];
-  drawIn(document.getElementById('phTools'), deskMq.matches && tools ? tools() : '');
+  const list = weekMode === 'list';
+  const look = activeView === 'week' && phoneWeekMq.matches   // a phone: the timetable, or one list per day
+    ? `<button type="button" class="round-btn" onclick="setWeekMode('${list ? 'grid' : 'list'}')" aria-label="${list ? 'Show as a timetable' : 'Show as a list'}">${icon(list ? 'grid' : 'list')}</button>` : '';
+  drawIn(document.getElementById('phTools'), !deskMq.matches ? look : tools ? tools() : '');
 }
 
 /* ---------- The column beside Today and Tasks ---------- */

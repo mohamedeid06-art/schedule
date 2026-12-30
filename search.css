@@ -14,12 +14,6 @@
 .find-field kbd { margin-left: auto; font: 600 12px var(--font-ui); color: var(--text-subtle); }
 .sidebar .find-field { height: 38px; margin: 0 0 12px; border-radius: 11px; font-size: 14.5px; }
 .sidebar .find-field .ic { width: 17px; height: 17px; }
-.mini-find {
-  position: absolute; right: 4px; bottom: 2px; width: 44px; height: 44px; display: grid; place-items: center;
-  border: 0; background: none; cursor: pointer; color: var(--accent-text); pointer-events: none;
-}
-body.is-scrolled .mini-find { pointer-events: auto; }
-.mini-find .ic { width: 21px; height: 21px; }
 /* One way in at a time: the sidebar's on a computer, the field on Study, the round button elsewhere */
 @media (max-width: 1023px) { body[data-screen="study"] .ph-actions .js-find { display: none; } }
 @media (min-width: 1024px) { .main-col .js-find { display: none; } }

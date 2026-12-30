@@ -475,6 +475,9 @@ function exportToCalendar() {
   a.click();
 }
 
+// A phone always has the five days on one line; on a computer the eye button brings back the past ones
+const daysOnShow = () => (deskMq.matches && !showPastDays && jsDay <= 4 ? DAYS.filter(d => d.dayIdx >= jsDay) : DAYS);
+
 function renderDaysBar() {
   const bar = document.getElementById("daysBar");
   if (!bar) return;
@@ -482,10 +485,7 @@ function renderDaysBar() {
 
   const sunday = getSundayOfActiveWeek();
 
-  let visibleDays = DAYS;
-  if (!showPastDays && (jsDay >= 0 && jsDay <= 4)) {
-    visibleDays = DAYS.filter(d => d.dayIdx >= jsDay);
-  }
+  const visibleDays = daysOnShow();
 
   if (!visibleDays.some(d => d.full === activeDay)) {
     if (visibleDays.length > 0) {
@@ -524,7 +524,7 @@ function swipeDays(el) {
     const to = e.changedTouches[0];
     const dx = to.clientX - from.clientX;
     if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(to.clientY - from.clientY) * 1.5) return;
-    const days = !showPastDays && jsDay <= 4 ? DAYS.filter(d => d.dayIdx >= jsDay) : DAYS;
+    const days = daysOnShow();
     const next = days[days.findIndex(d => d.full === activeDay) + (dx < 0 ? 1 : -1)];
     if (next) selectDay(next.full);
   }, { passive: true });
@@ -612,7 +612,7 @@ function readHash() {
   const key = name.toLowerCase();
   if (key === 'course' && courseFromSlug((id || '').toLowerCase())) {
     const code = courseFromSlug(id.toLowerCase());
-    if (selectedCourse !== code) courseOpen = new Set();
+    if (selectedCourse !== code) { courseOpen = new Set(); courseTab = ''; }
     selectedCourse = code;
     courseFocus = weekNum(week) ? `Week ${weekNum(week)}` : '';
     return 'course';

@@ -61,46 +61,32 @@ function hydrateIcons(root) {
 /* --------------------------------------------------------------------------
    Page head (large title) — one per tab
    -------------------------------------------------------------------------- */
-function greetingWord() {
-  const h = new Date().getHours();
-  if (h < 5) return "Late night grind";
-  if (h < 12) return "Good morning";
-  if (h < 17) return "Good afternoon";
-  return "Good evening";
-}
-
 function renderPageHead(tab) {
   const eyebrow = document.getElementById("phEyebrow");
   const title = document.getElementById("phTitle");
-  const mini = document.getElementById("miniTitle");
   const chip = document.getElementById("phSection");
   if (!eyebrow || !title) return;
 
   const now = new Date();
-  const sec = "Section " + activeGroup.slice(-2);
   const takeover = finalsTakeover();
   let e = "", t = "";
   if (tab === "today") {
-    const weekday = takeover || window.innerWidth >= 700 ? 'long' : 'short';   // the section button is next to it on a phone
-    e = `${now.toLocaleDateString('en-US', { weekday })} · ${now.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })} · ${takeover ? 'Finals' : 'Week ' + currentDisplayWeek}`;
-    t = greetingWord();
-    if (deskMq.matches) {   // the name of the place, like the others
-      e = `${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')} · ${takeover ? 'Finals' : 'Week ' + currentDisplayWeek}`;
-      t = "Today";
-    }
+    const size = deskMq.matches ? 'long' : 'short';
+    e = `${now.toLocaleDateString('en-GB', { weekday: size, day: 'numeric', month: size }).replace(',', '')} · ${takeover ? 'Finals' : 'Week ' + currentDisplayWeek}`;
+    t = "Today";
   } else if (activeView === "finals") {
     const list = finalsList();
     const day = (f) => `${f.from.getDate()} ${f.from.toLocaleDateString('en-US', { month: 'short' })}`;
     e = list.length ? `${list.length} exams · ${day(list[0])} – ${day(list[list.length - 1])}` : "Exam timetable";
     t = "Finals";
   } else if (tab === "week") {
-    e = `${takeover ? 'Classes are over' : 'Week ' + currentDisplayWeek} · ${sec}`;
+    e = (takeover ? 'Classes are over' : 'Week ' + currentDisplayWeek) + (deskMq.matches ? ` · Section ${activeGroup.slice(-2)}` : '');   // on a phone the section's button is next to it
     t = "Week";
   } else if (activeView === "course") {
     const c = courseOf(selectedCourse);
     const staff = COURSES[selectedCourse].instructor || "";
     e = [selectedCourse, /staff/i.test(staff) ? "" : staff].filter(Boolean).join(" · ");
-    t = c.name;
+    t = deskMq.matches ? c.name : shortName(selectedCourse);
   } else if (activeView === "cad") {
     e = "MDP G111";
     t = "SolidWorks hub";
@@ -109,7 +95,7 @@ function renderPageHead(tab) {
     t = "Study";
   } else if (activeView === "quiz-guide") {
     const q = realTasks().find(x => x.id === activeQuizGuideId);
-    e = q ? `${q.code} · ${courseOf(q.code).name}` : "";
+    e = q ? `${q.code} · ${deskMq.matches ? courseOf(q.code).name : shortName(q.code)}` : "";
     t = q ? taskName(q).name : "Tasks";
   } else if (tab === "tasks") {
     const open = realTasks().filter(x => !taskIsOver(x)).length;
@@ -121,7 +107,6 @@ function renderPageHead(tab) {
   }
   eyebrow.textContent = e;
   title.textContent = t;
-  if (mini) mini.textContent = tab === "today" ? "Today" : activeView === "course" ? selectedCourse : t;
   document.body.classList.toggle("has-back", !!VIEW_PARENT[activeView]);
   document.body.dataset.screen = activeView;
   if (VIEW_PARENT[activeView]) {
@@ -250,26 +235,6 @@ function ringHtml(pct, size) {
   </svg>`;
 }
 
-function progressCardHtml(st) {
-  let pct = 0, big = "", sub = "";
-  if (st.kind === "pre" || st.kind === "weekend" || st.kind === "free") {
-    pct = 0; big = "0"; sub = "classes today";
-  } else {
-    pct = Math.round((st.done / st.total) * 100);
-    if (st.kind === "live") pct = Math.round(((st.done + st.pct / 100) / st.total) * 100);
-    big = `${st.done}<small>/${st.total}</small>`;
-    sub = st.kind === "done" ? "all done" : "classes done";
-  }
-  return `
-    <article class="deck-card prog-card">
-      <div class="deck-kicker">Your day</div>
-      <div class="prog-row">
-        <div class="ring-wrap">${ringHtml(pct, 52)}<span class="ring-pct">${pct}%</span></div>
-        <div class="prog-num"><b>${big}</b><span>${sub}</span></div>
-      </div>
-    </article>`;
-}
-
 function nextTask() {
   const heroShowsExam = ['soon', 'exams'].includes(finalsState().phase);
   return getAllCombinedTasks()
@@ -277,40 +242,14 @@ function nextTask() {
     .sort(sortByDeadline)[0] || null;
 }
 
-function deadlineCardHtml() {
-  const t = nextTask();
-  if (!t) {
-    return `
-      <article class="deck-card due-card is-clear">
-        <div class="deck-kicker">Next deadline</div>
-        <div class="due-clear">${icon('check')}<span>Nothing due. Enjoy it.</span></div>
-      </article>`;
-  }
-  const c = courseOf(t.code);
-  const cd = getExactCountdown(t);
-  const parts = cd.text.trim().split(' ');
-  const lead = parts.slice(0, 2).join(' ');
-  const quiz = isQuizTask(t);
-  return `
-    <button class="deck-card due-card ${cd.isUrgent ? 'is-urgent' : ''}" style="--c:${c.hex}" data-task-open="${escHtml(t.id)}">
-      <div class="deck-kicker">Next ${t.isFinal ? 'exam' : quiz ? 'quiz' : 'deadline'}</div>
-      <div class="due-count" data-due="${escHtml(t.dueDate || t.deadline || '')}">${escHtml(lead)}</div>
-      <div class="due-title"><span class="due-code">${escHtml(t.code || '')}</span>${escHtml(t.title || '')}</div>
-    </button>`;
-}
-
 function renderTodayDeck() {
   const deck = document.getElementById("todayDeck");
   if (!deck) return;
   renderRail();
   const finals = finalsState();
-  if (['soon', 'exams', 'done'].includes(finals.phase)) {
-    deck.innerHTML = finalsDeckHtml(finals);
-    if (finalsTakeover()) drawPlan();
-    return;
-  }
-  const st = getTodayState();
-  deck.innerHTML = nowCardHtml(st) + (deskMq.matches ? '' : `<div class="deck-side">${progressCardHtml(st)}${deadlineCardHtml()}</div>`);
+  deck.innerHTML = !deskMq.matches ? phoneDeckHtml(finals)
+    : ['soon', 'exams', 'done'].includes(finals.phase) ? finalsHeroHtml(finals) : nowCardHtml(getTodayState());
+  if (finalsTakeover()) drawPlan();
 }
 
 /* --------------------------------------------------------------------------
@@ -341,15 +280,17 @@ function classTags(s) {
 function weekRowHtml(s, withNote) {
   const c = courseOf(s.code);
   const note = classNote(s);
+  const phone = !deskMq.matches;
   const says = s.cancelled ? plainTitle(s.cancelNotice) : note ? note.title || note.lines[0] : '';
+  const tags = classTags(s) + (note && !withNote ? `<span class="wk-tag is-blue">${icon('bell')}</span>` : '');
   return `
     <div class="wk-row ${s.cancelled ? 'is-cancelled' : ''} ${isOnNow(s) ? 'is-live' : ''} ${withNote && isOverToday(s) ? 'is-over' : ''}" style="--c:${c.hex}">
       <button type="button" class="wk-main" onclick="${classClick(s)}">
         <span class="wk-time"><b>${TIME_STARTS[s.start]}</b><small>${TIME_ENDS[s.start + s.span - 1]}</small></span>
         <span class="wk-bar" aria-hidden="true"></span>
         <span class="wk-text">
-          <span class="wk-code">${escHtml(s.code)} · ${escHtml(classKind(s))}${classTags(s)}${note && !withNote ? `<span class="wk-tag is-blue">${icon('bell')}</span>` : ''}</span>
-          <span class="wk-name">${escHtml(c.name)}</span>
+          <span class="wk-code">${escHtml(s.code)} · ${escHtml(classKind(s))}${phone ? '' : tags}</span>
+          <span class="wk-name">${phone ? escHtml(shortName(s.code)) + tags : escHtml(c.name)}</span>
           ${withNote && says ? `<span class="wk-note" dir="auto">${escHtml(says)}</span>` : ''}
         </span>
       </button>
@@ -378,7 +319,7 @@ function renderDailyAgenda() {
   document.getElementById("viewContainer").innerHTML = `
     ${final ? finalDayBannerHtml(final) : ''}
     <div class="grp-card wk-today" id="swipeArea">${rows || `<div class="wk-empty">No classes on ${activeDay}</div>`}</div>
-    ${deskMq.matches ? weekWorkHtml() : ''}`;
+    ${weekWorkHtml()}`;
   swipeDays(document.getElementById("swipeArea"));
 }
 
@@ -388,15 +329,13 @@ let weekMode = localStorage.getItem("cufe_week_mode") === "list" ? "list" : "gri
 function renderWeek() {
   if (weekMode === "list" && phoneWeekMq.matches && !onPaper) renderWeekList(); else renderWeekTable();
 }
-phoneWeekMq.addEventListener("change", () => { if (activeView === "week") renderWeek(); });
+phoneWeekMq.addEventListener("change", () => { if (activeView === "week") { renderWeek(); renderTools(); } });
 function setWeekMode(m) {
   triggerHaptic("light");
   weekMode = m === "list" ? "list" : "grid";
   localStorage.setItem("cufe_week_mode", weekMode);
   renderWeek();
-}
-function weekModeSeg() {
-  return `<div class="wk-mode">${segHtml([["grid", icon("grid") + "Timetable"], ["list", icon("list") + "List"]], weekMode, "setWeekMode")}</div>`;
+  renderTools();
 }
 
 function layoutLanes(list) {
@@ -466,7 +405,6 @@ function renderWeekTable() {
   }).join("");
 
   document.getElementById("viewContainer").innerHTML = `
-    ${weekModeSeg()}
     <div class="tt" style="--rows:${rows}">
       <div class="tt-head"><span class="tt-corner"></span>${head}</div>
       <div class="tt-body">
@@ -479,7 +417,7 @@ function renderWeekTable() {
 function renderWeekList() {
   const all = getActiveEffectiveSessions();
   const sunday = getSundayOfActiveWeek();
-  document.getElementById("viewContainer").innerHTML = weekModeSeg() + `<div class="wk-list">${DAYS.map(d => {
+  document.getElementById("viewContainer").innerHTML = `<div class="wk-list">${DAYS.map(d => {
     const list = all.filter(s => s.day === d.full).sort(byTime);
     const date = new Date(sunday); date.setDate(sunday.getDate() + d.dayIdx);
     const isToday = d.full === classDayToday();
@@ -529,55 +467,27 @@ function renderMoreScreen() {
   if (!container) return;
   const unread = unreadNotices().length;
 
+  const set = (label, control) => `<div class="mo-set"><span>${label}</span>${control}</div>`;
+  const row = (ic, color, title, more) => rowHtml({ icon: ic, color, title, ...more });
   container.innerHTML = `
-    <div class="more-wrap">
-     <div class="more-col">
-      <section class="grp">
-        <h3 class="grp-h">Your section</h3>
-        <div class="grp-card pad">
-          ${segHtml([['ME1-01', '01'], ['ME1-02', '02'], ['ME1-03', '03'], ['ME1-04', '04']], activeGroup, 'setSection')}
-          <p class="grp-note">الجدول والمهام والمواعيد كلها بتتظبط على سكشنك.</p>
-        </div>
-      </section>
-
-      <section class="grp">
-        <h3 class="grp-h">Monday Dynamics section</h3>
-        <div class="grp-card pad">
-          ${segHtml(dynSlotItems(), selectedDynamicsSlot || 'none', 'setDynamicsSlot')}
-          <p class="grp-note">لو بتحضر سكشن الديناميكا التبادلي يوم الاتنين، اختار ميعادك.</p>
-        </div>
-      </section>
-
-      <section class="grp">
-        <h3 class="grp-h">Appearance</h3>
-        <div class="grp-card pad">
-          ${segHtml([['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']], getThemePref(), 'setThemePref')}
-        </div>
-      </section>
-
-     </div>
-     <div class="more-col">
-      <section class="grp">
-        <h3 class="grp-h">Stay on top</h3>
-        <div class="grp-card">
-          ${rowHtml({ icon: 'bell', color: '#FF9500', title: 'Notices', sub: 'إعلانات الدفعة', onclick: 'openNotifModal()', end: unread ? `<span class="row-badge">${unread}</span>` : '' })}
-          ${rowHtml({ icon: 'calendar', color: '#FF3B30', title: 'Exam calendar', sub: 'كل الكويزات والامتحانات في الشهر', onclick: 'openMonthCalendarModal()' })}
-          ${rowHtml({ icon: 'calendarPlus', color: '#0A84FF', title: 'Add to my calendar', sub: 'Google / Apple Calendar (.ics)', onclick: 'exportToCalendar()' })}
-          ${rowHtml({ icon: 'printer', color: '#8E8E93', title: 'Print timetable', sub: 'A4', onclick: 'printTimetable()' })}
-        </div>
-      </section>
-
-      <section class="grp">
-        <h3 class="grp-h">App</h3>
-        <div class="grp-card">
-          ${canInstallApp() ? rowHtml({ icon: 'phone', color: '#34C759', title: 'Install the app', sub: 'على الشاشة الرئيسية زي أي أبلكيشن', onclick: 'installApp()' }) : ''}
-          ${rowHtml({ icon: 'play', color: '#AF52DE', title: 'Quick tour', sub: 'جولة سريعة في الموقع', href: 'promo.html' })}
-          ${rowHtml({ icon: 'cap', color: '#5856D6', title: 'Midterms hub', sub: 'كل حاجة عن الميدترم', href: 'midterms.html' })}
-        </div>
-      </section>
-
-     </div>
-      <p class="more-foot">ME1 · Batch 30<br>Cairo University · Faculty of Engineering</p>
+    <div class="mo">
+      <div class="grp-card">
+        ${set('Section', segHtml([['ME1-01', '01'], ['ME1-02', '02'], ['ME1-03', '03'], ['ME1-04', '04']], activeGroup, 'setSection'))}
+        ${set('Dynamics (Mon)', `<label class="mo-pick"><select aria-label="Monday Dynamics section" onchange="setDynamicsSlot(this.value)">${dynSlotItems().map(([k, label]) => `<option value="${k}" ${k === (selectedDynamicsSlot || 'none') ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`)}
+        ${set('Appearance', segHtml([['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']], getThemePref(), 'setThemePref'))}
+      </div>
+      <div class="grp-card">
+        ${row('bell', '#FF9500', 'Notices', { onclick: 'openNotifModal()', end: unread ? `<span class="row-badge">${unread}</span>` : '' })}
+        ${row('calendar', '#FF3B30', 'Exam calendar', { onclick: 'openMonthCalendarModal()' })}
+        ${row('calendarPlus', '#0A84FF', 'Add timetable to my calendar', { onclick: 'exportToCalendar()' })}
+        ${row('printer', '#8E8E93', 'Print timetable', { onclick: 'printTimetable()' })}
+      </div>
+      <div class="grp-card">
+        ${canInstallApp() ? row('phone', '#34C759', 'Install the app', { onclick: 'installApp()' }) : ''}
+        ${row('cap', '#5856D6', 'Midterms hub', { href: 'midterms.html' })}
+        ${row('play', '#AF52DE', 'Quick tour', { href: 'promo.html' })}
+      </div>
+      <p class="more-foot">ME1 · Batch 30 · Cairo University, Engineering</p>
     </div>`;
 }
 
@@ -680,13 +590,9 @@ function wireShell() {
 
   document.querySelectorAll(".js-back").forEach(btn => btn.addEventListener("click", goBack));
 
-  // The compact title bar shows once the large title scrolls away (phone)
-  const title = document.getElementById("phTitle");
-  if (title && "IntersectionObserver" in window) {
-    new IntersectionObserver(([e]) => {
-      document.body.classList.toggle("is-scrolled", !e.isIntersecting);
-    }, { rootMargin: "-56px 0px 0px 0px" }).observe(title);
-  }
+  // A line under the title bar while the page is scrolled (phone)
+  const scrolled = () => document.body.classList.toggle("is-scrolled", window.scrollY > 4);
+  window.addEventListener("scroll", scrolled, { passive: true });
 }
 
 wireShell();

@@ -115,17 +115,17 @@ body *:not(code):not(kbd):not(pre):not(samp) { font-family: var(--font-ui) !impo
 .ic { width: 22px; height: 22px; flex: none; display: block; }
 
 .app-shell { min-height: 100vh; }
-.main-col { min-width: 0; padding-bottom: calc(110px + var(--safe-bottom)); }
+.main-col { min-width: 0; }
 
 #mainContainer.container {
   max-width: 1160px;
   margin: 0 auto;
   padding: 0 16px;
 }
-@media (min-width: 700px) { #mainContainer.container { padding: 0 28px; } }
 
 /* --------------------------------------------------------------------------
-   3. The sidebar and the rail are in desktop.css. The red count on Tasks:
+   3. The sidebar and the rail are in desktop.css, the tab bar in phone.css.
+      The red count on Tasks:
    -------------------------------------------------------------------------- */
 .sidebar, .rail, .ph-tools { display: none; }
 .nav-count {
@@ -136,68 +136,14 @@ body *:not(code):not(kbd):not(pre):not(samp) { font-family: var(--font-ui) !impo
 .nav-count[hidden] { display: none; }
 
 /* --------------------------------------------------------------------------
-   4. Tab bar (phone / tablet) — floating glass capsule
+   4. The title. Its place and size are in desktop.css and phone.css
    -------------------------------------------------------------------------- */
-.tabbar {
-  position: fixed; z-index: 50;
-  left: 50%; transform: translateX(-50%);
-  bottom: calc(10px + var(--safe-bottom));
-  width: min(calc(100% - 24px), 460px);
-  height: 64px; padding: 6px;
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
-  border-radius: 32px;
-  background: var(--nav-glass);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  backdrop-filter: blur(28px) saturate(190%);
-  border: 0.5px solid var(--border-dark);
-  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.14), inset 0 0.5px 0 rgba(255, 255, 255, 0.5);
-}
-[data-theme="dark"] .tabbar { box-shadow: 0 10px 36px rgba(0, 0, 0, 0.6), inset 0 0.5px 0 rgba(255, 255, 255, 0.08); }
-.tab {
-  position: relative; border: 0; background: transparent; cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  border-radius: 26px; color: var(--text-muted);
-  font-size: 10.5px; font-weight: 600; letter-spacing: 0;
-  transition: color 0.2s var(--ease), background 0.3s var(--ease), transform 0.2s var(--ease);
-}
-.tab .ic { width: 24px; height: 24px; }
-.tab:active { transform: scale(0.92); }
-.tab.active { color: var(--accent); background: var(--fill); }
-.tab .nav-count { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 18px; height: 18px; font-size: 11px; }
-
-/* Compact title bar once the large title scrolls away */
-.mini-bar {
-  position: fixed; inset: 0 0 auto 0; z-index: 45;
-  height: calc(48px + var(--safe-top)); padding-top: var(--safe-top);
-  display: grid; place-items: center;
-  font-size: 17px; font-weight: 600;
-  background: var(--nav-glass);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-  border-bottom: 0.5px solid var(--sep);
-  opacity: 0; transform: translateY(-6px); pointer-events: none;
-  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
-}
-body.is-scrolled .mini-bar { opacity: 1; transform: none; }
-
-/* --------------------------------------------------------------------------
-   5. Large title
-   -------------------------------------------------------------------------- */
-.page-head {
-  display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
-  padding: calc(22px + var(--safe-top)) 2px 18px;
-}
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ph-text { min-width: 0; }
 .ph-eyebrow { font-weight: 600; color: var(--text-muted);
-  text-transform: uppercase; letter-spacing: 0.02em;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.ph-title { line-height: 1.1; font-weight: 800;
-  margin-top: 4px; color: var(--text-main); font-size: 26px; letter-spacing: -0.03em;
-}
-@media (max-width: 699px) {
-  .ph-actions { padding: 0; }
-}
+.ph-title { color: var(--text-main); }
 .off-note {
   display: flex; align-items: center; gap: 8px; margin: -6px 2px 14px;
   font-size: 13.5px; font-weight: 500; line-height: 1.45; color: var(--text-muted);
@@ -261,11 +207,6 @@ body[data-tab="today"] .days-row { display: flex; }
    8. Today deck
    -------------------------------------------------------------------------- */
 .today-deck { grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
-.deck-side { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-@media (min-width: 900px) {
-  .today-deck { grid-template-columns: 1.65fr 1fr; }
-  .deck-side { grid-template-columns: 1fr; }
-}
 
 .now-card {
   --c: #5856D6;
@@ -311,49 +252,11 @@ body[data-tab="today"] .days-row { display: flex; }
 .now-room.now-cta:hover { background: color-mix(in srgb, var(--text-main) 86%, var(--bg)); }
 .now-next { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 9px 12px; border-radius: 12px; background: color-mix(in srgb, var(--c) 14%, var(--card)); font-size: 13px; line-height: 1.4; }
 .now-next-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--c); }
-
-.deck-card {
-  display: flex; flex-direction: column; text-align: left;
-  background: var(--card); color: var(--text-main);
-  border: 0; border-radius: 18px; padding: 12px 14px;
-  box-shadow: var(--shadow-1); min-width: 0; font: inherit;
-  animation: rise 0.28s var(--ease) both;
-}
-[data-theme="dark"] .deck-card { border: 0.5px solid var(--border); }
-button.deck-card { cursor: pointer; transition: transform 0.18s var(--ease); }
-button.deck-card:active { transform: scale(0.97); }
-.deck-kicker { font-weight: 600; color: var(--text-muted); font-size: 12px; }
-
-.prog-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
-.ring-wrap, .ring { width: 52px; height: 52px; }
-.ring-wrap { position: relative; flex: none; }
+.ring { width: 52px; height: 52px; }
 .ring { transform: rotate(-90deg); display: block; }
 .ring-bg, .ring-fg { fill: none; stroke-width: 6.5; }
 .ring-bg { stroke: var(--fill); }
 .ring-fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 1s var(--ease); }
-.ring-pct { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 12px; }
-.prog-num b { display: block; font-weight: 800; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; font-size: 20px; }
-.prog-num b small { color: var(--text-muted); font-weight: 700; font-size: 14px; }
-.prog-num span { display: block; color: var(--text-muted); font-size: 12px; margin-top: 2px; }
-
-.due-card { --c: var(--accent); }
-.due-count { font-weight: 800; letter-spacing: -0.03em; line-height: 1.05;
-  color: color-mix(in srgb, var(--c) 78%, var(--text-main));
-  font-variant-numeric: tabular-nums; font-size: 20px; margin-top: 8px;
-}
-.due-card.is-urgent .due-count { color: var(--danger); }
-.due-title { font-weight: 600; line-height: 1.35;
-  display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px; margin-top: 4px; -webkit-line-clamp: 2;
-}
-.due-code {
-  display: inline-block; margin-right: 6px; border-radius: 6px; font-weight: 700;
-  color: color-mix(in srgb, var(--c) 80%, var(--text-main));
-  background: color-mix(in srgb, var(--c) 15%, transparent);
-  font-size: 10.5px;
-  padding: 0 5px;
-}
-.due-clear { display: flex; align-items: center; font-weight: 600; color: var(--ok); margin-top: 10px; font-size: 13.5px; gap: 6px; }
-.due-clear .ic { width: 17px; height: 17px; }
 
 /* --------------------------------------------------------------------------
    9. Day picker, notices, classes
@@ -393,7 +296,7 @@ button.deck-card:active { transform: scale(0.97); }
 [data-theme="dark"] .dyn-pick { border: 0.5px solid var(--border); }
 .dyn-pick > span { flex: 1 1 auto; font-size: 13.5px; font-weight: 600; }
 .dyn-pick .seg { flex: 0 1 400px; }
-.dyn-pick .seg button, .more-wrap .seg button { padding: 0 6px; }
+.dyn-pick .seg button { padding: 0 6px; }
 @media (max-width: 699px) { .dyn-pick { padding: 10px; } .dyn-pick > span { padding-left: 4px; } .dyn-pick .seg { flex: 1 1 100%; } }
 
 /* Banners from the dashboard: icon, text and a button on one line, side by side when there are several */
@@ -475,8 +378,6 @@ button.deck-card:active { transform: scale(0.97); }
 /* --------------------------------------------------------------------------
    10. More
    -------------------------------------------------------------------------- */
-.more-wrap { max-width: 680px; }
-.grp + .grp { margin-top: 22px; }
 .grp-h { font-weight: 600; color: var(--text-muted);
   text-transform: uppercase; letter-spacing: 0.03em; padding: 0 16px 8px; font-size: 12px;
 }
@@ -504,15 +405,7 @@ button.deck-card:active { transform: scale(0.97); }
 .row-end { display: flex; align-items: center; gap: 8px; color: var(--text-subtle); }
 .row-end .chev { width: 17px; height: 17px; }
 .row-badge { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; background: #FF3B30; color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
-.more-foot { text-align: center; color: var(--text-muted); font-size: 12.5px; line-height: 1.6; margin: 32px 0 8px; }
-.more-wrap .seg button { font-variant-numeric: tabular-nums; }
-/* More: two columns when there is room */
-@media (min-width: 1100px) {
-  .more-wrap { max-width: none; display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; align-items: start; }
-  .more-foot { grid-column: 1 / -1; margin-top: 8px; }
-}
-.more-col + .more-col { margin-top: 22px; }
-@media (min-width: 1100px) { .more-col + .more-col { margin-top: 0; } }
+.more-foot { text-align: center; color: var(--text-muted); font-size: 12.5px; line-height: 1.6; margin: 6px 0 0; }
 
 /* --------------------------------------------------------------------------
    11. Motion and system settings
@@ -530,7 +423,7 @@ button.deck-card:active { transform: scale(0.97); }
   [data-theme="dark"] { --border: #475569; --text-muted: #CBD5E1; --text-subtle: #A3B1C4; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .tabbar, .sidebar, .mini-bar { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .sidebar { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* --------------------------------------------------------------------------
@@ -539,7 +432,7 @@ button.deck-card:active { transform: scale(0.97); }
 @media print {
   @page { size: A4 landscape; margin: 9mm; }
   *, *::before, *::after { animation: none !important; transition: none !important; }   /* or the page is caught while it fades in */
-  .sidebar, .tabbar, .mini-bar, .ph-actions, .today-deck, .days-row, .banner-carousel-container, .dyn-pick, .rail, .wk-mode, .seg-week, .off-note, #win { display: none !important; }
+  .sidebar, .tabbar, .ph-actions, .today-deck, .days-row, .banner-carousel-container, .dyn-pick, .rail, .seg-week, .off-note, #win { display: none !important; }
   html, body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .main-col { margin: 0 !important; padding: 0 !important; }
   #mainContainer.container { max-width: none; padding: 0; }
@@ -551,46 +444,20 @@ button.deck-card:active { transform: scale(0.97); }
 }
 
 /* --------------------------------------------------------------------------
-   13. The large title and Today, by screen width
+   13. Today on a computer
    -------------------------------------------------------------------------- */
-@media (min-width: 700px) { .ph-title { font-size: 30px; } }
-@media (max-width: 699px) {
-  .page-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; padding: calc(12px + var(--safe-top)) 2px 14px; }
-  .ph-text { display: contents; }
-  .ph-eyebrow { grid-row: 1; grid-column: 1; min-height: 40px; line-height: 40px; }
-  .ph-actions { grid-row: 1; grid-column: 2; }
-  .ph-title { grid-row: 2; grid-column: 1 / -1; margin-top: 0; }
-}
-
-@media (max-width: 420px) {
-  .now-card { min-height: 0; padding: 14px 14px 12px; }
-  .now-big b { font-size: 30px; }
-  .deck-card { padding: 12px; }
-  .ring-wrap, .ring { width: 46px; height: 46px; }
-  .prog-num b { font-size: 18px; }
-  .due-count { font-size: 18px; }
-}
-@media (min-width: 900px) {
+@media (min-width: 1024px) {
   .today-deck { gap: 14px; margin-bottom: 18px; }
-  .deck-side { gap: 14px; }
   .now-card { padding: 20px 22px 18px; }
   .now-name { font-size: 24px; }
   .now-big b { font-size: 46px; }
-  .deck-card { padding: 16px 18px; }
-  .prog-num b { font-size: 24px; }
-  .due-count { font-size: 24px; }
+  .days-row { max-width: 680px; }
 }
-
-@media (min-width: 900px) { .days-row { max-width: 680px; } }
-@media (max-width: 420px) { .now-name { font-size: 17px; } }
 
 /* --------------------------------------------------------------------------
    14. The week as a timetable: hours down, days across. ui.js sets --at, --span,
    --lane and --lanes on each class; everything else is measured from --row.
    -------------------------------------------------------------------------- */
-.wk-mode { margin: 0 0 12px; }
-.wk-mode .seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-.wk-mode .seg .ic { width: 15px; height: 15px; }
 
 .tt {
   --row: 60px;
@@ -676,7 +543,6 @@ button.deck-card:active { transform: scale(0.97); }
 
 /* With room for them: the course's name, the kind of class and its tags */
 @media (min-width: 700px) {
-  .wk-mode { display: none; }
   .tt { --row: 78px; padding: 12px 14px 14px 8px; border-radius: 22px; }
   .tt-head, .tt-body { grid-template-columns: 46px repeat(5, minmax(0, 1fr)); column-gap: 8px; }
   .tt-head { position: static; padding-bottom: 10px; }
@@ -709,26 +575,11 @@ body.fx-season[data-tab="week"] .seg-week { display: grid; }
 /* Once classes are over, Today has no day picker */
 body.fx-takeover[data-tab="today"] .days-row { display: none !important; }
 
-/* Hero and tiles */
-.today-deck .fx-hero:only-child { grid-column: 1 / -1; }
 a.now-ghost, a.now-room { text-decoration: none; }
 .fx-hero .now-room, .fx-hero .now-ghost { height: 40px; padding: 0 15px; font-size: 14px; border-radius: 12px; }
 .fx-hero .now-actions .ic { width: 17px; height: 17px; }
-.deck-card.is-tight .due-count { color: #B25000; }
-[data-theme="dark"] .deck-card.is-tight .due-count { color: #FFB340; }
 
-/* The timetable: a date, the exam, and the free days between two of them */
-.fx-list { list-style: none; margin: 0; padding: 0; }
-.fx-item {
-  display: flex; gap: 14px; padding: 14px;
-  background: var(--card); border-radius: 18px; box-shadow: var(--shadow-1);
-  scroll-margin: 80px 0;
-  position: relative;
-  align-items: center;
-}
-[data-theme="dark"] .fx-item { border: 0.5px solid var(--border); }
-.fx-item.is-next { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--c) 60%, transparent), var(--shadow-1); }
-.fx-item.is-done { opacity: 0.55; }
+/* An exam: its date, a button over the whole line, the room */
 .fx-date {
   flex: none; width: 52px; align-self: flex-start; padding: 8px 0; border-radius: 12px;
   display: flex; flex-direction: column; align-items: center; line-height: 1.1;
@@ -737,50 +588,16 @@ a.now-ghost, a.now-room { text-decoration: none; }
 }
 .fx-date span { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
 .fx-date b { font-size: 23px; font-weight: 800; letter-spacing: -0.03em; margin: 2px 0; font-variant-numeric: tabular-nums; }
-.fx-body { flex: 1; min-width: 0; }
-.fx-code { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
-.fx-tag {
-  font-style: normal; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
-  padding: 2px 7px; border-radius: 6px; background: var(--fill); color: var(--text-muted);
-}
-.fx-tag.is-next { background: color-mix(in srgb, var(--c) 16%, transparent); color: color-mix(in srgb, var(--c) 68%, var(--text-main)); }
+.fx-tag { font-style: normal; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 7px; border-radius: 6px; }
 .fx-tag.is-live { background: #FF3B30; color: #fff; }
-.fx-name { margin: 3px 0 0; font-size: 16px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.3; }
 /* The whole card opens the course; the room keeps its own button */
-.fx-item > .chev { flex: none; width: 17px; height: 17px; color: var(--text-subtle); }
 .fx-open { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
 .fx-open::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
 .fx-open:focus-visible { outline: none; }
 .fx-open:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
-.fx-item:active { transform: scale(0.99); }
 .fx-room { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 0; border-radius: 8px; cursor: pointer; background: var(--fill); color: var(--text-main); font: inherit; font-size: 12.5px; font-weight: 600; }
-.fx-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .fx-room .ic { width: 13px; height: 13px; }
-.fx-note { margin: 6px 0 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
-.fx-gap {
-  display: flex; align-items: center; gap: 12px; height: 34px; padding-left: 39px;
-  font-size: 12px; font-weight: 600; color: var(--text-muted);
-}
-.fx-gap::before { content: ""; width: 2px; align-self: stretch; background: var(--sep); }
-.fx-gap.is-tight span { padding: 3px 9px; border-radius: 8px; background: rgba(255, 149, 0, 0.15); color: #B25000; }
-[data-theme="dark"] .fx-gap.is-tight span { color: #FFB340; }
-.fx-gap.is-done { opacity: 0.5; }
 
-/* The Finals screen: the next exam beside the whole timetable */
-.fx-page { display: flex; flex-direction: column; gap: 20px; }
-.fx-side { display: flex; flex-direction: column; gap: 12px; }
-.fx-main .grp-h { padding-left: 4px; }
-@media (min-width: 900px) {
-  .fx-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 24px; align-items: start; }
-  .fx-side { position: sticky; top: 20px; }
-}
-.fx-progress { display: flex; align-items: center; gap: 12px; padding: 0 4px; }
-.fx-segs { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
-.fx-segs i { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--c) 22%, transparent); }
-.fx-segs i.is-next { background: color-mix(in srgb, var(--c) 60%, transparent); }
-.fx-segs i.is-done { background: var(--c); }
-.fx-progress span { font-size: 13px; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.fx-progress b { color: var(--text-main); }
 .fx-empty {
   display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 48px 16px; text-align: center;
   background: var(--card); border-radius: 18px; color: var(--text-muted);
@@ -789,9 +606,7 @@ a.now-ghost, a.now-room { text-decoration: none; }
 .fx-empty b { font-size: 16px; color: var(--text-main); }
 
 /* Today once classes are over: one line per exam */
-/* The same two columns as the deck above it */
 .fx-today { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
-@media (min-width: 900px) { .fx-today { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 16px; } }
 .fx-mini { list-style: none; margin: 0; padding: 6px 0; }
 .fx-mini li > button {
   display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 14px;
@@ -802,8 +617,6 @@ a.now-ghost, a.now-room { text-decoration: none; }
 .fx-mini li.is-next .row-t > span { font-weight: 700; }
 .fx-mini .fx-date { width: 46px; align-self: center; padding: 5px 0; }
 .fx-mini .fx-date b { font-size: 18px; }
-.fx-mini .fx-gap { height: 24px; padding-left: 36px; }
-.fx-mini li.fx-gap { opacity: 1; }
 
 /* An exam on a day that still has classes */
 .fx-daybanner {
@@ -816,3 +629,14 @@ a.now-ghost, a.now-room { text-decoration: none; }
 .fx-daybanner b { font-size: 14.5px; }
 .fx-daybanner small { font-size: 12.5px; color: var(--text-muted); }
 
+
+/* --------------------------------------------------------------------------
+   16. More: the settings, a name and its choices on one line
+   -------------------------------------------------------------------------- */
+.mo { display: grid; gap: 12px; max-width: 680px; }
+.mo-set { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; padding: 5px 8px 5px 14px; }
+.mo-set + .mo-set { border-top: 0.5px solid var(--sep); }
+.mo-set > span { flex: none; font-size: 14.5px; font-weight: 500; }
+.mo-set .seg { width: min(230px, 62%); }
+.mo-set .seg button { font-variant-numeric: tabular-nums; }
+.mo-pick select { max-width: 100%; height: 38px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--fill); color: var(--text-main); font: 600 13.5px var(--font-ui); cursor: pointer; }
