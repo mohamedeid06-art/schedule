@@ -810,7 +810,7 @@
     tb.reload = () => {
       say(`<p class="tb-empty" role="status">${ar('الأسئلة بتنزل…')}</p>`);
       loadBank().then(() => { if (still()) begin(mode, chapter); }, () => {
-        if (still()) say(`<p class="tb-empty" role="alert">${ar('الأسئلة منزلتش. اتأكد من النت وجرّب تاني.')}</p><button type="button" class="tb-btn fill" style="margin-top:16px" data-act="reload">${ar('جرّب تاني')}</button>`);
+        if (still()) say(`<p class="tb-empty" role="alert">${ar('الأسئلة منزلتش. اتأكد من النت وجرّب تاني.')}</p><button type="button" class="tb-btn fill" style="margin-top:16px" data-act="reload">Try again</button>`);
       });
     };
     tb.reload();

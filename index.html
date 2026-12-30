@@ -14,14 +14,11 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
 
-  <!-- Core Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=128">
-  <!-- Design refresh layer: accessibility floor, tokens, touch targets (loads last) -->
-  <link rel="stylesheet" href="design-refresh.css?v=2">
-  <!-- 2026 restructure: Apple-style shell and tokens (loads last) -->
-  <link rel="stylesheet" href="ui.css?v=22">
-  <link rel="stylesheet" href="course.css?v=3">
-  <link rel="stylesheet" href="search.css?v=1">
+  <!-- ui.css first (colours, sizes, shared pieces), then one file per screen -->
+  <link rel="stylesheet" href="ui.css?v=23">
+  <link rel="stylesheet" href="course.css?v=4">
+  <link rel="stylesheet" href="windows.css?v=1">
+  <link rel="stylesheet" href="search.css?v=2">
   <link rel="stylesheet" href="testbank.css?v=6">
   <link rel="stylesheet" href="vault.css?v=4">
   <script async src="./confetti.js?v=1"></script>
@@ -113,29 +110,14 @@
             title="Show or hide the days that already passed"><i data-icon="eye"></i></button>
         </div>
 
-        <!-- Dynamics Monday Slot Switcher -->
-        <div class="dynamics-switcher-banner" id="dynamicsSwitcherBanner" style="display:none;">
-          <div class="dyn-banner-top">
-            <span><i data-icon="zap"></i> <span class="dyn-long">Dynamics section · Monday</span><span class="dyn-short">Dynamics · Mon</span></span>
-            <span class="dyn-hint">اختار ميعادك</span>
-          </div>
-          <div class="dyn-pills-row">
-            <button class="dyn-pill-btn" id="dynSlot1Btn" onclick="toggleDynamicsSlot('1')">
-              <span class="time">8:00<span class="dyn-long"> – 10:50</span></span>
-              <span class="room-tag"><span class="dyn-long">Room </span>16211</span>
-            </button>
-            <button class="dyn-pill-btn" id="dynSlot2Btn" onclick="toggleDynamicsSlot('2')">
-              <span class="time">11:00<span class="dyn-long"> – 1:50</span></span>
-              <span class="room-tag"><span class="dyn-long">Room </span>9201</span>
-            </button>
-          </div>
-        </div>
-
         <!-- Main Dynamic Content Container -->
         <main id="viewContainer"></main>
 
-        <!-- Subjects Legend (Week) -->
-        <div class="legend" id="legend"></div>
+        <!-- The Monday Dynamics section: at 8, at 11, or not at all -->
+        <div class="dyn-pick" id="dynPicker" hidden></div>
+
+        <!-- One course out of the timetable (Week, on a computer) -->
+        <div class="wk-courses" id="legend" hidden></div>
       </div>
     </div>
 
@@ -149,138 +131,23 @@
     </nav>
   </div>
 
-  <!-- Modals & Slide-overs -->
-  <!-- Interactive Monthly Calendar Modal -->
-  <div class="modal-overlay" id="fullMonthCalendarModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <span class="modal-title" style="display:flex;align-items:center;gap:6px;">
-          <span>📅</span><span>تقويم مواعيد الدفعة والامتحانات</span>
-        </span>
-        <button class="modal-close" onclick="closeMonthCalendarModal()" aria-label="إغلاق">×</button>
-      </div>
-      <div class="modal-body">
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;">
-          <button class="action-btn" onclick="changeCalendarMonth(-1)">◀ السابق</button>
-          <span id="calCurrentMonthName"
-            style="font-family:'JetBrains Mono';font-size:13.5px;font-weight:800;color:var(--text-main);">October
-            2026</span>
-          <button class="action-btn" onclick="changeCalendarMonth(1)">التالي ▶</button>
-        </div>
-        <div class="calendar-grid" id="fullCalendarGrid"></div>
-        <div id="calDayEventDetails"
-          style="margin-top:10px;background:var(--surface-alt);padding:10px 14px;border-radius:12px;border:1px solid var(--border);display:none;">
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Dynamics Roadmap Modal -->
-  <div class="modal-overlay" id="roadmapModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <span class="modal-title" style="display:flex;align-items:center;gap:6px;color:#8b5cf6;">
-          <span>🗺️</span><span>Dynamics Syllabus Roadmap</span>
-        </span>
-        <button class="modal-close" onclick="closeRoadmapModal()" aria-label="إغلاق">×</button>
-      </div>
-      <div class="modal-body" id="roadmapModalBody"></div>
-    </div>
-  </div>
-
-  <!-- Materials Science Roadmap Modal -->
-  <div class="modal-overlay" id="materialsRoadmapModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <span class="modal-title" style="display:flex;align-items:center;gap:6px;color:#f59e0b;">
-          <span>🗺️</span><span>Materials Science Syllabus Roadmap</span>
-        </span>
-        <button class="modal-close" onclick="closeMaterialsRoadmapModal()" aria-label="إغلاق">×</button>
-      </div>
-      <div class="modal-body" id="materialsRoadmapModalBody"></div>
-    </div>
-  </div>
-
-  <!-- Notifications Modal -->
-  <div class="modal-overlay" id="notifModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <span class="modal-title">Notices</span>
-        <button class="modal-close" onclick="closeNotifModal()" aria-label="إغلاق">×</button>
-      </div>
-      <div class="modal-body" id="notifList"></div>
-    </div>
-  </div>
-
-  <!-- Glassmorphic Session Notice & Submission Modal (Mobile Centered Viewport Portal) -->
-  <div class="modal-overlay bell-note-modal-overlay" id="bell-note-modal"
-    onclick="if(event.target===this) closeSessionNoticeModal()">
-    <div class="modal-card glass-notice-modal-card bell-note-card" id="sessionNoticeModalCard">
-      <div class="glass-notice-head" id="sessionNoticeModalHead">
-        <div style="display:flex;align-items:center;gap:12px;">
-          <div class="glass-notice-icon-box">🔔</div>
-          <div>
-            <h3 class="glass-notice-title" id="sessionNoticeModalTitle">تنبيه المادة</h3>
-            <p class="glass-notice-subtitle" id="sessionNoticeModalSubtitle">مواعيد الحضور وشروط التسليم الرسمية</p>
-          </div>
-        </div>
-        <button class="modal-close" onclick="closeSessionNoticeModal()" aria-label="Close">✕</button>
-      </div>
-      <div class="glass-notice-body" id="sessionNoticeModalBody"></div>
-    </div>
-  </div>
-  <!-- iOS PWA Install Instruction Modal -->
-  <div class="modal-overlay" id="iosInstallModal">
-    <div class="modal-card" style="max-width:440px;">
-      <div class="modal-head">
-        <span class="modal-title">تثبيت التطبيق على الآيفون (iOS)</span>
-        <button class="modal-close" onclick="closeIosInstallModal()" aria-label="إغلاق">×</button>
-      </div>
-      <div class="modal-body" style="line-height:1.6;font-size:12.5px;color:var(--text-main);">
-        <p>لتثبيت الجدول كتطبيق مستقل وسريع على جهاز الآيفون الخاص بك:</p>
-        <ol style="margin-right:20px;margin-top:8px;display:flex;flex-direction:column;gap:6px;">
-          <li>اضغط على زر المشاركة <b>Share (⎋)</b> في شريط متصفح سفاري بالأسفل.</li>
-          <li>اسحب للأعلى واختر <b>Add to Home Screen (إضافة إلى الشاشة الرئيسية)</b>.</li>
-          <li>اضغط على <b>Add (إضافة)</b> أعلى اليمين.</li>
-        </ol>
-      </div>
-    </div>
-  </div>
-
-  <!-- Floating Room Details Toast -->
-  <div class="floating-toast" id="toastBox">
-    <div class="toast-top-row">
-      <span class="toast-room-tag">
-        <span>📍</span>
-        <span id="toastRoomTitle">ROOM</span>
-      </span>
-      <span class="toast-floor-pill" id="toastFloorPill">FLOOR</span>
-    </div>
-    <div id="toastRoomBody" style="font-size:11.5px;color:var(--text-muted);font-weight:700;">Faculty of Engineering
-      Building</div>
-    <div style="display:flex;justify-content:flex-end;margin-top:2px;">
-      <a href="#" target="_blank" rel="noopener noreferrer" class="toast-maps-btn" id="toastMapsLink">
-        فتح الموقع على Google Maps ↗
-      </a>
-    </div>
-  </div>
-
   <!-- Application Logic Scripts -->
   <script src="./data.js?v=149"></script>
   <!-- Content the course teams edit at admin.mecha30.com. Only if it can't load, the older copy in defaults.js
        (no quotes around that one: sw.js saves every quoted file) -->
   <script src="/api/content.js"></script>
   <script>window.MECHA30_CONTENT_REV || document.write('<script src=./defaults.js?v=1><\/script>')</script>
-  <script src="./app.js?v=160"></script>
-  <script src="./finals.js?v=5"></script>
-  <script src="./course.js?v=4"></script>
-  <script src="./plan.js?v=1"></script>
-  <script src="./tasks.js?v=1"></script>
-  <script src="./testbank.js?v=10"></script>
+  <script src="./app.js?v=161"></script>
+  <script src="./finals.js?v=6"></script>
+  <script src="./course.js?v=5"></script>
+  <script src="./windows.js?v=1"></script>
+  <script src="./plan.js?v=2"></script>
+  <script src="./tasks.js?v=2"></script>
+  <script src="./testbank.js?v=11"></script>
   <script src="./vault.js?v=7"></script>
-  <script src="./saved.js?v=1"></script>
-  <script src="./search.js?v=1"></script>
-  <script src="./ui.js?v=12"></script>
+  <script src="./saved.js?v=2"></script>
+  <script src="./search.js?v=2"></script>
+  <script src="./ui.js?v=13"></script>
 </body>
 
 </html>

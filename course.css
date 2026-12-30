@@ -162,6 +162,22 @@ body[data-screen="quiz-guide"] .ph-title { max-width: 26ch; font-size: 28px; lin
 
 @media (prefers-reduced-motion: reduce) { .cx-course, .cx-tick i, .cx-chip, .cx-wk .chev, .cx-panel .chev { transition: none; } }
 
+/* ---------- SolidWorks hub ---------- */
+.cad .cx-main, .cad .cx-side { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.cad section { scroll-margin-top: 64px; }
+.cad-about { margin: 0; padding: 12px 16px; border-bottom: 0.5px solid var(--sep); font-size: 13.5px; line-height: 1.6; color: var(--text-muted); text-align: left; }
+.cad-key { display: flex; align-items: flex-start; gap: 12px; padding: 11px 16px; scroll-margin: 80px; }
+.cad-key + .cad-key { border-top: 0.5px solid var(--sep); }
+.cad-key kbd { flex: none; min-width: 74px; box-sizing: border-box; padding: 5px 7px; border-radius: 8px; text-align: center; font: 700 12.5px var(--font-ui); background: var(--card); box-shadow: 0 0 0 0.5px var(--border-dark), 0 1px 0 var(--border-dark); }
+.cad-key > span { flex: 1; min-width: 0; }
+.cad-key b { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.6; }
+.cad-key small { display: block; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.cad-key.is-hit { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.cad-sw { flex: none; position: relative; width: 48px; height: 29px; border-radius: 15px; background: var(--fill-2); transition: background 0.2s; }
+.cad-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 25px; height: 25px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); transition: transform 0.2s var(--ease); }
+[aria-checked="true"] > .cad-sw { background: #34C759; }
+[aria-checked="true"] > .cad-sw::after { transform: translateX(19px); }
+
 /* ---------- Today's plan (plan.js) ---------- */
 .pl .grp-h { display: flex; align-items: baseline; justify-content: space-between; }
 .pl .grp-h > span { font-size: 14px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
@@ -188,7 +204,8 @@ body[data-screen="quiz-guide"] .ph-title { max-width: 26ch; font-size: 28px; lin
 .pl-msg + .row { border-top: 0.5px solid var(--sep); }
 .pl-ask { padding: 10px 16px 14px; border-bottom: 0.5px solid var(--sep); }
 .pl-q { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.pl-q b { font-size: 15px; line-height: 1.6; }
+.pl-q b { display: block; font-size: 15px; line-height: 1.5; }
+.pl-q small { display: block; font-size: 13px; line-height: 1.6; color: var(--text-muted); text-align: left; }
 .pl-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(42px, 1fr)); gap: 7px; max-width: 420px; margin-top: 6px; }
 .pl-num { min-height: 42px; border: 0; border-radius: 13px; background: var(--fill); cursor: pointer; color: var(--text-main); font: 700 15.5px var(--font-ui); transition: transform 0.15s var(--ease); }
 .pl-num:active { transform: scale(0.94); }
@@ -238,7 +255,4 @@ button.cx-chip { border: 0; cursor: pointer; font-family: var(--font-ui); }
 .nt-t small { display: block; margin-top: 1px; font-size: 12.5px; color: var(--text-muted); }
 .nt-b { padding: 0 14px 14px; font-size: 14px; line-height: 1.75; }
 .nt-b p { margin: 0 0 4px; }
-.nt-none { margin: 0; padding: 18px 6px; text-align: center; font-size: 14.5px; color: var(--text-muted); }
-#notifList { background: var(--bg); }
-#notifList .grp-h { margin-top: 18px; }
 @media (prefers-reduced-motion: reduce) { .nt summary > .chev { transition: none; } }

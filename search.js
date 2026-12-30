@@ -100,7 +100,6 @@ const COURSE_WORDS = {
 const courseWords = (code) => `${code} ${courseOf(code).name} ${COURSE_WORDS[code] || ''}`;   // everything of a course is found by these
 const COURSE_SHORT = { 'EPE G113': 'كهربا', 'EMC G101': 'ديناميكا', 'MTH G102': 'ماث', 'MDP G111': 'رسم', 'MDP G121': 'ماتيريال', 'GEN G119': 'ماركتنج' };
 const BUILDING_WORDS = { 1: 'اعدادي', 3: 'عماره حاسبات', 7: 'الصاوي', 14: 'ميكانيكا تصميم', 17: 'ميكانيكا باور', 19: 'سيارات' };
-const FACULTY_MAP = 'https://maps.google.com/?q=Faculty+of+Engineering+Cairo+University';
 
 // The groups, in the order they come when two match as well as each other
 const FIND_GROUPS = {
@@ -173,24 +172,24 @@ function everythingToFind() {
   const dyn = { code: 'EMC G101', color: courseOf('EMC G101').hex }, mat = { code: 'MDP G121', color: courseOf('MDP G121').hex };
   const gen = { code: 'GEN G119', color: '#FF2D55' }, cad = { code: 'MDP G111', color: '#34C759' };
   const roadmap = 'course roadmap syllabus منهج خطه المنهج';
-  add({ ...dyn, kind: 'tool', icon: 'list', title: 'Dynamics roadmap', sub: 'EMC G101 · المنهج أسبوع بأسبوع', also: roadmap, lines: DYNAMICS_ROADMAP_STEPS.map((s) => `Week ${s.week} · ${s.title} · ${s.topic}`), run: () => openDynamicsRoadmapModal() });
-  add({ ...mat, kind: 'tool', icon: 'list', title: 'Materials roadmap', sub: 'MDP G121 · المنهج أسبوع بأسبوع', also: roadmap, lines: MATERIALS_ROADMAP_STEPS.map((s) => [`Week ${s.week}`, s.lecture, s.tut, s.lab].filter(Boolean).join(' · ')), run: () => openMaterialsRoadmapModal() });
+  add({ ...dyn, kind: 'tool', icon: 'list', title: 'Dynamics roadmap', sub: 'EMC G101 · المنهج أسبوع بأسبوع', also: roadmap, lines: DYNAMICS_ROADMAP_STEPS.map((s) => `Week ${s.week} · ${s.title} · ${s.topic}`), run: () => openRoadmap('EMC G101') });
+  add({ ...mat, kind: 'tool', icon: 'list', title: 'Materials roadmap', sub: 'MDP G121 · المنهج أسبوع بأسبوع', also: roadmap, lines: MATERIALS_ROADMAP_STEPS.map((s) => [`Week ${s.week}`, s.lecture, s.tut, s.lab].filter(Boolean).join(' · ')), run: () => openRoadmap('MDP G121') });
 
   const bank = 'mcq questions quiz simulator';
   add({ ...gen, kind: 'tool', icon: 'target', title: 'Test bank', sub: 'GEN G119 · كل الأسئلة بالشرح، وامتحان تجريبي', also: `${bank} final exam`, run: () => openMarketingQuizArenaModal(null, 'all') });
   Object.entries(window.TEST_BANK_CHAPTERS || {}).forEach(([n, name]) => add({
     ...gen, kind: 'tool', icon: 'target', title: `Test bank · Chapter ${n}`, sub: `GEN G119 · ${name}`, also: `${bank} ${name}`, run: () => openMarketingQuizArenaModal(null, Number(n)) }));
 
-  add({ ...cad, kind: 'tool', icon: 'sparkle', title: 'SolidWorks hub', sub: 'MDP G111 · الشيتات والفيديوهات والاختصارات', run: () => setView('cad') });
+  add({ ...cad, kind: 'tool', icon: 'sparkle', title: 'SolidWorks hub', sub: 'MDP G111 · الشيتات والفيديوهات والاختصارات', run: () => openCad() });
   SOLIDWORKS_HUB_DATA.forEach((s) => {
     const name = `${s.sheetNum}: ${s.title}`;
     const also = `${name} ${s.tagline || ''}`;
-    const open = () => { cadActiveFilter = s.id; setView('cad'); };
+    const open = () => openCad(`cad-${s.id}`);
     add({ ...cad, kind: 'sheet', step: true, icon: 'sparkle', title: name, sub: 'MDP G111 · SolidWorks hub', also, run: open });
     (s.pdfs || []).forEach((l) => addFile({ ...cad, kind: 'sheet', own: true, icon: 'pencil', title: plainTitle(l.title), sub: `MDP G111 · ${name}`, url: l.url, also }));
     (s.videos || []).forEach((l) => add({ ...cad, kind: 'video', icon: 'play', title: plainTitle(l.title), sub: `MDP G111 · ${name}`, url: l.url, also: `${also} video` }));
   });
-  SW_STREAM_DATA.forEach((s) => add({ ...cad, kind: 'cad', icon: 'zap', title: s.name, sub: `${s.key} · ${s.desc}`, also: `shortcut ${s.cmd} ${s.key} ${s.desc}`, run: () => openCadShortcut(s) }));
+  SW_STREAM_DATA.forEach((s, i) => add({ ...cad, kind: 'cad', icon: 'zap', title: s.name, sub: `${s.key} · ${s.desc}`, also: `shortcut ${s.cmd} ${s.key} ${s.desc}`, run: () => openCad(`key-${i}`) }));
 
   // Classes, while there are any
   if (!teachingEnded(new Date())) {
@@ -230,21 +229,6 @@ function everythingToFind() {
   app('archive', '#8E8E93', 'Batch 29 archive', 'ملفات السنة اللي فاتت', 'drive folder files old previous past exams درايف ارشيف قديمه سنين فاتت', ARCHIVE_BATCH29_DRIVE);
   app('cap', '#5856D6', 'Midterms hub', 'كل حاجة عن الميدترم', 'midterm exam', 'midterms.html');
   return list;
-}
-
-function openCadShortcut(s) {
-  cadActiveSearchQuery = s.cmd.toLowerCase();
-  activeInspectedCmd = s;
-  setView('cad');
-  const box = document.getElementById('cadDrawerContent');
-  if (box && box.style.display === 'none') toggleCadShortcutsDrawer();
-  if (box) box.parentElement.scrollIntoView({ block: 'start' });
-}
-
-function openNotice(id) {
-  openNotifModal();
-  const el = [...document.querySelectorAll('#notifList [data-notice]')].find((d) => d.dataset.notice === String(id));
-  if (el) { el.open = true; el.scrollIntoView({ block: 'nearest' }); }
 }
 
 /* ---------- Finding ---------- */

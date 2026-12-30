@@ -311,31 +311,90 @@ function renderTodayDeck() {
 }
 
 /* --------------------------------------------------------------------------
-   Week on a phone: one list per day instead of a grid that scrolls sideways
+   Classes. A class is one row in a list (Today, and Week's list) or one block
+   in the timetable. Tapping it anywhere opens its window (windows.js).
    -------------------------------------------------------------------------- */
+const classClick = (s) => `openSessionNoticeModal('${s.day}', ${s.start}, '${escHtml(s.code)}')`;
+const byTime = (a, b) => a.start - b.start || b.span - a.span;
+const minutesNow = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+function isOnNow(s) {
+  if (onPaper) return false;
+  const w = sessionWindow(s), m = minutesNow();
+  return s.day === classDayToday() && !s.cancelled && m >= w.start && m < w.end;
+}
+const isOverToday = (s) => s.day === classDayToday() && sessionWindow(s).end <= minutesNow();
+
+function classTags(s) {
+  const tag = (cls, text) => `<span class="wk-tag ${cls}">${text}</span>`;
+  if (s.cancelled) return tag('is-red', 'Cancelled');
+  return [
+    isOnNow(s) && tag('is-live', 'Now'),
+    s.quizBadge && isSessionBadgeVisible(s, 'quiz') && tag('is-orange', 'Quiz'),
+    s.attendance && tag('', 'Attendance')
+  ].filter(Boolean).join('');
+}
+
+// withNote: Today's list also shows how the course team's note starts
+function weekRowHtml(s, withNote) {
+  const c = courseOf(s.code);
+  const note = classNote(s);
+  const says = s.cancelled ? plainTitle(s.cancelNotice) : note ? note.title || note.lines[0] : '';
+  return `
+    <div class="wk-row ${s.cancelled ? 'is-cancelled' : ''} ${highlightedCourse && highlightedCourse !== s.code ? 'is-dim' : ''} ${isOnNow(s) ? 'is-live' : ''} ${withNote && isOverToday(s) ? 'is-over' : ''}" style="--c:${c.hex}">
+      <button type="button" class="wk-main" onclick="${classClick(s)}">
+        <span class="wk-time"><b>${TIME_STARTS[s.start]}</b><small>${TIME_ENDS[s.start + s.span - 1]}</small></span>
+        <span class="wk-bar" aria-hidden="true"></span>
+        <span class="wk-text">
+          <span class="wk-code">${escHtml(s.code)} · ${escHtml(classKind(s))}${classTags(s)}${note && !withNote ? `<span class="wk-tag is-blue">${icon('bell')}</span>` : ''}</span>
+          <span class="wk-name">${escHtml(c.name)}</span>
+          ${withNote && says ? `<span class="wk-note" dir="auto">${escHtml(says)}</span>` : ''}
+        </span>
+      </button>
+      ${s.room ? `<button type="button" class="wk-room" onclick="showRoomDetails('${escHtml(s.room)}')" aria-label="Room ${escHtml(s.room)}">${escHtml(s.room)}</button>` : ''}
+    </div>`;
+}
+
+/* Today: the classes of the day picked, the breaks between them, and where the day is now */
+function renderDailyAgenda() {
+  if (finalsTakeover()) return renderFinalsToday();
+  const list = getActiveEffectiveSessions().filter(s => s.day === activeDay).sort(byTime);
+  const final = finalOnDay(activeDay);
+  const mins = minutesNow();
+  let end = null;
+  const rows = list.map(s => {
+    const w = sessionWindow(s);
+    const free = end === null ? 0 : w.start - end;
+    const wait = fmtWait(free);
+    const between = [
+      free >= 30 ? `<div class="wk-gap">${icon('coffee')}<span>Free for ${wait.n} ${wait.u}</span></div>` : '',
+      activeDay === classDayToday() && end !== null && mins >= end && mins < w.start ? '<div class="wk-now" role="separator" aria-label="Now"></div>' : ''
+    ].join('');
+    end = Math.max(end || 0, w.end);
+    return between + weekRowHtml(s, true);
+  }).join('');
+  document.getElementById("viewContainer").innerHTML = `
+    ${final ? finalDayBannerHtml(final) : ''}
+    <div class="grp-card wk-today" id="swipeArea">${rows || `<div class="wk-empty">No classes on ${activeDay}</div>`}</div>`;
+  swipeDays(document.getElementById("swipeArea"));
+}
+
+/* Week: a timetable, or on a phone one list per day if the student prefers it */
 const phoneWeekMq = window.matchMedia("(max-width: 699px)");
-const renderWeekGrid = renderWeekMatrix;
 let weekMode = localStorage.getItem("cufe_week_mode") === "list" ? "list" : "grid";
-renderWeekMatrix = function () {
-  if (!phoneWeekMq.matches) return renderWeekGrid();
-  if (weekMode === "list") renderWeekList(); else renderWeekTable();
-};
+function renderWeek() {
+  if (weekMode === "list" && phoneWeekMq.matches && !onPaper) renderWeekList(); else renderWeekTable();
+}
+phoneWeekMq.addEventListener("change", () => { if (activeView === "week") renderWeek(); });
 function setWeekMode(m) {
   triggerHaptic("light");
   weekMode = m === "list" ? "list" : "grid";
   localStorage.setItem("cufe_week_mode", weekMode);
-  renderWeekMatrix();
+  renderWeek();
 }
 function weekModeSeg() {
   return `<div class="wk-mode">${segHtml([["grid", icon("grid") + "Timetable"], ["list", icon("list") + "List"]], weekMode, "setWeekMode")}</div>`;
 }
 
-/* A real timetable that fits a phone: five day columns, hours down the side */
-function sessionOpenAction(s) {
-  return (s.hasNotice || s.note || s.noticeData)
-    ? `openSessionNoticeModal('${s.day}', ${s.start}, '${escHtml(s.code)}')`
-    : `openCourse('${escHtml(s.code)}')`;
-}
 function layoutLanes(list) {
   // Side-by-side lanes for sessions that overlap in time
   const out = [];
@@ -358,116 +417,97 @@ function layoutLanes(list) {
   if (cluster.length) flush();
   return out;
 }
+
+// Five day columns, hours down the side. The height of an hour is --row, in the styles.
 function renderWeekTable() {
-  const container = document.getElementById("viewContainer");
-  if (!container) return;
   const all = getActiveEffectiveSessions();
   const sunday = getSundayOfActiveWeek();
   const rows = Math.min(TIME_STARTS.length, Math.max(6, ...all.map(s => s.start + s.span)));
-  const ROW = 60;
-  const now = new Date();
-  const mins = now.getHours() * 60 + now.getMinutes();
+  const mins = minutesNow();
+  const now = onPaper ? '' : classDayToday();   // a printed week has no today
   const hourLabel = i => { const h = 8 + i; return `${h > 12 ? h - 12 : h}<small>${h >= 12 ? "PM" : "AM"}</small>`; };
 
   const dated = !teachingEnded(new Date());   // after the last class it is a plan, not this week
   const head = DAYS.map(d => {
     const date = new Date(sunday); date.setDate(sunday.getDate() + d.dayIdx);
-    const today = d.full === classDayToday();
-    return `<span class="tt-day ${today ? "is-today" : ""}"><small>${d.short}</small>${dated ? `<b>${date.getDate()}</b>` : ''}</span>`;
+    return `<span class="tt-day ${d.full === now ? "is-today" : ""}"><small>${d.short}</small>${dated ? `<b>${date.getDate()}</b>` : ''}</span>`;
   }).join("");
 
   const cols = DAYS.map(d => {
-    const today = d.full === classDayToday();
+    const today = d.full === now;
     const past = isDayInPast(d.dayIdx) && !showPastDays;
-    const list = all.filter(s => s.day === d.full).sort((a, b) => a.start - b.start || b.span - a.span);
-    const blocks = layoutLanes(list).map(({ s, lane, lanes }) => {
+    const blocks = layoutLanes(all.filter(s => s.day === d.full).sort(byTime)).map(({ s, lane, lanes }) => {
       const c = courseOf(s.code);
-      const w = sessionWindow(s);
-      const live = today && mins >= w.start && mins < w.end && !s.cancelled;
-      const dim = highlightedCourse && highlightedCourse !== s.code;
       const [pre, ...rest] = String(s.code).split(" ");
-      const kind = s.isDynSec ? "Tut" : (s.group === "ALL" ? "Lec" : "Sec");
       const flags = [
-        s.quizBadge && isSessionBadgeVisible(s, "quiz") ? '<i class="tt-dot is-quiz"></i>' : "",
-        (s.hasNotice || s.note) && !s.cancelled ? '<i class="tt-dot is-note"></i>' : ""
+        s.quizBadge && !s.cancelled && isSessionBadgeVisible(s, "quiz") ? '<i class="tt-dot is-quiz"></i>' : "",
+        classNote(s) ? '<i class="tt-dot is-note"></i>' : ""
       ].join("");
-      const style = `--c:${c.hex};top:${s.start * ROW + 2}px;height:${s.span * ROW - 4}px;` +
-        `left:calc(${(100 / lanes) * lane}% + 1px);width:calc(${100 / lanes}% - 2px);`;
+      const cls = [
+        s.group === "ALL" ? "is-lec" : "is-sec", s.cancelled && "is-cancelled", isOnNow(s) && "is-live", s.span === 1 && "is-short", lanes > 1 && "is-narrow",
+        highlightedCourse && highlightedCourse !== s.code && "is-dim"
+      ].filter(Boolean).join(" ");
       return `
-        <button class="tt-block ${s.group === "ALL" ? "is-lec" : "is-sec"} ${s.cancelled ? "is-cancelled" : ""} ${live ? "is-live" : ""} ${dim ? "is-dim" : ""} ${s.span === 1 ? "is-short" : ""} ${lanes > 1 ? "is-narrow" : ""}"
-          style="${style}" onclick="${sessionOpenAction(s)}" aria-label="${escHtml(s.code)} ${escHtml(c.name)}, ${TIME_STARTS[s.start]}, room ${escHtml(s.room || "")}">
+        <button type="button" class="tt-block ${cls}" style="--c:${c.hex};--at:${s.start};--span:${s.span};--lane:${lane};--lanes:${lanes}" onclick="${classClick(s)}"
+          aria-label="${escHtml(`${s.code} ${c.name}, ${classKind(s)}, ${s.day} ${classTime(s)}${s.room ? `, room ${s.room}` : ""}${s.cancelled ? ", cancelled" : ""}`)}">
           ${flags ? `<span class="tt-flags">${flags}</span>` : ""}
-          <b>${escHtml(pre)}</b>
-          <span class="tt-num">${escHtml(rest.join(" "))}</span>
-          <span class="tt-kind">${kind}</span>
+          <span class="tt-code"><b>${escHtml(pre)}</b> <span class="tt-num">${escHtml(rest.join(" "))}</span></span>
+          <span class="tt-name">${escHtml(c.name)}</span>
+          <span class="tt-kind">${s.isDynSec ? "Tut" : s.group === "ALL" ? "Lec" : "Sec"}</span>
+          <span class="tt-more">${escHtml(classKind(s))}${classTags(s)}</span>
           ${s.room ? `<small class="tt-room">${escHtml(s.room)}</small>` : ""}
         </button>`;
     }).join("");
-    let nowLine = "";
-    if (today && mins >= 480 && mins < 480 + rows * 60) {
-      nowLine = `<span class="tt-now" style="top:${((mins - 480) / 60) * ROW}px"></span>`;
-    }
+    const nowLine = today && mins >= 480 && mins < 480 + rows * 60 ? `<span class="tt-now" style="--at:${(mins - 480) / 60}"></span>` : "";
     return `<div class="tt-col ${today ? "is-today" : ""} ${past ? "is-past" : ""}">${blocks}${nowLine}</div>`;
   }).join("");
 
-  container.innerHTML = `
+  document.getElementById("viewContainer").innerHTML = `
     ${weekModeSeg()}
-    <div class="tt" style="--row:${ROW}px;--rows:${rows}">
+    <div class="tt" style="--rows:${rows}">
       <div class="tt-head"><span class="tt-corner"></span>${head}</div>
       <div class="tt-body">
         <div class="tt-times">${Array.from({ length: rows }, (_, i) => `<span>${hourLabel(i)}</span>`).join("")}</div>
         ${cols}
       </div>
-    </div>
-    <p class="tt-hint">Tap a class for details, rooms and links</p>`;
-}
-if (phoneWeekMq.addEventListener) phoneWeekMq.addEventListener("change", () => { if (activeView === "week") renderWeekMatrix(); });
-
-function weekRowHtml(s) {
-  const c = courseOf(s.code);
-  const now = new Date();
-  const mins = now.getHours() * 60 + now.getMinutes();
-  const w = sessionWindow(s);
-  const live = s.day === classDayToday() && mins >= w.start && mins < w.end && !s.cancelled;
-  const dim = highlightedCourse && highlightedCourse !== s.code;
-  const open = sessionOpenAction(s);
-  const tags = [
-    s.cancelled ? '<span class="wk-tag is-red">Cancelled</span>' : '',
-    live ? '<span class="wk-tag is-live">Now</span>' : '',
-    s.quizBadge && isSessionBadgeVisible(s, 'quiz') ? '<span class="wk-tag is-orange">Quiz</span>' : '',
-    s.attendance && !s.cancelled ? '<span class="wk-tag">Attendance</span>' : '',
-    (s.hasNotice || s.note) && !s.cancelled ? `<span class="wk-tag is-blue">${icon('bell')}</span>` : ''
-  ].join('');
-  return `
-    <div class="wk-row ${s.cancelled ? 'is-cancelled' : ''} ${dim ? 'is-dim' : ''} ${live ? 'is-live' : ''}" style="--c:${c.hex}">
-      <button class="wk-main" onclick="${open}">
-        <span class="wk-time"><b>${TIME_STARTS[s.start]}</b><small>${TIME_ENDS[s.start + s.span - 1]}</small></span>
-        <span class="wk-bar" aria-hidden="true"></span>
-        <span class="wk-text">
-          <span class="wk-code">${escHtml(s.code)} · ${s.isDynSec ? 'Tutorial' : (s.group === 'ALL' ? 'Lecture' : 'Section')}${tags}</span>
-          <span class="wk-name">${escHtml(c.name)}</span>
-        </span>
-      </button>
-      <button class="wk-room" onclick="showRoomDetails('${escHtml(s.room)}')" aria-label="Room ${escHtml(s.room)}">${escHtml(s.room || '—')}</button>
     </div>`;
 }
 
 function renderWeekList() {
-  const container = document.getElementById("viewContainer");
-  if (!container) return;
   const all = getActiveEffectiveSessions();
   const sunday = getSundayOfActiveWeek();
-  container.innerHTML = weekModeSeg() + `<div class="wk-list">${DAYS.map(d => {
-    const list = all.filter(s => s.day === d.full).sort((a, b) => a.start - b.start);
+  document.getElementById("viewContainer").innerHTML = weekModeSeg() + `<div class="wk-list">${DAYS.map(d => {
+    const list = all.filter(s => s.day === d.full).sort(byTime);
     const date = new Date(sunday); date.setDate(sunday.getDate() + d.dayIdx);
     const isToday = d.full === classDayToday();
-    const past = isDayInPast(d.dayIdx);
     return `
-      <section class="wk-day ${isToday ? 'is-today' : ''} ${past ? 'is-past' : ''}">
+      <section class="wk-day ${isDayInPast(d.dayIdx) ? 'is-past' : ''}">
         <h3 class="wk-h"><span>${d.full}</span>${teachingEnded(new Date()) ? '' : `<small>${date.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}</small>`}${isToday ? '<em>Today</em>' : ''}</h3>
-        <div class="grp-card">${list.length ? list.map(weekRowHtml).join('') : '<div class="wk-empty">No classes</div>'}</div>
+        <div class="grp-card">${list.length ? list.map(s => weekRowHtml(s)).join('') : '<div class="wk-empty">No classes</div>'}</div>
       </section>`;
   }).join('')}</div>`;
+}
+
+/* Under the timetable on a computer: pick one course out of it */
+function renderLegend() {
+  const legend = document.getElementById("legend");
+  legend.hidden = activeView !== "week";
+  legend.innerHTML = legend.hidden ? '' : Object.entries(COURSES).map(([code, c]) => `
+    <button type="button" aria-pressed="${highlightedCourse === code}" onclick="toggleHighlight('${escHtml(code)}')" style="--c:${c.hex}"><i></i><b>${escHtml(code)}</b> ${escHtml(c.name)}</button>`).join('');
+}
+
+/* The Monday Dynamics section: a class some students go to, at one of two times */
+const dynSlotItems = () => [['none', 'None'], ...Object.entries(MONDAY_DYNAMICS_SLOTS).map(([k, s]) => [k, `${TIME_STARTS[s.start].replace(/^0/, '')} · ${escHtml(s.room)}`])];
+function setDynamicsSlot(k) {
+  triggerHaptic("light");
+  selectedDynamicsSlot = k === 'none' ? null : k;
+  if (selectedDynamicsSlot) localStorage.setItem("cufe_dyn_slot", k); else localStorage.removeItem("cufe_dyn_slot");
+  render(true);
+}
+function renderDynamicsPicker() {
+  const box = document.getElementById("dynPicker");
+  box.hidden = !(activeView === 'week' || (activeView === 'day' && activeDay === 'Monday' && !finalsTakeover()));
+  box.innerHTML = box.hidden ? '' : `<span>Monday Dynamics section</span>${segHtml(dynSlotItems(), selectedDynamicsSlot || 'none', 'setDynamicsSlot')}`;
 }
 
 /* --------------------------------------------------------------------------
@@ -489,12 +529,6 @@ function segHtml(items, current, fn) {
     <button role="radio" aria-checked="${v === current}" class="${v === current ? 'active' : ''}" onclick="${fn}('${v}')">${label}</button>`).join('')}</div>`;
 }
 
-function setDynamicsSlot(k) {
-  triggerHaptic("light");
-  selectedDynamicsSlot = k === 'none' ? null : k;
-  render();
-}
-
 function renderMoreScreen() {
   const container = document.getElementById("viewContainer");
   if (!container) return;
@@ -512,9 +546,9 @@ function renderMoreScreen() {
       </section>
 
       <section class="grp">
-        <h3 class="grp-h">Dynamics · Monday</h3>
+        <h3 class="grp-h">Monday Dynamics section</h3>
         <div class="grp-card pad">
-          ${segHtml([['none', 'Default'], ['1', '8:00 · 16211'], ['2', '11:00 · 9201']], selectedDynamicsSlot || 'none', 'setDynamicsSlot')}
+          ${segHtml(dynSlotItems(), selectedDynamicsSlot || 'none', 'setDynamicsSlot')}
           <p class="grp-note">لو بتحضر سكشن الديناميكا التبادلي يوم الاتنين، اختار ميعادك.</p>
         </div>
       </section>
@@ -571,7 +605,7 @@ function goBack() {
   else setView(VIEW_PARENT[activeView] || 'day');
 }
 
-const LAYERS = '.modal-overlay.open, #search, #vault, #marketingQuiz2Modal, #vaultGate';
+const LAYERS = '#win.open, #search, #vault, #marketingQuiz2Modal, #vaultGate';
 const layerCount = () => document.querySelectorAll(LAYERS).length;
 
 // Close the one on top the way its own button does, so an exam can still ask first
@@ -583,18 +617,12 @@ function closeTopLayer() {
   if (inner) inner.click();
   else if (el.id === 'marketingQuiz2Modal') window.closeMarketingQuiz2Modal();
   else {
-    const x = el.querySelector('.v-gate-cancel, [data-go="close"], .modal-close');
-    if (x) x.click(); else el.classList.remove('open');
+    el.querySelector('.v-gate-cancel, [data-go="close"]').click();
   }
 }
 
-function closeLayers() {
-  document.querySelectorAll('.modal-overlay.open').forEach(el => {
-    const x = el.querySelector('.modal-close');
-    if (x) x.click();
-    el.classList.remove('open');
-  });
-}
+// A link inside the window goes to another screen
+function closeLayers() { closeWindow(); }
 
 // Keep the history entry in step with what is open
 function syncLayers() {
@@ -626,7 +654,7 @@ function watchHistory() {
   window.addEventListener('popstate', onHistoryMove);
   const seen = new MutationObserver(syncLayers);
   seen.observe(document.body, { childList: true });
-  document.querySelectorAll('.modal-overlay').forEach(el => seen.observe(el, { attributes: true, attributeFilter: ['class'] }));
+  seen.observe(buildWindow(), { attributes: true, attributeFilter: ['class'] });
 }
 
 /* --------------------------------------------------------------------------

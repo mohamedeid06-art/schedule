@@ -97,9 +97,9 @@ function planWhy(plan) {
 function planAskHtml(code) {
   const chip = (n, text, cls, label) => `<button type="button" class="${cls}" data-upto="${n}" data-code="${escHtml(code)}"${label ? ` aria-label="${label}"` : ''}>${text}</button>`;
   return `
-    <div class="pl-ask" dir="rtl">
-      <div class="pl-q"><b>خلصت لحد Week كام في <bdi>${escHtml(code)}</bdi>؟</b>${chip(0, 'لسه هبدأ', 'pl-link')}</div>
-      <div class="pl-nums" dir="ltr">${courseWeeks(code).map((g) => weekNum(g.week)).map((n) => chip(n, n, 'pl-num', `Week ${n}`)).join('')}</div>
+    <div class="pl-ask">
+      <div class="pl-q"><span><b>Where are you in ${escHtml(code)}?</b><small dir="rtl">دوس على آخر أسبوع خلصته</small></span>${chip(0, 'Not started', 'pl-link')}</div>
+      <div class="pl-nums">${courseWeeks(code).map((g) => weekNum(g.week)).map((n) => chip(n, n, 'pl-num', `Week ${n}`)).join('')}</div>
     </div>`;
 }
 
@@ -142,9 +142,9 @@ function planCardHtml() {
   if (finished) {
     foot = `
       <div class="pl-foot is-done" dir="rtl"><p><b>خلصت خطة النهارده.</b> ${more ? 'عندك وقت؟ زوّد شوية، أو ارتاح.' : 'مفيش حاجة تانية فاضلة على الموقع.'}</p>
-        ${more ? '<button type="button" class="cx-chip is-main" data-planmore><span>زوّد كمان</span></button>' : ''}</div>`;
+        ${more ? '<button type="button" class="cx-chip is-main" data-planmore><span>Add more</span></button>' : ''}</div>`;
   } else if (total) {
-    foot = `<div class="pl-foot" dir="rtl"><p>${escHtml(planWhy(plan))}</p>${ask && !planEdit ? '' : planUndo ? '<button type="button" class="pl-link" data-planundo>تراجع</button>' : `<button type="button" class="pl-link" data-planedit>${planEdit ? 'إلغاء' : 'عدّل'}</button>`}</div>`;
+    foot = `<div class="pl-foot" dir="rtl"><p>${escHtml(planWhy(plan))}</p>${ask && !planEdit ? '' : planUndo ? '<button type="button" class="pl-link" data-planundo>Undo</button>' : `<button type="button" class="pl-link" data-planedit>${planEdit ? 'Cancel' : 'Edit'}</button>`}</div>`;
   }
 
   return `

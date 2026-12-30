@@ -21,6 +21,11 @@ const topicOf = (s) => plainTitle(s)
   .replace(/^lecture\s+\d+\s*:\s*/i, '');
 const weekName = (g) => plainTitle(g.week_label || g.week).replace(/\bweek\s*0*(\d+)/i, 'Week $1').replace(/\s*•\s*/g, ' · ');
 const textLines = (s) => String(s || '').split('\n').map((l) => l.replace(/^\s*[•\-]\s*/, '').trim()).filter(Boolean);
+// Which way a sentence runs: an Arabic one often starts with an English name, so the first letter doesn't tell
+const dirOf = (text) => {
+  const count = (re) => (String(text).match(re) || []).length;
+  return count(/[\u0620-\u064a]/g) * 1.5 > count(/[a-z]/gi) ? 'rtl' : 'ltr';
+};
 const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 // The same Drive file or folder is linked with different endings
@@ -245,7 +250,7 @@ function weekBodyHtml(g) {
         <b>${s.kind}</b>
         ${s.key === 'sheet' ? `<p class="cx-title" dir="auto">${escHtml(s.title)}</p>` : ''}
         ${s.links.length ? `<div class="cx-chips">${s.links.map((l, i) => chipHtml(l, i === 0)).join('')}</div>` : ''}
-        ${s.note ? `<p class="cx-note" dir="auto">${escHtml(plainTitle(s.note))}</p>` : ''}
+        ${s.note ? `<p class="cx-note" dir="${dirOf(s.note)}">${escHtml(plainTitle(s.note))}</p>` : ''}
         ${s.key === 'lecture' && (g.lecture_videos || []).length ? `<div class="cx-vids">${g.lecture_videos.map((v) => `
           <a class="cx-vid" ${linkAttrs(v.url)}>${icon('play')}<span dir="auto">${escHtml(plainTitle(v.title))}</span></a>`).join('')}</div>` : ''}
       </div>
@@ -254,17 +259,17 @@ function weekBodyHtml(g) {
   const videos = (g.playlists || []).length ? `
     <div class="cx-part">
       <h4>Videos</h4>
-      ${g.practice ? `<p class="cx-note" dir="auto">${escHtml(plainTitle(g.practice))}</p>` : ''}
+      ${g.practice ? `<p class="cx-note" dir="${dirOf(g.practice)}">${escHtml(plainTitle(g.practice))}</p>` : ''}
       <div class="cx-vids">${g.playlists.map((v, i) => `
         <div class="cx-vrow">
           <a class="cx-vid" ${linkAttrs(v.url)}>${icon('play')}<span dir="auto">${escHtml(plainTitle(v.title))}${v.note ? `<small dir="auto">${escHtml(plainTitle(v.note))}</small>` : ''}</span></a>
           ${tickHtml(g, 'v' + i, 'Watched')}
         </div>`).join('')}</div>
-    </div>` : g.practice ? `<div class="cx-part"><h4>Practice</h4><p class="cx-note" dir="auto">${escHtml(plainTitle(g.practice))}</p></div>` : '';
+    </div>` : g.practice ? `<div class="cx-part"><h4>Practice</h4><p class="cx-note" dir="${dirOf(g.practice)}">${escHtml(plainTitle(g.practice))}</p></div>` : '';
 
   const m = g.minutes || {};
   const notes = [
-    m.covered && ['اتشرح', m.covered], m.remaining && ['لسه', m.remaining], m.the && ['THE', m.the],
+    m.covered && ['Covered', m.covered], m.remaining && ['Not yet', m.remaining], m.the && ['THE', m.the],
     g.status_note && ['', g.status_note],
     ...(g.important_notes || []).map((n) => ['', n])
   ].filter(Boolean);
@@ -272,7 +277,7 @@ function weekBodyHtml(g) {
     new Set(weekSteps(g).flatMap((s) => s.links.map((l) => linkId(l.url)))));
 
   return `
-    ${notes.length ? `<ul class="cx-notes cx-how">${notes.map(([k, t]) => `<li dir="auto">${k ? `<b>${k}:</b> ` : ''}${escHtml(plainTitle(t))}</li>`).join('')}</ul>` : ''}
+    ${notes.length ? `<ul class="cx-notes cx-how">${notes.map(([k, t]) => `<li dir="${dirOf(t)}">${k ? `<b>${k}:</b> ` : ''}${escHtml(plainTitle(t))}</li>`).join('')}</ul>` : ''}
     ${steps}
     ${reads.length ? `<div class="cx-part"><h4>Summaries</h4><div class="cx-chips">${reads.map((r) => chipHtml({ url: r.url, label: plainTitle(r.title), icon: 'book' })).join('')}</div></div>` : ''}
     ${videos}`;
@@ -320,17 +325,16 @@ function panelHtml(id, ic, color, title, sub, body) {
     </details>`;
 }
 
-const linesHtml = (lines) => `<ul class="cx-notes">${lines.map((l) => `<li dir="auto">${escHtml(plainTitle(l))}</li>`).join('')}</ul>`;
+const linesHtml = (lines) => `<ul class="cx-notes">${lines.map((l) => `<li dir="${dirOf(l)}">${escHtml(plainTitle(l))}</li>`).join('')}</ul>`;
 
 function courseTools(code) {
   const rows = [];
   if (code === 'GEN G119') {
     rows.push(rowHtml({ icon: 'target', color: '#FF2D55', title: 'Test bank', sub: 'كل الأسئلة بالشرح، وامتحان تجريبي', onclick: "openMarketingQuizArenaModal(null, 'all')" }));
   }
-  if (code === 'MDP G111') rows.push(rowHtml({ icon: 'sparkle', color: '#34C759', title: 'SolidWorks hub', sub: 'رسومات الشيتات والفيديوهات والاختصارات', onclick: "setView('cad')" }));
+  if (code === 'MDP G111') rows.push(rowHtml({ icon: 'sparkle', color: '#34C759', title: 'SolidWorks hub', sub: 'رسومات الشيتات والفيديوهات والاختصارات', onclick: 'openCad()' }));
   courseWeeks(code).filter((g) => g.tool).forEach((g) => rows.push(linkRow({ url: g.tool.url || g.tool.link, title: g.tool.title, sub: g.tool.desc || g.tool.description }, 'grid', '#5856D6')));
-  if (code === 'EMC G101') rows.push(rowHtml({ icon: 'list', color: '#5856D6', title: 'Course roadmap', sub: 'المنهج أسبوع بأسبوع', onclick: 'openDynamicsRoadmapModal()' }));
-  if (code === 'MDP G121') rows.push(rowHtml({ icon: 'list', color: '#FF9500', title: 'Course roadmap', sub: 'المنهج أسبوع بأسبوع', onclick: 'openMaterialsRoadmapModal()' }));
+  if (code === 'EMC G101' || code === 'MDP G121') rows.push(rowHtml({ icon: 'list', color: '#5856D6', title: 'Course roadmap', sub: 'المنهج أسبوع بأسبوع', onclick: `openRoadmap('${code}')` }));
   return rows.join('');
 }
 
@@ -394,7 +398,7 @@ function renderCourseScreen() {
             <h3 class="grp-h">Tips from the batch</h3>
             <div class="grp-card pad cx-tips ${courseOpen.has('tips') ? 'is-open' : ''}">
               ${linesHtml(x.tips)}
-              <button type="button" class="cx-more" data-more>اقرا الكل</button>
+              <button type="button" class="cx-more" data-more>Read all</button>
             </div>
           </section>` : ''}
         ${tools ? `<section class="cx-d"><h3 class="grp-h">Practice and tools</h3><div class="grp-card">${tools}</div></section>` : ''}
@@ -487,11 +491,98 @@ function renderStudyScreen() {
     <section class="grp cx-also">
       <h3 class="grp-h">Everything else</h3>
       <div class="grp-card">
-        ${rowHtml({ icon: 'sparkle', color: '#34C759', title: 'SolidWorks hub', sub: 'شيتات الرسم وفيديوهاتها', onclick: "setView('cad')" })}
+        ${rowHtml({ icon: 'sparkle', color: '#34C759', title: 'SolidWorks hub', sub: 'شيتات الرسم وفيديوهاتها', onclick: 'openCad()' })}
         ${linkRow({ url: MAIN_SEMESTER_DRIVE, title: 'Batch 30 drive', sub: 'كل ملفات الترم' }, 'folder', '#0A84FF')}
         ${linkRow({ url: ARCHIVE_BATCH29_DRIVE, title: 'Batch 29 archive', sub: 'ملفات السنة اللي فاتت' }, 'archive', '#8E8E93')}
       </div>
     </section>`;
+}
+
+/* ---------- SolidWorks hub (#cad): the sheets of MDP G111 ---------- */
+
+const SW_STREAM_DATA = [
+  { key: 'A', name: 'قوس مماس فوري (Tangent Arc)', cmd: 'Tangent Arc', desc: 'وأنت بترسم Line، اضغط A هيقلب القلم لقوس مماس على طول بدون ما تخرج من الأمر.' },
+  { key: 'Ctrl+8', name: 'الرؤية في وشك (Normal To)', cmd: 'Normal To', desc: 'يخلي السطح المختار عمودي ومباشر أمام عينك للرسم.' },
+  { key: 'Shift', name: 'أقصى بُعد لدائرة (Max Distance)', cmd: 'Max Dimension', desc: 'علق إيدك على Shift وكليك على محيط الدائرتين، هيقيس أبعد نقطة فوراً بدون خطوط سنتر.' },
+  { key: 'F', name: 'الموديل تاه في الشاشة؟ (Zoom Fit)', cmd: 'Zoom to Fit', desc: 'يجيب الموديل كامل في نص الشاشة بضغطة واحدة.' },
+  { key: 'Alt+Drag', name: 'تجميع ذكي (Smart Mate)', cmd: 'Smart Mate', desc: 'في التجميع: اسحب حافة دائرية لمسمار أو جلبة مع Alt وارميها في الثقب لعمل قيدين معاً.' },
+  { key: 'S', name: 'شريط الأوامر السريع (Shortcut Bar)', cmd: 'Shortcut Bar', desc: 'يفتح قائمة أوامر سريعة تحت مكان الماوس مباشرة.' },
+  { key: 'Tab', name: 'إخفاء قطعة في التجميع', cmd: 'Hide Component', desc: 'حط الماوس على القطعة ودوس Tab تخفيها في ثانية.' },
+  { key: 'Ctrl+Drag', name: 'نسخ سريع (Duplicate)', cmd: 'Copy Component', desc: 'اسحب البارت مع Ctrl يعمل منه نسخة ثانية فوراً.' },
+  { key: 'Ctrl+7', name: 'المنظور الأيزومتري (Isometric)', cmd: 'Isometric View', desc: 'يرجع زاوية الرؤية للوضع القياسي 3D.' },
+  { key: 'D', name: 'زرار الصح والإلغاء تحت الماوس', cmd: 'Confirmation Corner', desc: 'يجيب علامة الصح الخضراء والـ Cancel لمكان الماوس مباشرة.' },
+  { key: 'Ctrl+Q', name: 'تحديث جبري للشجرة (Force Rebuild)', cmd: 'Force Rebuild', desc: 'إعادة قراءة وحساب كافة أسطر الشجرة بالكامل لحل أخطاء التحديث الغريبة.' },
+  { key: 'E', name: 'تحديد الحواف فقط (Filter Edges)', cmd: 'Filter Edges', desc: 'يقفل التحديد على الحواف لتجنب اختيار الأسطح بالخطأ أثناء عمل Fillet.' }
+];
+const SW_SHORTCUTS_PDF = 'https://drive.google.com/file/d/1L3sQoOHH1M2o57PDNMIqmAp0c1gEEOrD/view?usp=drivesdk';
+
+let cadFocus = '';         // the sheet or the shortcut to bring into view
+let screenWakeLock = null;
+
+function openCad(focus) {
+  closeLayers();
+  cadFocus = focus || '';
+  if (cadFocus.startsWith('key-')) courseOpen.add('shortcuts');
+  setView('cad');
+}
+
+function renderCadScreen() {
+  const box = document.getElementById('viewContainer');
+  const c = courseOf('MDP G111');
+  const sheets = SOLIDWORKS_HUB_DATA.map((s) => `
+    <section id="cad-${escHtml(s.id)}">
+      <h3 class="grp-h">${escHtml(s.sheetNum)} · ${escHtml(plainTitle(s.title))}</h3>
+      <div class="grp-card">
+        ${s.tagline ? `<p class="cad-about" dir="auto">${escHtml(plainTitle(s.tagline))}</p>` : ''}
+        ${(s.pdfs || []).map((l) => linkRow({ ...l, sub: 'Drawing' }, 'pencil', c.hex)).join('')}
+        ${(s.videos || []).map((l) => linkRow({ ...l, sub: l.isSpecial ? 'Exam tips' : 'Video' }, 'play', l.isSpecial ? '#FF9500' : '#FF3B30')).join('')}
+      </div>
+    </section>`).join('');
+  const keys = SW_STREAM_DATA.map((k, i) => `
+    <div class="cad-key" id="key-${i}"><kbd>${escHtml(k.key)}</kbd><span><b>${escHtml(k.cmd)}</b><small dir="rtl">${escHtml(k.desc)}</small></span></div>`).join('');
+  box.innerHTML = `
+    <div class="cx cad" style="--c:${c.hex}">
+      <div class="cx-main">${sheets}</div>
+      <div class="cx-side">
+        <section>
+          <h3 class="grp-h">In the lab</h3>
+          <div class="grp-card">
+            ${'wakeLock' in navigator ? `<button type="button" class="row" role="switch" aria-checked="${!!screenWakeLock}" id="cadAwake" onclick="toggleScreenWakeLock()">
+              <span class="row-ic" style="--ic:#FF9500">${icon('today')}</span>
+              <span class="row-t"><span>Keep the screen on</span><small>عشان الرسمة متطفيش وانت شغّال عليها</small></span>
+              <i class="cad-sw" aria-hidden="true"></i>
+            </button>` : ''}
+            ${panelHtml('shortcuts', 'zap', '#5856D6', 'Shortcuts', `${SW_STREAM_DATA.length} keys that save time`, keys)}
+            ${linkRow({ url: SW_SHORTCUTS_PDF, title: 'Shortcuts summary', sub: 'PDF على درايف الدفعة' }, 'doc', '#0A84FF')}
+            ${rowHtml({ icon: 'study', color: c.hex, title: 'Course page', sub: 'المحاضرات والأسابيع والملفات', onclick: "openCourse('MDP G111')" })}
+          </div>
+        </section>
+      </div>
+    </div>`;
+  const el = cadFocus && document.getElementById(cadFocus);
+  cadFocus = '';
+  if (el) requestAnimationFrame(() => {
+    el.scrollIntoView({ block: el.matches('.cad-key') ? 'center' : 'start' });
+    if (el.matches('.cad-key')) el.classList.add('is-hit');
+  });
+}
+
+async function toggleScreenWakeLock() {
+  triggerHaptic('light');
+  const show = () => {
+    const row = document.getElementById('cadAwake');
+    if (row) row.setAttribute('aria-checked', String(!!screenWakeLock));
+    return row;
+  };
+  if (screenWakeLock) { await screenWakeLock.release(); return; }
+  try {
+    screenWakeLock = await navigator.wakeLock.request('screen');
+    screenWakeLock.addEventListener('release', () => { screenWakeLock = null; show(); });
+    show();
+  } catch (e) {
+    const row = show();
+    if (row) row.querySelector('small').textContent = 'المتصفح رفض. ممكن البطارية على وضع التوفير.';
+  }
 }
 
 /* ---------- Getting there ---------- */
@@ -527,6 +618,6 @@ document.addEventListener('click', (e) => {
 // Remember which panels are open ("toggle" does not bubble)
 document.addEventListener('toggle', (e) => {
   const id = e.target.dataset && e.target.dataset.panel;
-  if (!id || activeView !== 'course') return;
+  if (!id || !['course', 'cad'].includes(activeView)) return;
   if (e.target.open) courseOpen.add(id); else courseOpen.delete(id);
 }, true);

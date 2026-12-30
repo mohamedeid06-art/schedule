@@ -1,23 +1,18 @@
 /* ==========================================================================
-   CUFE Mechanical Engineering — Batch 30 Application Logic Engine (Part 1 / 2)
+   ME1 · Batch 30: the data behind the screens, routing, appearance and start-up
    ========================================================================== */
 
 // Global Application State
 let activeView = "day";
 let activeGroup = localStorage.getItem("cufe_active_group") || "ME1-01";
 let highlightedCourse = null;
-let selectedDynamicsSlot = null;
+let selectedDynamicsSlot = localStorage.getItem("cufe_dyn_slot");   // the Monday section, if the student goes to one
 
-// Tasks Hub State
-let activeTaskFilter = 'all';
-let isFocusModeActive = false;
-let tasksSearchQuery = '';
 let completedTasks = JSON.parse(localStorage.getItem("cufe_completed_tasks") || "[]");
 
 // Subject-based Hub State (persisted)
 let quizChecklistState = JSON.parse(localStorage.getItem("cufe_quiz_checklists") || "{}");
 let activeQuizGuideId = null;
-let calViewDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1); // current month
 
 // Weekly Guide State
 let WEEKLY_GUIDE_DATA = typeof DEFAULT_WEEKLY_GUIDES !== 'undefined' ? [...DEFAULT_WEEKLY_GUIDES] : [];
@@ -73,15 +68,6 @@ function isDayInPast(dayIdx) {
   return dayIdx < jsDay;
 }
 
-function openSafeDriveLink(url) {
-  if (!url || url === "undefined" || url === "") {
-    alert("الرابط غير متوفر حالياً، جاري تحديثه قريباً!");
-    return;
-  }
-  triggerHaptic("light");
-  window.open(url, '_blank', 'noopener,noreferrer');
-}
-
 function calculateActualAcademicWeek() {
   const now = new Date();
   const todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -110,177 +96,6 @@ function getActiveEffectiveSessions() {
   }
   return baseSessions;
 }
-
-function toggleDynamicsSlot(slotKey) {
-  triggerHaptic("light");
-  selectedDynamicsSlot = (selectedDynamicsSlot === slotKey) ? null : slotKey;
-  render();
-}
-
-function updateDynamicsBannerUI() {
-  const banner = document.getElementById("dynamicsSwitcherBanner");
-  if (!banner) return;
-  const showBanner = ((activeView === 'week') || (activeView === 'day' && activeDay === 'Monday'));
-  banner.style.display = showBanner ? 'flex' : 'none';
-
-  ['1', '2'].forEach(k => {
-    const btn = document.getElementById(`dynSlot${k}Btn`);
-    if (btn) btn.className = `dyn-pill-btn ${selectedDynamicsSlot === k ? 'active' : ''}`;
-  });
-
-  const slot3Btn = document.getElementById("dynSlot3Btn");
-  if (slot3Btn) slot3Btn.style.display = "none";
-}
-
-let toastTimer;
-function showRoomDetails(roomCode) {
-  triggerHaptic("heavy");
-  const roomMeta = ROOM_INFO[roomCode];
-  const box = document.getElementById("toastBox");
-  if (!box) return;
-  
-  if (roomMeta) {
-    document.getElementById("toastRoomTitle").textContent = roomCode;
-    document.getElementById("toastFloorPill").textContent = roomMeta.floor.toUpperCase();
-    document.getElementById("toastRoomBody").textContent = `${roomMeta.name} — ${roomMeta.hall}`;
-    const mapLink = BUILDING_MAP_URLS[roomMeta.bldg] || "https://maps.google.com/?q=Faculty+of+Engineering+Cairo+University";
-    document.getElementById("toastMapsLink").setAttribute("href", mapLink);
-  } else {
-    document.getElementById("toastRoomTitle").textContent = roomCode;
-    document.getElementById("toastFloorPill").textContent = "FACULTY";
-    document.getElementById("toastRoomBody").textContent = "Faculty of Engineering · Giza Campus";
-    document.getElementById("toastMapsLink").setAttribute("href", "https://maps.google.com/?q=Faculty+of+Engineering+Cairo+University");
-  }
-
-  box.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => box.classList.remove("show"), 6000);
-}
-
-function openDynamicsRoadmapModal() {
-  triggerHaptic("heavy");
-  const modal = document.getElementById("roadmapModal");
-  const body = document.getElementById("roadmapModalBody");
-  const currentAcademicWk = calculateActualAcademicWeek();
-
-  body.innerHTML = `
-    <div style="font-size:12px;color:var(--text-muted);line-height:1.5;direction:rtl;text-align:right;">
-      الخريطة الزمنية الرسمية لمقرر الديناميكا المستوية (EMC G101) مقسمة أسبوع بأسبوع، بالتسليمات ومواعيد الامتحانات.
-    </div>
-
-    <div style="display:flex;justify-content:space-between;align-items:center;background:var(--surface-alt);padding:8px 12px;border-radius:10px;border:1px solid var(--border);margin-top:4px;">
-      <span style="font-size:11px;font-weight:700;color:var(--text-muted);">الأسبوع الأكاديمي الحالي:</span>
-      <span style="font-family:'JetBrains Mono';font-size:11.5px;font-weight:800;color:#8b5cf6;">Week ${currentAcademicWk}</span>
-    </div>
-
-    <div class="roadmap-timeline">
-      ${DYNAMICS_ROADMAP_STEPS.map(step => {
-        const isPast = step.status === 'completed' || step.week < currentAcademicWk;
-        const isCurrent = step.status === 'active' || (step.week === currentAcademicWk && step.status !== 'completed');
-        const stateClass = isPast ? 'is-done' : (isCurrent ? 'is-current' : '');
-
-        return `
-          <div class="roadmap-step ${stateClass}" style="--step-color: #8b5cf6; --step-glow: #a78bfa;">
-            <div class="roadmap-step-indicator">
-              <div class="roadmap-step-circle">${isPast ? '✓' : step.week}</div>
-              <div class="roadmap-step-line"></div>
-            </div>
-            <div class="roadmap-step-card" style="${step.badge ? 'border-color:#ea580c;background:rgba(234,88,12,0.06);' : ''}">
-              <div class="roadmap-step-head">
-                <span class="roadmap-week-tag" style="${step.badge ? 'color:#ea580c;' : ''}">WEEK ${step.week} ${isCurrent ? '• 📍 أنت هنا' : ''}</span>
-                <span class="roadmap-date-tag">${step.date}</span>
-              </div>
-              <div class="roadmap-topic-title" style="${step.badge ? 'color:#ea580c;font-weight:800;' : ''}">${step.title}</div>
-              ${step.topic ? `<div style="font-size:11px;color:var(--text-muted);margin-top:2px;line-height:1.4;">${step.topic}</div>` : ''}
-              ${(step.slides || step.badge || (step.the && step.the !== '—')) ? `
-                <div class="roadmap-sub-row" style="margin-top:6px;">
-                  ${step.slides && step.slides !== '-' ? `
-                    <div class="roadmap-sub-item">
-                      <span class="roadmap-sub-badge" style="color:#8b5cf6;border-color:rgba(139,92,246,0.3);">Slides</span>
-                      <span>${step.slides}</span>
-                    </div>
-                  ` : ''}
-                  ${step.badge ? `<span class="roadmap-the-badge" style="color:#ea580c;background:rgba(234,88,12,0.12);border:1px solid rgba(234,88,12,0.3);">🎯 ${step.badge}</span>` : ''}
-                  ${step.the && step.the !== '—' ? `<span class="roadmap-the-badge">⚡ ${step.the}</span>` : ''}
-                </div>
-              ` : ''}
-            </div>
-          </div>
-        `;
-      }).join("")}
-    </div>
-
-    <a href="https://docs.google.com/spreadsheets/d/${DYNAMICS_MASTER_SHEET_ID}/edit#gid=807310814" target="_blank" rel="noopener noreferrer" class="capsule-link-btn dyn-theme" style="margin-top:6px;">
-      <span>📊 فتح شيت جدول المحاضرات المباشر لجوجل</span>
-      <span>↗</span>
-    </a>
-  `;
-
-  modal.classList.add("open");
-}
-
-function closeRoadmapModal() { document.getElementById("roadmapModal").classList.remove("open"); }
-document.getElementById("roadmapModal").addEventListener("click", e => { if (e.target.id === "roadmapModal") closeRoadmapModal(); });
-
-function openMaterialsRoadmapModal() {
-  triggerHaptic("heavy");
-  const modal = document.getElementById("materialsRoadmapModal");
-  const body = document.getElementById("materialsRoadmapModalBody");
-  const currentAcademicWk = calculateActualAcademicWeek();
-
-  body.innerHTML = `
-    <div style="font-size:12px;color:var(--text-muted);line-height:1.5;direction:rtl;text-align:right;">
-      الخريطة الرسمية لمقرر علم المواد (MDP G121) متضمنة المحاضرات والسكاشن وتجارب المعمل (Lab) والميدتيرم أسبوع بأسبوع.
-    </div>
-
-    <div style="display:flex;justify-content:space-between;align-items:center;background:var(--surface-alt);padding:8px 12px;border-radius:10px;border:1px solid var(--border);margin-top:4px;">
-      <span style="font-size:11px;font-weight:700;color:var(--text-muted);">الأسبوع الأكاديمي الحالي:</span>
-      <span style="font-family:'JetBrains Mono';font-size:11.5px;font-weight:800;color:#f59e0b;">Week ${currentAcademicWk}</span>
-    </div>
-
-    <div class="roadmap-timeline">
-      ${MATERIALS_ROADMAP_STEPS.map(step => {
-        const isPast = step.week < currentAcademicWk;
-        const isCurrent = step.week === currentAcademicWk;
-        const stateClass = isPast ? 'is-done' : (isCurrent ? 'is-current' : '');
-
-        return `
-          <div class="roadmap-step ${stateClass}" style="--step-color: #f59e0b; --step-glow: #fbbf24;">
-            <div class="roadmap-step-indicator">
-              <div class="roadmap-step-circle">${isPast ? '✓' : step.week}</div>
-              <div class="roadmap-step-line"></div>
-            </div>
-            <div class="roadmap-step-card" style="${step.isMidterm ? 'border-color:#ea580c;background:rgba(234,88,12,0.06);' : ''}">
-              <div class="roadmap-step-head">
-                <span class="roadmap-week-tag" style="${step.isMidterm ? 'color:#ea580c;' : ''}">WEEK ${step.week}${isCurrent ? '• 📍 أنت هنا' : ''}</span>
-                <span class="roadmap-date-tag">${step.date}</span>
-              </div>
-              <div class="roadmap-topic-title" style="${step.isMidterm ? 'color:#ea580c;font-weight:800;' : ''}">${step.lecture}</div>
-              
-              <div class="roadmap-sub-row">
-                <div class="roadmap-sub-item">
-                  <span class="roadmap-sub-badge">Tutorial</span>
-                  <span>${step.tut}</span>
-                </div>
-                ${step.lab ? `
-                  <div class="roadmap-sub-item" style="color:#059669;font-weight:700;">
-                    <span class="roadmap-sub-badge" style="border-color:#10b981;background:rgba(16,185,129,0.1);color:#059669;">Lab</span>
-                    <span>🔬 ${step.lab}</span>
-                  </div>
-                ` : ''}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("")}
-    </div>
-  `;
-
-  modal.classList.add("open");
-}
-
-function closeMaterialsRoadmapModal() { document.getElementById("materialsRoadmapModal").classList.remove("open"); }
-document.getElementById("materialsRoadmapModal").addEventListener("click", e => { if (e.target.id === "materialsRoadmapModal") closeMaterialsRoadmapModal(); });
 
 // RFC 4180 CSV parser: handles empty cells, commas and line breaks inside
 // quoted cells, and escaped quotes ("").
@@ -443,46 +258,6 @@ function getExactCountdown(deadlineInput) {
 }
 
 
-function getAllEventsForCalendar() {
-  const allEvents = [];
-  const addedIds = new Set();
-
-  if (typeof MASTER_QUIZZES !== 'undefined') {
-    MASTER_QUIZZES.forEach(q => {
-      const d = getParsedDateObj(q.deadline || q.start);
-      if (d) {
-        allEvents.push({ date: d, code: q.code, title: q.title, type: q.type || "Official Exam", color: q.accent || '#8b5cf6' });
-        addedIds.add(q.id);
-      }
-    });
-  }
-
-  if (typeof COURSE_STATIC_ASSIGNMENTS !== 'undefined') {
-    COURSE_STATIC_ASSIGNMENTS.forEach(asgn => {
-      if (addedIds.has(asgn.id)) return;
-      const deadline = (asgn.deadlinesByGroup && (asgn.deadlinesByGroup[activeGroup] || asgn.deadlinesByGroup["ME1-01"])) || asgn.deadline;
-      const d = getParsedDateObj(deadline);
-      if (d) {
-        allEvents.push({ date: d, code: asgn.code, title: asgn.title, type: asgn.type, color: COURSES[asgn.code]?.hex || '#0284c7' });
-        addedIds.add(asgn.id);
-      }
-    });
-  }
-
-  ASSESSMENTS.filter(a => a.group === "ALL" || a.group === activeGroup).forEach(a => {
-    if (addedIds.has(a.id)) return;
-    const d = getParsedDateObj(a.date);
-    if (d) allEvents.push({ date: d, code: a.code, title: a.title, type: a.type || 'Task', color: COURSES[a.code]?.hex || '#ea580c' });
-  });
-
-  if (typeof finalsList === 'function') {
-    finalsList().forEach(f => {
-      if (!addedIds.has(f.id)) allEvents.push({ date: f.from, code: f.code, title: 'Final exam', type: `Final · ${fxRange(f)}`, color: COURSES[f.code]?.hex || '#FF2D55' });
-    });
-  }
-  return allEvents;
-}
-
 /* ==========================================================================
    The quizzes, assignments and finals as one list (the screens are in tasks.js)
    ========================================================================== */
@@ -582,10 +357,6 @@ function getAllCombinedTasks() {
   return list;
 }
 
-function getCourseMeta(code) {
-  return COURSES[code] || { name: code, color: "var(--accent)", hex: "#0284c7", instructor: "CUFE Staff" };
-}
-
 function isQuizTask(task) {
   return task.isQuiz || /quiz|exam|midterm/i.test(task.type || '');
 }
@@ -657,319 +428,44 @@ function isSessionBadgeVisible(s, badgeType) {
   }
 }
 
-function openMonthCalendarModal() {
-  triggerHaptic("heavy");
-  document.getElementById("fullMonthCalendarModal").classList.add("open");
-  renderCalendarMonthGrid();
-}
-
-function closeMonthCalendarModal() {
-  document.getElementById("fullMonthCalendarModal").classList.remove("open");
-}
-document.getElementById("fullMonthCalendarModal").addEventListener("click", e => {
-  if (e.target.id === "fullMonthCalendarModal") closeMonthCalendarModal();
-});
-
-function changeCalendarMonth(delta) {
-  triggerHaptic("light");
-  calViewDate.setMonth(calViewDate.getMonth() + delta);
-  renderCalendarMonthGrid();
-}
-
-function renderCalendarMonthGrid() {
-  const monthNameElem = document.getElementById("calCurrentMonthName");
-  const grid = document.getElementById("fullCalendarGrid");
-  const detailsBox = document.getElementById("calDayEventDetails");
-  detailsBox.style.display = "none";
-
-  const year = calViewDate.getFullYear();
-  const month = calViewDate.getMonth();
-  monthNameElem.textContent = calViewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-
-  const firstDay = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const daysInPrevMonth = new Date(year, month, 0).getDate();
-
-  const now = new Date();
-  const isThisMonth = (now.getFullYear() === year && now.getMonth() === month);
-
-  let html = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div class="cal-day-name">${d}</div>`).join("");
-  const allEvents = getAllEventsForCalendar();
-
-  for (let i = firstDay - 1; i >= 0; i--) {
-    const pDay = daysInPrevMonth - i;
-    html += `<div class="cal-day-cell other-month"><span class="cal-day-num">${pDay}</span></div>`;
-  }
-
-  for (let d = 1; d <= daysInMonth; d++) {
-    const cellDate = new Date(year, month, d);
-    const dayEvents = allEvents.filter(ev => ev.date.getFullYear() === year && ev.date.getMonth() === month && ev.date.getDate() === d);
-    const isToday = isThisMonth && (now.getDate() === d);
-    const hasEv = dayEvents.length > 0;
-
-    html += `
-      <div class="cal-day-cell ${isToday ? 'today' : ''} ${hasEv ? 'has-event' : ''}" onclick="showCalendarDayDetails('${cellDate.toISOString()}')">
-        <span class="cal-day-num">${d}</span>
-        <div class="cal-dots-row">
-          ${dayEvents.map(ev => `<span class="cal-event-dot" style="background:${ev.color};" title="${ev.code}:${ev.title}"></span>`).join("")}
-        </div>
-      </div>
-    `;
-  }
-
-  grid.innerHTML = html;
-}
-
-function showCalendarDayDetails(dateIso) {
-  triggerHaptic("light");
-  const detailsBox = document.getElementById("calDayEventDetails");
-  const targetDate = new Date(dateIso);
-  const formatted = targetDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-
-  const y = targetDate.getFullYear();
-  const m = targetDate.getMonth();
-  const d = targetDate.getDate();
-
-  const events = getAllEventsForCalendar().filter(ev => {
-    return ev.date.getFullYear() === y && ev.date.getMonth() === m && ev.date.getDate() === d;
-  });
-
-  if (!events || events.length === 0) {
-    detailsBox.innerHTML = `
-      <div style="font-size:12px;color:var(--text-muted);display:flex;justify-content:space-between;align-items:center;">
-        <span>📅 ${formatted}</span>
-        <span>لا توجد تسليمات في هذا اليوم</span>
-      </div>
-    `;
-  } else {
-    detailsBox.innerHTML = `
-      <div style="font-size:12px;font-weight:800;color:var(--text-main);margin-bottom:6px;">
-        📅 ${formatted} (${events.length} Events)
-      </div>
-      <div style="display:flex;flex-direction:column;gap:6px;">
-        ${events.map(ev => `
-          <div style="background:var(--surface);border:1px solid var(--border);border-left:3.5px solid ${ev.color};padding:6px 10px;border-radius:8px;font-size:11.5px;">
-            <b style="color:${ev.color};font-family:'JetBrains Mono';">${ev.code}</b> — <span>${ev.title}</span>
-            <span style="font-size:9.5px;color:var(--text-muted);display:block;margin-top:2px;">Type: ${ev.type}</span>
-          </div>
-        `).join("")}
-      </div>
-    `;
-  }
-  detailsBox.style.display = "block";
-}
-/* ==========================================================================
-   CUFE Mechanical Engineering — Batch 30 Application Logic Engine (Part 2 / 2)
-   ========================================================================== */
-
-// Only the last two weeks can be news. Older notices stay, folded, and light no dot.
-const NOTICE_NEWS_DAYS = 14;
-const noticeDate = (n) => { const d = new Date(n.date || ''); return isNaN(d) ? null : d; };
-const isNews = (n) => { const d = noticeDate(n); return !!d && fxDayGap(d, new Date()) <= NOTICE_NEWS_DAYS; };
-const noticeText = (s) => plainTitle(String(s || '').replace(/[\s—–-]*[[(]?\s*منتهي(?:\s*\/\s*Expired)?\s*[\])]?/g, ''));
-
-function unreadNotices() {
-  const read = JSON.parse(localStorage.getItem("cufe_read_notifs") || "[]");
-  return NOTIFICATIONS.filter(n => isNews(n) && !read.includes(n.id));
-}
-
-function noticeHtml(n, open) {
-  const seen = new Set();
-  const buttons = (n.actions || []).filter(a => {
-    // "Details" and "study guide" of one quiz are the same page now
-    const id = a.action ? a.action.replace(/^openQuizPrep(?:aration)?Guide|^openOfficialExamModal|^openQuizGuide/, 'openTask') : a.url;
-    return id && !seen.has(id) && seen.add(id);
-  }).map(a => a.action
-    ? `<button type="button" class="cx-chip" onclick="${escHtml(`closeNotifModal(); ${a.action};`)}"><span dir="auto">${escHtml(plainTitle(a.label))}</span></button>`
-    : `<a class="cx-chip" ${linkAttrs(a.url)}><span dir="auto">${escHtml(plainTitle(a.label))}</span>${icon('out')}</a>`).join('');
-  return `
-    <details class="nt" data-notice="${escHtml(n.id)}" ${open ? 'open' : ''}>
-      <summary><span class="nt-t"><b dir="auto">${escHtml(noticeText(n.title))}</b><small>${[n.date, noticeText(n.tag)].filter(Boolean).map(escHtml).join(' · ')}</small></span>${icon('chevron', 'chev')}</summary>
-      <div class="nt-b">${textLines(n.body).map(l => `<p dir="auto">${escHtml(plainTitle(l))}</p>`).join('')}${buttons ? `<div class="cx-chips">${buttons}</div>` : ''}</div>
-    </details>`;
-}
-
-function initNotifications() {
-  const news = unreadNotices().length > 0;
-  document.querySelectorAll(".js-notif-dot").forEach(dot => { dot.hidden = !news; });
-  const list = document.getElementById("notifList");
-  if (!list) return;
-  const sorted = [...NOTIFICATIONS].sort((a, b) => (noticeDate(b) || 0) - (noticeDate(a) || 0));
-  const recent = sorted.filter(isNews), older = sorted.filter(n => !isNews(n));
-  list.innerHTML = `
-    ${recent.length ? `<div class="grp-card">${recent.map(n => noticeHtml(n, true)).join('')}</div>` : `<p class="nt-none" dir="rtl">مفيش إعلانات جديدة.</p>`}
-    ${older.length ? `<h3 class="grp-h">Older</h3><div class="grp-card">${older.map(n => noticeHtml(n, false)).join('')}</div>` : ''}`;
-}
-
-function openNotifModal() {
-  triggerHaptic("heavy");
-  document.getElementById("notifModal").classList.add("open");
-  localStorage.setItem("cufe_read_notifs", JSON.stringify(NOTIFICATIONS.map(n => n.id)));
-  document.querySelectorAll(".js-notif-dot").forEach(dot => { dot.hidden = true; });
-  if (activeView === "more") renderMoreScreen();
-}
-
-function closeNotifModal() { document.getElementById("notifModal").classList.remove("open"); }
-document.getElementById("notifModal").addEventListener("click", e => { if (e.target.id === "notifModal") closeNotifModal(); });
-
-function updateAcademicCalendarInfo() {
-  const now = new Date();
-  const fElem = document.getElementById("fullDateDisplay");
-  if (fElem) fElem.textContent = now.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-
-  const badge = document.getElementById("academicWeekBadge");
-  if (badge) badge.textContent = `Academic Week ${currentDisplayWeek}`;
-}
-
-function updateDayProgressBar() {
-  const progressBox = document.getElementById("dayProgressContainer");
-  const barFill = document.getElementById("dayProgressBar");
-  const label = document.getElementById("dayProgressLabel");
-  const remaining = document.getElementById("dayProgressRemaining");
-  
-  if (!progressBox || !barFill || !label || !remaining) return;
-
-  if (activeView !== "day") {
-    progressBox.style.display = "none";
-    return;
-  }
-  progressBox.style.display = "flex";
-
-  const now = new Date();
-  const dayIndex = now.getDay();
-  if (dayIndex === 5 || dayIndex === 6) {
-    label.textContent = "Weekend Chill";
-    remaining.textContent = "Enjoy your weekend! ☕";
-    barFill.style.width = "100%";
-    return;
-  }
-
-  const currentMinutes = now.getHours() * 60 + now.getMinutes();
-  const startDayMin = 8 * 60;
-  const endDayMin = 17 * 60;
-  
-  let percentage = 0;
-  if (currentMinutes <= startDayMin) {
-    percentage = 0;
-    label.textContent = "Day Progress: 0%";
-    remaining.textContent = "Classes start at 8:00 AM ☀️";
-  } else if (currentMinutes >= endDayMin) {
-    percentage = 100;
-    label.textContent = "Day Completed: 100%";
-    remaining.textContent = "Great work today! 👏";
-  } else {
-    percentage = Math.round(((currentMinutes - startDayMin) / (endDayMin - startDayMin)) * 100);
-    label.textContent = `Day Progress: ${percentage}%`;
-    const effSessions = getActiveEffectiveSessions().filter(s => s.day === DAYS[dayIndex].full);
-    const leftCount = effSessions.filter(s => parseMinutes(TIME_ENDS[s.start + s.span - 1]) > currentMinutes).length;
-    remaining.textContent = leftCount > 0 ? `${leftCount} class${leftCount > 1 ? 'es' : ''} left today` : "Classes finished for today 🎉";
-  }
-  barFill.style.width = `${percentage}%`;
-}
-
 // An app left open overnight still shows yesterday: start again, unless something is open on top
 function newDayReload() {
   if (document.visibilityState === 'visible' && new Date().toDateString() !== jsDateNow.toDateString() && !layerCount()) location.reload();
 }
 
-function updateLiveTracker() {
+// Once a minute: what is on now, and how long is left
+function everyMinute() {
   newDayReload();
-  if (activeView === "day" && typeof renderTodayDeck === "function") renderTodayDeck();
-  const now = new Date();
-  const clockEl = document.getElementById("liveClock");
-  if (clockEl) clockEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-  // Update week matrix live indicator in real-time
-  if (typeof updateTimelineLiveIndicator === "function") {
-    updateTimelineLiveIndicator();
-  }
-
-  const dot = document.getElementById("liveDot");
-  const text = document.getElementById("liveText");
-  if (!dot || !text) return;
-
-  const todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const startZero = new Date(ACADEMIC_YEAR_START.getFullYear(), ACADEMIC_YEAR_START.getMonth(), ACADEMIC_YEAR_START.getDate());
-  const diffDays = Math.round((startZero - todayZero) / (1000 * 60 * 60 * 24));
-
-  if (diffDays > 0) {
-    dot.className = "live-indicator idle";
-    text.innerHTML = `Summer Vacation · <strong>Starts in ${diffDays}d (19 Sep 2026)</strong>`;
-    updateDayProgressBar();
-    return;
-  }
-
-  const dayIndex = now.getDay();
-  const currentMinutes = now.getHours() * 60 + now.getMinutes();
-
-  if (dayIndex === 5 || dayIndex === 6) {
-    dot.className = "live-indicator idle";
-    text.innerHTML = "Weekend · <strong>No classes scheduled today</strong>";
-    updateDayProgressBar();
-    return;
-  }
-
-  const todayName = DAYS[dayIndex].full;
-  const effectiveSessions = getActiveEffectiveSessions();
-  const todaySessions = effectiveSessions.filter(s => s.day === todayName).sort((a, b) => a.start - b.start);
-
-  if (todaySessions.length === 0) {
-    dot.className = "live-indicator idle";
-    text.innerHTML = `No classes scheduled today (${todayName})`;
-    updateDayProgressBar();
-    return;
-  }
-
-  let activeSession = null;
-  let nextSession = null;
-
-  for (const s of todaySessions) {
-    const startMin = parseMinutes(TIME_STARTS[s.start]);
-    const endMin = parseMinutes(TIME_ENDS[s.start + s.span - 1]);
-
-    if (currentMinutes >= startMin && currentMinutes < endMin) {
-      activeSession = { ...s, remaining: endMin - currentMinutes };
-      break;
-    } else if (currentMinutes < startMin) {
-      if (!nextSession) nextSession = { ...s, wait: startMin - currentMinutes };
-    }
-  }
-
-  if (activeSession) {
-    dot.className = "live-indicator";
-    text.innerHTML = `Now: <strong>${activeSession.code}</strong> (${activeSession.remaining}m left)`;
-  } else if (nextSession) {
-    dot.className = "live-indicator idle";
-    text.innerHTML = `Next: <strong>${nextSession.code}</strong> in ${nextSession.wait}m`;
-  } else {
-    dot.className = "live-indicator idle";
-    text.innerHTML = `Classes finished for ${todayName}`;
-  }
-  
-  updateDayProgressBar();
+  const box = document.getElementById("viewContainer");
+  if (activeView === "day") renderTodayDeck();
+  if (box.contains(document.activeElement)) return;   // someone is in the middle of it
+  box.classList.add("still");
+  if (activeView === "day" && !finalsTakeover()) renderDailyAgenda();
+  else if (activeView === "week") renderWeek();
 }
 
 function exportToCalendar() {
+  if (teachingEnded(new Date()) && finalsList().length) return exportFinalsToCalendar();   // no classes left: the exams
   triggerHaptic("heavy");
-  const effectiveSessions = getActiveEffectiveSessions();
-  let ics = [
-    "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Cairo University//ME1 Schedule//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH",
-    `X-WR-CALNAME:CUFE ME1 (${activeGroup})`,"X-WR-TIMEZONE:Africa/Cairo"
+  const two = (n) => String(n).padStart(2, "0");
+  const text = (t) => String(t || "").replace(/([\\,;])/g, "\\$1");
+  const stamp = new Date().toISOString().replace(/[-:]|\.\d{3}/g, "");
+  const until = /^\d{4}-\d{2}-\d{2}$/.test(TEACHING_END || "") ? `;UNTIL=${TEACHING_END.replace(/-/g, "")}T215959Z` : "";
+  const ics = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Cairo University//ME1 Schedule//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    `X-WR-CALNAME:CUFE ME1 (${activeGroup})`, "X-WR-TIMEZONE:Africa/Cairo"
   ];
-  const rruleDays = { "Sunday": "SU", "Monday": "MO", "Tuesday": "TU", "Wednesday": "WE", "Thursday": "TH" };
-  const dayOffsets = { "Sunday": 1, "Monday": 2, "Tuesday": 3, "Wednesday": 4, "Thursday": 5 };
-
-  effectiveSessions.forEach((s, idx) => {
-    const sTime = TIME_STARTS[s.start].replace(":", "") + "00";
-    const eTime = TIME_ENDS[s.start + s.span - 1].replace(":", "") + "00";
-    ics.push("BEGIN:VEVENT");
-    ics.push(`UID:cufe-me1-${activeGroup}-${idx}@eng.cu.edu.eg`);
-    ics.push(`DTSTART;TZID=Africa/Cairo:202609${19 + dayOffsets[s.day]}T${sTime}`);
-    ics.push(`DTEND;TZID=Africa/Cairo:202609${19 + dayOffsets[s.day]}T${eTime}`);
-    ics.push(`RRULE:FREQ=WEEKLY;BYDAY=${rruleDays[s.day]}`);
-    ics.push(`SUMMARY:${s.code} - ${s.type}`);
-    ics.push(`LOCATION:${s.room}`);
-    ics.push("END:VEVENT");
+  getActiveEffectiveSessions().forEach((s, idx) => {
+    const { dayIdx, full } = DAYS.find((d) => d.full === s.day);
+    const first = new Date(ACADEMIC_YEAR_START);
+    first.setDate(first.getDate() + ((dayIdx - first.getDay() + 7) % 7));   // the first one in the term
+    const day = `${first.getFullYear()}${two(first.getMonth() + 1)}${two(first.getDate())}`;
+    const at = (t) => `${day}T${t.replace(":", "")}00`;
+    ics.push(
+      "BEGIN:VEVENT", `UID:cufe-me1-${activeGroup}-${idx}@eng.cu.edu.eg`, `DTSTAMP:${stamp}`,
+      `DTSTART;TZID=Africa/Cairo:${at(TIME_STARTS[s.start])}`, `DTEND;TZID=Africa/Cairo:${at(TIME_ENDS[s.start + s.span - 1])}`,
+      `RRULE:FREQ=WEEKLY;BYDAY=${full.slice(0, 2).toUpperCase()}${until}`,
+      `SUMMARY:${text(`${s.code} - ${s.type}`)}`, `LOCATION:${text(s.room)}`, "END:VEVENT");
   });
   ics.push("END:VCALENDAR");
 
@@ -980,1041 +476,10 @@ function exportToCalendar() {
   a.click();
 }
 
-function renderDailyAgenda() {
-  if (typeof finalsTakeover === 'function' && finalsTakeover()) return renderFinalsToday();
-  const container = document.getElementById("viewContainer");
-  const effectiveSessions = getActiveEffectiveSessions();
-  const daySessions = effectiveSessions.filter(s => s.day === activeDay).sort((a, b) => a.start - b.start);
-
-  const dayTasks = getDayAssessments(activeDay);
-  const dayFinal = typeof finalOnDay === 'function' ? finalOnDay(activeDay) : null;
-  let html = dayFinal ? finalDayBannerHtml(dayFinal) : '';
-
-  const now = new Date();
-  const currentMinutes = now.getHours() * 60 + now.getMinutes();
-  const isSelectedDayToday = (activeDay === todayDayName);
-
-  let liveSession = null;
-  let upcomingSession = null;
-
-  if (isSelectedDayToday) {
-    for (const s of daySessions) {
-      const sStartMin = parseMinutes(TIME_STARTS[s.start]);
-      const sEndMin = parseMinutes(TIME_ENDS[s.start + s.span - 1]);
-      if (currentMinutes >= sStartMin && currentMinutes < sEndMin) {
-        liveSession = { ...s, remaining: sEndMin - currentMinutes };
-        break;
-      } else if (currentMinutes < sStartMin && !upcomingSession) {
-        upcomingSession = { ...s, wait: sStartMin - currentMinutes };
-      }
-    }
-  }
-
-  // Filter out cancelled sessions for the active hero banner if possible
-  const validDaySessions = daySessions.filter(s => !s.cancelled);
-  let targetHeroSession = (liveSession && !liveSession.cancelled) ? liveSession : (upcomingSession && !upcomingSession.cancelled ? upcomingSession : null);
-  if (!targetHeroSession && validDaySessions.length > 0) {
-    targetHeroSession = validDaySessions[0];
-  } else if (!targetHeroSession && daySessions.length > 0) {
-    targetHeroSession = daySessions[0];
-  }
-
-  if (targetHeroSession) {
-    const heroCourse = COURSES[targetHeroSession.code] || { name: targetHeroSession.code, color: "var(--accent)", hex: "#0284c7" };
-    const isLive = !!liveSession;
-    const heroGlowColor = heroCourse.hex || "#0284c7";
-    html += `
-      <div class="up-next-hero" style="background: linear-gradient(135deg, ${heroGlowColor}18 0%, var(--surface) 100%); border: 1.5px solid ${heroGlowColor}50; box-shadow: 0 10px 28px ${heroGlowColor}22;">
-        <div class="up-next-top">
-          <span class="up-next-badge ${isLive ? 'is-live' : 'is-upcoming'}">
-            ${isLive ? '🔴 LIVE NOW' : '⚡ UP NEXT'}
-          </span>
-          <span class="up-next-time-range">${TIME_STARTS[targetHeroSession.start]} – ${TIME_ENDS[targetHeroSession.start + targetHeroSession.span - 1]}</span>
-        </div>
-        <div class="up-next-title">${targetHeroSession.code} — ${heroCourse.name}</div>
-        <div class="up-next-bottom">
-          <div class="up-next-room-pill" onclick="showRoomDetails('${targetHeroSession.room}')">📍 ${targetHeroSession.room} ↗</div>
-          <span class="up-next-type-tag">${targetHeroSession.isDynSec ? 'Tutorial' : targetHeroSession.type}</span>
-          <span style="margin-right:auto;font-family:'JetBrains Mono';font-size:11px;font-weight:700;color:${isLive ? '#ef4444' : 'var(--accent)'}">
-            ${isLive ? `${liveSession.remaining}m left` : (upcomingSession ? `starts in ${upcomingSession.wait}m` : 'Next Class')}
-          </span>
-        </div>
-      </div>
-    `;
-  }
-
-  html += `<div class="timeline-wrap" id="swipeArea">`;
-
-  if (daySessions.length === 0) {
-    html += `<div style="background:var(--surface);border:1px dashed var(--border);border-radius:16px;padding:36px;text-align:center;color:var(--text-muted)"><h3>No classes scheduled for ${activeDay}</h3></div></div>`;
-    container.innerHTML = html;
-    return;
-  }
-
-  let maxEndSoFar = 0;
-  let laserRendered = false;
-
-  for (let i = 0; i < daySessions.length; i++) {
-    const s = daySessions[i];
-    const sStartMin = parseMinutes(TIME_STARTS[s.start]);
-    const sEndMin = parseMinutes(TIME_ENDS[s.start + s.span - 1]);
-    const course = COURSES[s.code] || { name: s.code, color: "var(--c-mth)", hex: "#0284c7" };
-    const isShared = s.group === "ALL";
-    const isSolidWorks = (s.code === "MDP G111");
-    const isMarketing = (s.code === "GEN G119");
-    const isCancelled = !!s.cancelled;
-
-    if (isSelectedDayToday && !laserRendered && currentMinutes < sStartMin) {
-      const nowStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      html += `
-        <div class="realtime-laser-row">
-          <span class="realtime-laser-badge">${nowStr} NOW</span>
-          <div class="realtime-laser-line"></div>
-        </div>
-      `;
-      laserRendered = true;
-    }
-
-    if (i > 0 && s.start > maxEndSoFar) {
-      const gapMins = (s.start - maxEndSoFar) * 50;
-      html += `
-        <div class="break-item cascade-item" style="animation-delay:${i * 0.04}s">
-          <div class="break-spacer"></div>
-          <div class="break-card-widget">
-            <span>☕ Free Break Period</span>
-            <span style="font-family:'JetBrains Mono';font-size:10.5px;color:var(--accent);">${gapMins} mins</span>
-          </div>
-        </div>`;
-    }
-    maxEndSoFar = Math.max(maxEndSoFar, s.start + s.span);
-
-    const isCurrentActive = isSelectedDayToday && (currentMinutes >= sStartMin && currentMinutes < sEndMin);
-    const isDimmed = highlightedCourse && highlightedCourse !== s.code;
-    const isHighlighted = highlightedCourse === s.code;
-    const hasTask = dayTasks.some(t => t.code === s.code);
-
-    html += `
-      <div class="timeline-item cascade-item" style="animation-delay:${i * 0.05}s">
-        <div class="time-col">
-          <div class="time-start">${TIME_STARTS[s.start]}</div>
-          <div class="time-end">${TIME_ENDS[s.start + s.span - 1]}</div>
-          <span class="time-dur">${s.span * 50}m</span>
-        </div>
-        <div class="rail"><div class="rail-dot" style="--c: ${isCancelled ? '#ef4444' : (isCurrentActive ? '#ef4444' : course.color)}"></div><div class="rail-line"></div></div>
-        <div class="timeline-card ${isCurrentActive && !isCancelled ? 'is-live-card' : ''} ${s.attendance && !isCancelled ? 'has-attendance-check' : ''} ${isDimmed ? 'dimmed' : ''} ${isHighlighted ? 'highlighted' : ''} ${isCancelled ? 'is-cancelled-card' : ''}" data-course="${s.code}" style="--c: ${isCancelled ? '#ef4444' : course.color}; border-left: 4.5px solid ${isCancelled ? '#ef4444' : (isCurrentActive ? '#ef4444' : course.color)}">
-          
-          <div class="card-top">
-            <span style="font-family:'JetBrains Mono';font-size:13px;font-weight:800;color:${isCancelled ? '#ef4444' : (isCurrentActive ? '#ef4444' : course.color)}">${s.code}</span>
-            <div class="badges-group">
-              ${isCancelled ? '<span class="badge" style="background:#ef4444;color:#fff;font-weight:800;padding:2px 7px;border-radius:5px;box-shadow:0 0 10px rgba(239,68,68,0.4);">🚫 ملغية</span>' : ''}
-              ${s.quizBadge && isSessionBadgeVisible(s, 'quiz') ? `<span class="badge-quiz-glow" onclick="${s.code === 'GEN G119' ? "openMarketingQuiz4Modal()" : (s.code === 'MDP G121' ? `openSessionNoticeModal('${s.day}', ${s.start}, '${s.code}')` : `openTask('${s.quizTaskId || ''}')`)}" style="cursor:pointer;" title="${escHtml(s.quizBadge)}">${escHtml(s.quizBadge)}</span>` : ''}
-              ${s.assignmentBadge && isSessionBadgeVisible(s, 'assignment') ? `<span class="badge-assignment-glow" onclick="event.stopPropagation(); openSessionNoticeModal('${s.day}', ${s.start}, '${s.code}')" style="cursor:pointer;" title="${escHtml(s.assignmentBadge)}">${escHtml(s.assignmentBadge)}</span>` : ''}
-              ${isCurrentActive && !isCancelled ? '<span class="badge-live-now">🔴 LIVE NOW</span>' : ''}
-              ${hasTask ? `<span class="badge" style="background:var(--quiz-color);color:#fff;font-weight:800;cursor:pointer" onclick="setView('tasks')">Quiz</span>` : ''}
-              ${s.attendance && !isCancelled ? '<span class="badge-attendance" title="⚠️ ATTENDANCE: الحضور إلزامي ومحسوب">Attendance</span>' : ''}
-              ${(s.hasNotice || s.note) && !isCancelled ? `<span class="badge-notice-bell" data-day="${s.day}" data-start="${s.start}" data-code="${s.code}" title="📢 اضغط لعرض تفاصيل ومواعيد التسليم">🔔</span>` : ''}
-              <span style="font-size:9px;font-weight:700;padding:2px 6px;border-radius:5px;background:var(--surface-alt);color:var(--text-muted)">${s.isDynSec ? 'SEC' : (isShared ? 'LEC' : 'SEC')}</span>
-            </div>
-          </div>
-
-          <div class="card-title" style="${isCancelled ? 'text-decoration:line-through;opacity:0.75;' : ''}">${course.name}</div>
-          
-          ${isCancelled && s.cancelNotice ? `
-            <div class="card-cancel-alert" style="margin-top:8px;padding:8px 12px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.35);border-radius:10px;color:#fca5a5;font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px;">
-              <span style="font-size:15px;">📢</span>
-              <span>${escHtml(s.cancelNotice)}</span>
-            </div>
-          ` : ''}
-
-          ${!isCancelled && s.note ? `
-            <div class="card-note-alert" style="margin-top:8px;padding:8px 12px;background:rgba(234,179,8,0.12);border:1px solid rgba(234,179,8,0.35);border-radius:10px;color:#fde047;font-size:11.5px;font-weight:600;display:flex;align-items:flex-start;gap:6px;line-height:1.55;white-space:pre-line;cursor:pointer;" dir="auto" onclick="openSessionNoticeModal('${s.day}', ${s.start}, '${s.code}')" title="اضغط لعرض كامل التفاصيل والروابط">
-              <span style="font-size:14px;flex-shrink:0;">📢</span>
-              <span>${escHtml(s.note)}</span>
-            </div>
-          ` : ''}
-
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:6px;">
-            <div class="card-room-pill" onclick="showRoomDetails('${s.room}')">📍 ${s.room} ↗</div>
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              ${isSolidWorks ? `<button class="capsule-pill-btn cad-hub-pill" onclick="setView('cad')">⚡ CAD Hub</button>` : ''}
-              <button class="capsule-pill-btn guide-pill" onclick="openCourse('${s.code}')">Course page</button>
-            </div>
-          </div>
-        </div>
-      </div>`;
-  }
-  html += `</div>`;
-  container.innerHTML = html;
-
-  // Attach direct listeners to bell badges in daily agenda
-  container.querySelectorAll(".badge-notice-bell").forEach(bellEl => {
-    const day = bellEl.getAttribute("data-day");
-    const start = Number(bellEl.getAttribute("data-start"));
-    const code = bellEl.getAttribute("data-code");
-    bellEl.addEventListener("click", (e) => {
-      e.stopPropagation();
-      e.preventDefault();
-      openSessionNoticeModal(day, start, code);
-    });
-    bellEl.addEventListener("mouseenter", (e) => {
-      if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-        showSessionNoticeTooltip(e, day, start, code);
-      }
-    });
-    bellEl.addEventListener("mouseleave", () => {
-      hideSessionNoticeTooltip();
-    });
-  });
-
-  attachSwipeListeners();
-}
-
-// ==========================================================================
-// Modern Proportional Dynamic Timeline Calendar Engine
-// ==========================================================================
-
-function getSessionNoticeData(dayIdxOrName, slotStart, code) {
-  const effectiveSessions = getActiveEffectiveSessions();
-  let dayName = typeof dayIdxOrName === 'number' && DAYS[dayIdxOrName] ? DAYS[dayIdxOrName].full : dayIdxOrName;
-  const numStart = Number(slotStart);
-
-  // 1. Exact match in effectiveSessions
-  let session = effectiveSessions.find(s => s.day === dayName && s.code === code && (Number(s.start) === numStart || (s.start <= numStart && (s.start + s.span) > numStart)));
-  
-  // 2. Exact match in SESSIONS (bypassing group filter)
-  if (!session) {
-    session = SESSIONS.find(s => s.day === dayName && s.code === code && (Number(s.start) === numStart || (s.start <= numStart && (s.start + s.span) > numStart)));
-  }
-
-  // 3. Search in effectiveSessions / SESSIONS by day + code with noticeData or note
-  if (!session || (!session.noticeData && !session.note)) {
-    const noticeSession = effectiveSessions.find(s => s.day === dayName && s.code === code && (s.noticeData || s.note))
-                       || SESSIONS.find(s => s.day === dayName && s.code === code && (s.noticeData || s.note));
-    if (noticeSession) session = noticeSession;
-  }
-
-  // 4. Search in effectiveSessions / SESSIONS by code with noticeData or note
-  if (!session || (!session.noticeData && !session.note)) {
-    const noticeSession = effectiveSessions.find(s => s.code === code && (s.noticeData || s.note))
-                       || SESSIONS.find(s => s.code === code && (s.noticeData || s.note));
-    if (noticeSession) session = noticeSession;
-  }
-
-  // 5. Fallback
-  if (!session) {
-    session = effectiveSessions.find(s => s.code === code) || SESSIONS.find(s => s.code === code) || { code: code || "EPE G113", room: "14301", note: "" };
-  }
-  return session;
-}
-
-function showSessionNoticeTooltip(event, dayIdxOrName, slotStart, code) {
-  // Mobile / touch devices check: never show floating coordinate tooltip on touch devices
-  if (!window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    return;
-  }
-
-  const session = getSessionNoticeData(dayIdxOrName, slotStart, code);
-  if (!session) return;
-
-  let tooltipEl = document.getElementById("sessionNoticeTooltip");
-  if (!tooltipEl) {
-    tooltipEl = document.createElement("div");
-    tooltipEl.id = "sessionNoticeTooltip";
-    tooltipEl.className = "session-notice-tooltip";
-    document.body.appendChild(tooltipEl);
-  }
-
-  let title = session.noticeData?.title || `تنبيه مادة ${session.code}`;
-  let text = "";
-  if (session.code === "EPE G113") {
-    text = "⏰ فترتان للحضور: (12:30 و 2:00) بقاعة 14301\n📝 تسليم Assignment 2 على ورق A4 (الخميس 22 أكتوبر — 21 مسألة)";
-  } else if (session.code === "MDP G121") {
-    text = "⚡ كويز 1 الثلاثاء 20 أكتوبر بمدرج 7104 (5 درجات)\n🎯 مفيش نظري — التركيز على سلايدات السكشن وكويز وأسينمنت السنة اللي فاتت";
-  } else if (session.code === "MTH G102" && (session.isQuiz || session.day === "Monday")) {
-    text = "⏰ كويز 1 الإثنين: 11:00 ظهراً بمدرج 3002\n🎯 10 درجات MCQ على أول محاضرتين (التصحيح على التظليل فقط)";
-  } else if (session.code === "GEN G119") {
-    text = "⚡ كويز 4 الأحد 29 نوفمبر: 8:00 صباحاً بمدرج 3103-414\n🎯 5 دقايق فقط على Chapter 4 من بنك الأسئلة (20 سؤال)";
-  } else {
-    text = session.note || "ملاحظات هامة مسجلة لهذه المحاضرة.";
-  }
-
-  tooltipEl.innerHTML = `
-    <div class="session-notice-tooltip-head">
-      <span>🔔</span>
-      <span>${session.code} • تنبيه وملاحظات</span>
-    </div>
-    <div class="session-notice-tooltip-body">${escHtml(text)}</div>
-    <div class="session-notice-tooltip-hint">
-      <span>👉 اضغط على الجرس لعرض الروابط والتفاصيل الكاملة</span>
-    </div>
-  `;
-
-  const target = event.currentTarget || event.target;
-  const rect = target.getBoundingClientRect();
-  const tooltipWidth = 310;
-  
-  let left = rect.left + rect.width / 2 - tooltipWidth / 2;
-  if (left < 10) left = 10;
-  if (left + tooltipWidth > window.innerWidth - 10) {
-    left = window.innerWidth - tooltipWidth - 10;
-  }
-
-  tooltipEl.style.left = `${left}px`;
-  if (rect.top < 130) {
-    tooltipEl.style.top = `${rect.bottom + 8}px`;
-    tooltipEl.style.transform = "translateY(0)";
-  } else {
-    tooltipEl.style.top = `${rect.top - 8}px`;
-    tooltipEl.style.transform = "translateY(-100%)";
-  }
-
-  tooltipEl.classList.add("active");
-}
-
-function hideSessionNoticeTooltip() {
-  const tooltipEl = document.getElementById("sessionNoticeTooltip");
-  if (tooltipEl) {
-    tooltipEl.classList.remove("active");
-  }
-}
-
-function openSessionNoticeModal(dayIdxOrName, slotStart, code) {
-  triggerHaptic("light");
-  hideSessionNoticeTooltip();
-  
-  let modal = document.getElementById("bell-note-modal") || document.getElementById("sessionNoticeModal");
-  if (!modal) return;
-
-  // 1. DOM Portal to document.body (prevents parent overflow/filter/clip on mobile)
-  if (modal.parentElement !== document.body) {
-    document.body.appendChild(modal);
-  }
-
-  // Bind backdrop click to safely close modal
-  if (!modal._backdropBound) {
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) {
-        closeSessionNoticeModal();
-      }
-    });
-    modal._backdropBound = true;
-  }
-
-  const titleEl = document.getElementById("sessionNoticeModalTitle");
-  const subEl = document.getElementById("sessionNoticeModalSubtitle");
-  const bodyEl = document.getElementById("sessionNoticeModalBody");
-  if (!bodyEl) return;
-
-  const session = getSessionNoticeData(dayIdxOrName, slotStart, code);
-  const course = COURSES[session.code] || { name: session.code, hex: "#fb923c" };
-
-  // Special Notice 1: EPE G113 Thursday Session Notice & Assignment 2 Submissions
-  if (session.code === "EPE G113" || (session.noticeData && session.noticeData.assignmentUrl && session.code !== "MTH G102")) {
-    const nd = session.noticeData || {
-      title: "🚨 تسليم Assignment 2 (EPE G113) — الخميس 22 أكتوبر",
-      slots: "الموعد والمكان: التسليم يوم الخميس القادم في السكشن (قاعة 14301 — فترة 12:30 أو فترة 2:00) على ورق A4 (الاسم، الكود، السكشن، القسم).",
-      assignmentUrl: "https://drive.google.com/file/d/1sk39paE42hm7TO-I1t6XfnKKt4Bw50gl/view?usp=drivesdk",
-      solutionUrl: "https://drive.google.com/file/d/1Fb-jlC3OuiCCUsUGG6oqd5cxZMuT_m1_/view?usp=drivesdk",
-      driveUrl: "https://drive.google.com/drive/folders/1pk7PS5s3qRAOu6YTNvZoOaBziQoBhtVz?usp=drive_link"
-    };
-
-    if (titleEl) titleEl.textContent = nd.title || "🚨 تسليم Assignment 2 (EPE G113) — الخميس 22 أكتوبر";
-    if (subEl) subEl.textContent = `${session.code} • ${course.name}`;
-
-    bodyEl.innerHTML = `
-      <!-- الموعد والمكان والتسليم -->
-      <div class="notice-section-box">
-        <div class="notice-section-header">
-          <span>⏰</span>
-          <span>الموعد والمكان والتسليم:</span>
-        </div>
-        <div class="notice-slot-pill">
-          <strong>الفترة الأولى:</strong>
-          <span>12:30 ظهراً – 2:00 ظهراً (قاعة 14301)</span>
-        </div>
-        <div class="notice-slot-pill">
-          <strong>الفترة الثانية:</strong>
-          <span>2:00 ظهراً – 3:30 عصراً (قاعة 14301)</span>
-        </div>
-        <div style="font-size:12px;color:var(--text-muted);margin-top:6px;line-height:1.5;">
-          📍 <strong>الموعد والمكان:</strong> التسليم يوم الخميس القادم في السكشن (قاعة 14301 — فترة 12:30 أو فترة 2:00) على ورق A4 (الاسم، الكود، السكشن، القسم).
-        </div>
-      </div>
-
-      <!-- أرقام المسائل المطلوبة من Chapter 2 -->
-      <div class="notice-section-box">
-        <div class="notice-section-header">
-          <span>📝</span>
-          <span>أرقام المسائل المطلوبة من Chapter 2 (إجمالي 21 مسألة):</span>
-        </div>
-        <div class="notice-req-list">
-          <div class="notice-req-item">
-            <span style="color:#fb923c;font-weight:900;">•</span>
-            <div>
-              <strong>المجموعة الأولى (18 مسألة):</strong><br>
-              <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#fde047;direction:ltr;display:inline-block;margin-top:3px;">2.12, 2.13, 2.18, 2.23, 2.24, 2.25, 2.31, 2.32, 2.35, 2.36, 2.34, 2.44, 2.47, 2.59, 2.70, 2.71, 2.72, and 2.78</span>
-            </div>
-          </div>
-          <div class="notice-req-item">
-            <span style="color:#fb923c;font-weight:900;">•</span>
-            <div>
-              <strong>المجموعة الثانية (3 مسائل):</strong><br>
-              <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#fde047;direction:ltr;display:inline-block;margin-top:3px;">2.45, 2.53, 2.76</span>
-            </div>
-          </div>
-          <div class="notice-req-item">
-            <span style="color:#fb923c;font-weight:900;">•</span>
-            <span>👥 مسموح للطالب تسليم الأسينمنت الخاص به وأسينمنت لزميل واحد فقط كحد أقصى.</span>
-          </div>
-          <div class="notice-req-item">
-            <span style="color:#fb923c;font-weight:900;">•</span>
-            <span>🎥 السكشن هيتصور فيديو بجودة عالية وهينزل على يوتيوب للشرح والمراجعة.</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- أزرار الروابط المباشرة للأسينمنت وحله -->
-      <div class="notice-actions-row">
-        <a href="${nd.assignmentUrl || 'https://drive.google.com/file/d/1sk39paE42hm7TO-I1t6XfnKKt4Bw50gl/view?usp=drivesdk'}" 
-           target="_blank" rel="noopener noreferrer" class="notice-action-btn notice-action-primary">
-          <span>📄</span>
-          <span>ملف الأسينمنت (Assignment 2) ↗</span>
-        </a>
-        <a href="${nd.solutionUrl || 'https://drive.google.com/file/d/1Fb-jlC3OuiCCUsUGG6oqd5cxZMuT_m1_/view?usp=drivesdk'}" 
-           target="_blank" rel="noopener noreferrer" class="notice-action-btn notice-action-secondary" style="border-color:rgba(16,185,129,0.5);color:#34d399;">
-          <span>✅</span>
-          <span>الحل النموذجي (Solution) ↗</span>
-        </a>
-        <a href="${nd.driveUrl || 'https://drive.google.com/drive/folders/1pk7PS5s3qRAOu6YTNvZoOaBziQoBhtVz?usp=drive_link'}" 
-           target="_blank" rel="noopener noreferrer" class="notice-action-btn notice-action-secondary" style="flex:1 1 100%;">
-          <span>📁</span>
-          <span>فولدر درايف المادة الشامل ↗</span>
-        </a>
-      </div>
-    `;
-  }
-  // Special Notice 2: MTH G102 Monday Quiz 1 Notice & Prep Links
-  else if (session.code === "MTH G102" && (session.isQuiz || session.noticeData?.quizPrepId || session.day === "Monday")) {
-    const nd = session.noticeData || {
-      title: "📢 تفاصيل وموعد كويز 1 لمادة MTH G102",
-      slots: "الموعد والمكان: الإثنين 12 أكتوبر — 11:00 ظهراً (الحضور 11 إلا ربع) بمدرج 3002 مجمع للـ 4 سكاشن",
-      requirements: "الامتحان 10 درجات (MCQ - 5 أسئلة) في 30-35 دقيقة على أول محاضرتين فقط (Double Integrals) • التصحيح على التظليل فقط، ممنوع الموبايل، والجلوس بمقعد فاضي بين كل طالب • الكود المكون من 7 أرقام يوضع قبله صفر على الشمال في التظليل",
-      quizPrepId: "mth-quiz-1",
-      sheetUrl: "https://drive.google.com/drive/folders/1z47GRFcIBjHRVF7DKk5eBq-aUIWJv3j0",
-      solutionUrl: "https://drive.google.com/drive/folders/1kKt7qJh3AtBWpXIWd1EuTtHlsuNvmH-N",
-      driveUrl: "https://drive.google.com/drive/folders/1WCbR1VLo8sUZ_x58Of08lW71aq5Ht9z8"
-    };
-
-    if (titleEl) titleEl.textContent = nd.title || "📢 تفاصيل وموعد كويز 1 لمادة MTH G102";
-    if (subEl) subEl.textContent = `${session.code} • ${course.name}`;
-
-    bodyEl.innerHTML = `
-      <!-- موعد ومكان الكويز -->
-      <div class="notice-section-box">
-        <div class="notice-section-header">
-          <span>⏰</span>
-          <span>موعد ومكان الكويز الرسمي (مدرج 3002):</span>
-        </div>
-        <div class="notice-slot-pill">
-          <strong>الموعد:</strong>
-          <span>الإثنين 12 أكتوبر — 11:00 ظهراً (الحضور 11 إلا ربع)</span>
-        </div>
-        <div class="notice-slot-pill">
-          <strong>المكان والمدة:</strong>
-          <span>مدرج 3002 مجمع للأربع سكاشن • المدة 30-35 دقيقة</span>
-        </div>
-      </div>
-
-      <!-- تفاصيل وشروط الامتحان والتظليل -->
-      <div class="notice-section-box">
-        <div class="notice-section-header">
-          <span>📝</span>
-          <span>تفاصيل وتعليمات الكويز والتظليل:</span>
-        </div>
-        <div class="notice-req-list">
-          <div class="notice-req-item">
-            <span style="color:#fbbf24;font-weight:900;">•</span>
-            <span>الدرجة ونوع الأسئلة: <strong>10 درجات (MCQ - 5 أسئلة)</strong> في 30-35 دقيقة.</span>
-          </div>
-          <div class="notice-req-item">
-            <span style="color:#fbbf24;font-weight:900;">•</span>
-            <span>محتوى الامتحان: على <strong>أول محاضرتين فقط</strong> (Double Integrals) — المحاضرة الثالثة غير داخلة!</span>
-          </div>
-          <div class="notice-req-item">
-            <span style="color:#fbbf24;font-weight:900;">•</span>
-            <span>تعليمات المدرج: <strong>التصحيح على التظليل فقط</strong>، ممنوع الموبايل، والجلوس بمقعد فاضي بين كل طالب.</span>
-          </div>
-          <div class="notice-req-item">
-            <span style="color:#fbbf24;font-weight:900;">•</span>
-            <span>تنبيه التظليل: <strong>الكود المكون من 7 أرقام يوضع قبله صفر على الشمال</strong> في التظليل.</span>
-          </div>
-          <div class="notice-req-item">
-            <span style="color:#fbbf24;font-weight:900;">•</span>
-            <span>💡 <strong>تريكة مهمة جداً:</strong> الأسئلة مش بتخرج عن أشكال الـ Graphs اللي بتشرحها الدكتورة في المحاضرات.</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- أزرار الروابط المباشرة -->
-      <div class="notice-actions-row">
-        <button onclick="closeSessionNoticeModal(); openQuizPrepGuide('mth-quiz-1');" 
-                class="notice-action-btn notice-action-primary" style="flex:1 1 100%;">
-          <span>🎯</span>
-          <span>افتح دليل واستعداد كويز الماث الشامل ↗</span>
-        </button>
-        <a href="${nd.sheetUrl || 'https://drive.google.com/drive/folders/1z47GRFcIBjHRVF7DKk5eBq-aUIWJv3j0'}" 
-           target="_blank" rel="noopener noreferrer" class="notice-action-btn notice-action-secondary">
-          <span>📄</span>
-          <span>تحميل شيت 1 (PDF) ↗</span>
-        </a>
-        <a href="${nd.solutionUrl || 'https://drive.google.com/drive/folders/1kKt7qJh3AtBWpXIWd1EuTtHlsuNvmH-N'}" 
-           target="_blank" rel="noopener noreferrer" class="notice-action-btn notice-action-secondary">
-          <span>⭐</span>
-          <span>الحل النموذجي لشيت 1 ↗</span>
-        </a>
-        <a href="${nd.driveUrl || 'https://drive.google.com/drive/folders/1WCbR1VLo8sUZ_x58Of08lW71aq5Ht9z8'}" 
-           target="_blank" rel="noopener noreferrer" class="notice-action-btn notice-action-secondary" style="flex:1 1 100%;">
-          <span>📁</span>
-          <span>فولدر درايف الكويز الرسمي ↗</span>
-        </a>
-      </div>
-    `;
-  }
-  // Special Notice 3: GEN G119 Sunday Quiz 4 Marketing Details & Links
-  else if (session.code === "GEN G119") {
-    if (titleEl) titleEl.textContent = "⚡ تفاصيل ومصادر كويز 4 ماركتنج (Chapter 4)";
-    if (subEl) subEl.textContent = "GEN G119 • Entrepreneurship & Marketing";
-
-    bodyEl.innerHTML = `
-      <!-- موعد ومكان وتفاصيل الكويز -->
-      <div class="notice-section-box" style="border-left: 4px solid #06b6d4;">
-        <div class="notice-section-header" style="color:#06b6d4;">
-          <span>⏰</span>
-          <span>موعد وتفاصيل كويز 4 الرسمي (Chapter 4):</span>
-        </div>
-        <div class="notice-req-list">
-          <div class="notice-req-item">
-            <span style="color:#06b6d4;font-weight:900;">•</span>
-            <span>الموعد: <strong>بكرة الأحد 29 نوفمبر 2026 داخل المحاضرة (8:00 صباحاً - مدرج 3103-414).</strong></span>
-          </div>
-          <div class="notice-req-item">
-            <span style="color:#06b6d4;font-weight:900;">•</span>
-            <span>مدة الكويز: <strong>5 دقايق بس</strong> (نفس نظام الكويزات اللي فاتت).</span>
-          </div>
-          <div class="notice-req-item">
-            <span style="color:#06b6d4;font-weight:900;">•</span>
-            <span>المحتوى المقرر: <strong>المحاضرة الرابعة (Chapter 4: Managing Marketing Information to Gain Customer Insights)</strong> كاملة من الـ Test Bank.</span>
-          </div>
-          <div class="notice-req-item">
-            <span style="color:#06b6d4;font-weight:900;">•</span>
-            <span>الأسئلة: <strong>20 سؤال سريع (MCQ + صح وغلط)</strong> من الـ Test Bank بالنص وبنفس الترتيب.</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- أزرار الروابط المباشرة والمحاكي -->
-      <div class="notice-actions-row">
-        <button onclick="closeSessionNoticeModal(); openMarketingQuiz4Modal();" 
-                class="notice-action-btn notice-action-primary" style="flex:1 1 100%; background:#06b6d4; border-color:#0891b2; font-weight:800; color:#08121e; box-shadow:0 0 12px rgba(6,182,212,0.35);">
-          <span>🎮</span>
-          <span>بدء محاكي كويز 4 والـ Test Bank (125 سؤال + تحدي 5 دقايق) 🎯</span>
-        </button>
-        <a href="https://drive.google.com/file/d/1G-WyQeFmG1soSZ-W-EFUNfJRiJRA7mgF/view?usp=drivesdk" 
-           target="_blank" rel="noopener noreferrer" class="notice-action-btn notice-action-secondary">
-          <span>📝</span>
-          <span>Test Bank CH 4 ↗</span>
-        </a>
-        <a href="https://drive.google.com/file/d/1v5ZJMU4SytZaqoiMUu1_PJKdh90a2eU4/view?usp=drivesdk" 
-           target="_blank" rel="noopener noreferrer" class="notice-action-btn notice-action-secondary">
-          <span>📄</span>
-          <span>Chapter 4 Summary ↗</span>
-        </a>
-        <a href="https://drive.google.com/file/d/1svHYllhlA_s2X-DrXVnPsLX9pL250n5c/view?usp=drivesdk" 
-           target="_blank" rel="noopener noreferrer" class="notice-action-btn notice-action-secondary" style="flex:1 1 100%;">
-          <span>📘</span>
-          <span>Lecture Slides 4 (سلايدات المحاضرة الرابعة) ↗</span>
-        </a>
-      </div>
-    `;
-  }
-  // Special Notice 4: MDP G121 Materials Science Quiz 1 Notice & Prep Links
-  else if (session.code === "MDP G121" || session.noticeData?.isMaterialsQuiz) {
-    if (titleEl) titleEl.textContent = "🔔 دليل وخلاصة كويز 1 ماتيريل (Crystal Structure — 5 درجات)";
-    if (subEl) subEl.textContent = "MDP G121 • Materials Science & Technology";
-
-    bodyEl.innerHTML = `
-      <!-- موعد ومكان الكويز والدرجة -->
-      <div class="notice-section-box" style="border-left: 4px solid #38bdf8;">
-        <div class="notice-section-header" style="color:#38bdf8;">
-          <span>⏰</span>
-          <span>الموعد والمكان والدرجة:</span>
-        </div>
-        <div class="notice-slot-pill">
-          <strong>الموعد والمكان:</strong>
-          <span>الثلاثاء 20 أكتوبر 2026 — مدرج 7104</span>
-        </div>
-        <div class="notice-slot-pill">
-          <strong>الدرجة والمحتوى:</strong>
-          <span>5 درجات (5 Marks) • موضوع Crystal Structure</span>
-        </div>
-      </div>
-
-      <!-- توجيهات المعيد الهامة ونظام الامتحان -->
-      <div class="notice-section-box" style="border-left: 4px solid #f59e0b;">
-        <div class="notice-section-header" style="color:#f59e0b;">
-          <span>🎯</span>
-          <span>توجيهات المعيد الهامة ونظام الامتحان:</span>
-        </div>
-        <div class="notice-req-list">
-          <div class="notice-req-item">
-            <span style="color:#10b981;font-weight:900;">✔</span>
-            <span><strong>مفيش أسئلة نظري إن شاء الله</strong> — الأسئلة مسائل وتطبيقات شبه اللي اتحلت في السكشن بالظبط.</span>
-          </div>
-          <div class="notice-req-item">
-            <span style="color:#f87171;font-weight:900;">⚠️</span>
-            <span><strong>الشيت فيه حاجات مش بتيجي في الامتحان</strong>، فالمذاكرة الأساسية تكون من سلايدات السكشن مع حل الأسئلة اللي فيها + كويز وأسينمنت السنة اللي فاتت.</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- خطة المذاكرة بالترتيب -->
-      <div class="notice-section-box" style="border-left: 4px solid #a855f7;">
-        <div class="notice-section-header" style="color:#c084fc;">
-          <span>📋</span>
-          <span>خطة المذاكرة بالترتيب (3 خطوات):</span>
-        </div>
-        <div class="notice-req-list">
-          <div class="notice-req-item">
-            <span style="color:#38bdf8;font-weight:900;">1.</span>
-            <span><strong>مذاكرة سلايدات السكشن</strong> وحل الأسئلة اللي جواها (هي الأساس).</span>
-          </div>
-          <div class="notice-req-item">
-            <span style="color:#38bdf8;font-weight:900;">2.</span>
-            <span><strong>حل كويز السنة اللي فاتت 2025/2026</strong> (محلول ديجيتال وخط إيد).</span>
-          </div>
-          <div class="notice-req-item">
-            <span style="color:#38bdf8;font-weight:900;">3.</span>
-            <span><strong>للتدريب الزيادة:</strong> حل أسينمنت السنة اللي فاتت (شبه الأسئلة اللي معانا جداً).</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- أزرار الروابط المباشرة -->
-      <div class="notice-actions-row">
-        <a href="https://drive.google.com/file/d/1Y5_Qf5AIDxCfrk-3xMhINI9qyEO-IDTc/view?usp=drivesdk" 
-           target="_blank" rel="noopener noreferrer" class="notice-action-btn notice-action-primary" style="flex:1 1 100%; background:linear-gradient(135deg, #0284c7, #0369a1); border-color:#38bdf8; color:#fff; font-weight:800; box-shadow:0 0 14px rgba(2,132,199,0.35);">
-          <span>📘</span>
-          <span>1. Tutorial Slides (سلايدات السكشن - أساسي) ↗</span>
-        </a>
-        <a href="https://drive.google.com/drive/folders/1-yeXybwOFT1tQPo8-oVQXAfYAlcpnprr" 
-           target="_blank" rel="noopener noreferrer" class="notice-action-btn notice-action-secondary" style="flex:1 1 calc(50% - 6px);">
-          <span>📝</span>
-          <span>2. Quiz 2025/2026 + الحلول ↗</span>
-        </a>
-        <a href="https://drive.google.com/drive/folders/1qmlZ4WhUtwsi6PkgXexuX_5jPVpy0UkP" 
-           target="_blank" rel="noopener noreferrer" class="notice-action-btn notice-action-secondary" style="flex:1 1 calc(50% - 6px);">
-          <span>📂</span>
-          <span>3. Assignment 2025/2026 + الحلول ↗</span>
-        </a>
-      </div>
-    `;
-  }
-  // Case 3: Other sessions with notice or note
-  else {
-    if (titleEl) titleEl.textContent = session.noticeData?.title || `📢 تنبيه مادة ${session.code}`;
-    if (subEl) subEl.textContent = `${session.code} • ${course.name}`;
-
-    const driveInfo = DRIVE_DATA[session.code] || {};
-    const driveUrl = driveInfo.folder || MAIN_SEMESTER_DRIVE;
-    const noteText = session.noticeData?.requirements || session.note || "لا توجد ملاحظات استثنائية مسجلة لهذه المحاضرة.";
-
-    bodyEl.innerHTML = `
-      <div class="notice-section-box">
-        <div class="notice-section-header">
-          <span>📢</span>
-          <span>تفاصيل التنبيه:</span>
-        </div>
-        <div style="font-size:13px;line-height:1.7;color:#f1f5f9;white-space:pre-line;">
-          ${escHtml(noteText)}
-        </div>
-      </div>
-
-      <div class="notice-actions-row">
-        <a href="${driveUrl}" target="_blank" rel="noopener noreferrer" class="notice-action-btn notice-action-primary">
-          <span>📁</span>
-          <span>فتح درايف المادة ↗</span>
-        </a>
-        <button onclick="openCourse('${session.code}')" class="notice-action-btn notice-action-secondary">
-          <span>💡</span>
-          <span>صفحة المادة</span>
-        </button>
-      </div>
-    `;
-  }
-
-  // 2. Make modal visible
-  modal.classList.add("open");
-  modal.classList.add("active");
-
-  // 3. Safe scroll lock: only lock body when modal is confirmed active & visible
-  requestAnimationFrame(() => {
-    if (modal.classList.contains("open") || modal.classList.contains("active")) {
-      document.body.classList.add("modal-open");
-      document.body.style.overflow = "hidden";
-      document.documentElement.style.overflow = "hidden";
-    }
-  });
-}
-
-function closeSessionNoticeModal() {
-  const modal = document.getElementById("bell-note-modal") || document.getElementById("sessionNoticeModal");
-  if (modal) {
-    modal.classList.remove("open");
-    modal.classList.remove("active");
-  }
-  document.body.style.overflow = '';
-  document.documentElement.style.overflow = '';
-  document.body.classList.remove('modal-open');
-}
-
-// The phone's back button closes it too: see the layers in ui.js
-window.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    closeSessionNoticeModal();
-  }
-});
-
-window.getSessionNoticeData = getSessionNoticeData;
-window.showSessionNoticeTooltip = showSessionNoticeTooltip;
-window.hideSessionNoticeTooltip = hideSessionNoticeTooltip;
-window.openSessionNoticeModal = openSessionNoticeModal;
-window.closeSessionNoticeModal = closeSessionNoticeModal;
-
-function updateTimelineLiveIndicator() {
-  if (activeView !== "week") return;
-  const now = new Date();
-  const currentMinutes = now.getHours() * 60 + now.getMinutes();
-  const jsDayIdx = now.getDay();
-  const isWeekday = !!classDayToday();
-
-  const badge = document.getElementById("timelineLiveTimeBadge");
-  const lineWrap = document.getElementById("timelineLiveLineWrap");
-
-  if (isWeekday && currentMinutes >= 480 && currentMinutes <= 1020) {
-    const relTopPx = ((currentMinutes - 480) / 60) * 76;
-    const hours12 = now.getHours() > 12 ? (now.getHours() - 12) : (now.getHours() === 0 ? 12 : now.getHours());
-    const timeStr = `${hours12}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-    if (badge) {
-      badge.style.top = `${relTopPx}px`;
-      badge.textContent = timeStr;
-    }
-    if (lineWrap) {
-      lineWrap.style.top = `${relTopPx}px`;
-    }
-  }
-
-  // Update LIVE card highlights
-  const effectiveSessions = getActiveEffectiveSessions();
-  const todayName = classDayToday();
-
-  document.querySelectorAll(".grid-card").forEach(card => {
-    const sessId = card.getAttribute("data-sess-id");
-    if (!sessId) return;
-    const parts = sessId.split("-");
-    const day = parts[0];
-    const sStart = Number(parts[1]);
-    const code = parts.slice(2).join("-");
-    const session = effectiveSessions.find(s => s.day === day && s.start === sStart && s.code === code);
-    if (!session) return;
-
-    const sStartMin = parseMinutes(TIME_STARTS[session.start]);
-    const sEndMin = parseMinutes(TIME_ENDS[session.start + session.span - 1]);
-    const isNowLive = (day === todayName) && (currentMinutes >= sStartMin && currentMinutes < sEndMin);
-
-    if (isNowLive) {
-      if (!card.classList.contains("is-live-card")) {
-        card.classList.add("is-live-card");
-        const badgesContainer = card.querySelector(".card-badges");
-        if (badgesContainer && !badgesContainer.querySelector(".badge-live-now")) {
-          const liveBadge = document.createElement("span");
-          liveBadge.className = "badge-live-now";
-          liveBadge.textContent = "🔴 LIVE";
-          badgesContainer.prepend(liveBadge);
-        }
-      }
-    } else {
-      if (card.classList.contains("is-live-card")) {
-        card.classList.remove("is-live-card");
-        const liveBadge = card.querySelector(".badge-live-now");
-        if (liveBadge) liveBadge.remove();
-      }
-    }
-  });
-}
-
-function renderWeekMatrix() {
-  const container = document.getElementById("viewContainer");
-  container.innerHTML = `
-    <div class="matrix-wrapper cascade-item">
-      <div class="matrix-scroll">
-        <div class="matrix-grid" id="matrixGrid"></div>
-      </div>
-    </div>`;
-
-  const grid = document.getElementById("matrixGrid");
-  
-  // 1. Top-Left Corner Header
-  const corner = document.createElement("div");
-  corner.className = "matrix-head corner";
-  corner.style.gridColumn = "1";
-  corner.style.gridRow = "1";
-  corner.textContent = "TIME";
-  grid.appendChild(corner);
-
-  const activeAssessments = getActiveSectionAssessments();
-
-  // 2. Days Columns Header (Sun • Mon • Tue • Wed • Thu)
-  DAYS.forEach((d, i) => {
-    const isToday = (d.full === classDayToday());
-    const isPast = isDayInPast(d.dayIdx);
-    const dayTasks = activeAssessments.filter(a => a.day === d.full && isAssessmentInCurrentWeek(a.date, d.full));
-    const hasQuiz = dayTasks.length > 0;
-
-    const head = document.createElement("div");
-    head.className = "matrix-head" + 
-      (isToday ? " is-today" : "") + 
-      (hasQuiz ? " has-quiz-day" : "") + 
-      (isPast && !showPastDays ? " is-past" : "");
-    head.style.gridColumn = `${i + 2}`;
-    head.style.gridRow = "1";
-    head.innerHTML = `
-      <span class="matrix-day-name">${d.short}</span> 
-      <div style="display:flex;gap:5px;align-items:center;">
-        ${hasQuiz ? `<span class="quiz-pill" onclick="setView('tasks')" style="cursor:pointer;" title="Click for Tasks Hub">⚡ QUIZ</span>` : ''}
-        ${isToday ? '<span class="today-pill">Today</span>' : ''}
-      </div>
-    `;
-    grid.appendChild(head);
-  });
-
-  // 3. Vertical Time Axis (8:00, 9:00, 10:00, 11:00, 12:00, 1:00, 2:00, 3:00, 4:00)
-  const hoursList = (typeof TIMELINE_HOURS !== 'undefined' && TIMELINE_HOURS.length)
-    ? TIMELINE_HOURS
-    : ["8:00", "9:00", "10:00", "11:00", "12:00", "1:00", "2:00", "3:00", "4:00"];
-
-  hoursList.forEach((hourLabel, s) => {
-    const timeCell = document.createElement("div");
-    timeCell.className = "matrix-time";
-    timeCell.style.gridColumn = "1";
-    timeCell.style.gridRow = `${s + 2}`;
-    timeCell.textContent = hourLabel;
-    grid.appendChild(timeCell);
-  });
-
-  // 4. Subtle Calendar Grid Lines (No dashes)
-  for (let c = 2; c <= 6; c++) {
-    const colDayIdx = c - 2;
-    const isColToday = (DAYS[colDayIdx] && DAYS[colDayIdx].full === classDayToday());
-    for (let r = 2; r <= 10; r++) {
-      const emptyBg = document.createElement("div");
-      emptyBg.className = "matrix-cell-empty" + (isColToday ? " is-today-col" : "");
-      emptyBg.style.gridColumn = `${c}`;
-      emptyBg.style.gridRow = `${r}`;
-      // Clean subtle calendar grid - completely empty without any dashes
-      grid.appendChild(emptyBg);
-    }
-  }
-
-  // 5. Real-Time Live Indicator (Line & Badge)
-  const now = new Date();
-  const currentMinutes = now.getHours() * 60 + now.getMinutes();
-  const jsDayIdx = now.getDay();
-  const isWeekday = !!classDayToday();
-
-  if (isWeekday && currentMinutes >= 480 && currentMinutes <= 1020) {
-    const todayCol = jsDayIdx + 2;
-    const relTopPx = ((currentMinutes - 480) / 60) * 76;
-    const hours12 = now.getHours() > 12 ? (now.getHours() - 12) : (now.getHours() === 0 ? 12 : now.getHours());
-    const timeStr = `${hours12}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-    // Floating Badge on Time Axis
-    const timeBadgeWrap = document.createElement("div");
-    timeBadgeWrap.style.gridColumn = "1";
-    timeBadgeWrap.style.gridRow = "2 / span 9";
-    timeBadgeWrap.style.position = "relative";
-    timeBadgeWrap.style.pointerEvents = "none";
-    timeBadgeWrap.style.zIndex = "35";
-    timeBadgeWrap.innerHTML = `
-      <div class="timeline-live-time-badge" id="timelineLiveTimeBadge" style="top: ${relTopPx}px;">
-        ${timeStr}
-      </div>
-    `;
-    grid.appendChild(timeBadgeWrap);
-
-    // Horizontal Line Spanning Today's Column
-    const lineWrap = document.createElement("div");
-    lineWrap.style.gridColumn = `${todayCol}`;
-    lineWrap.style.gridRow = "2 / span 9";
-    lineWrap.style.position = "relative";
-    lineWrap.style.pointerEvents = "none";
-    lineWrap.style.zIndex = "25";
-    lineWrap.innerHTML = `
-      <div class="timeline-live-line-wrap" id="timelineLiveLineWrap" style="top: ${relTopPx}px;">
-        <div class="timeline-live-line">
-          <span class="timeline-live-dot"></span>
-        </div>
-      </div>
-    `;
-    grid.appendChild(lineWrap);
-  }
-
-  // 6. Proportional Schedule Cards Generation
-  const effectiveSessions = getActiveEffectiveSessions();
-
-  DAYS.forEach((d, dIdx) => {
-    const col = dIdx + 2;
-    const isDayToday = (d.full === classDayToday());
-    const isPast = isDayInPast(d.dayIdx);
-    const daySessions = effectiveSessions.filter(s => s.day === d.full);
-    const dayTasks = activeAssessments.filter(a => a.day === d.full && isAssessmentInCurrentWeek(a.date, d.full));
-
-    daySessions.forEach(sess => {
-      const sStartMin = parseMinutes(TIME_STARTS[sess.start]);
-      const sEndMin = parseMinutes(TIME_ENDS[sess.start + sess.span - 1]);
-      const isLiveNow = isDayToday && (currentMinutes >= sStartMin && currentMinutes < sEndMin);
-      const isSolidWorks = (sess.code === "MDP G111");
-
-      const hasConflict = daySessions.some(other => 
-        other !== sess &&
-        sess.start < (other.start + other.span) &&
-        (sess.start + sess.span) > other.start &&
-        (sess.isDynSec || other.isDynSec)
-      );
-
-      let widthStyle = "width: calc(100% - 6px);";
-      let leftStyle = "left: 3px;";
-
-      if (hasConflict) {
-        widthStyle = "width: calc(50% - 5px);";
-        if (sess.isDynSec) {
-          leftStyle = "left: calc(50% + 2px);";
-        } else {
-          leftStyle = "left: 3px;";
-        }
-      }
-
-      const course = COURSES[sess.code] || { name: sess.code, color: "var(--c-mth)", hex: "#38bdf8" };
-      const isDimmed = (highlightedCourse && highlightedCourse !== sess.code) || (isPast && !showPastDays);
-      const isHighlighted = highlightedCourse === sess.code;
-      const hasTask = dayTasks.some(t => t.code === sess.code);
-      const isCancelled = !!sess.cancelled;
-
-      // Determine session type badge: LEC, SEC, LAB
-      let typeBadge = sess.isDynSec ? 'SEC' : (sess.group === "ALL" ? 'LEC' : 'SEC');
-      if (sess.type && sess.type.toLowerCase().includes('lab')) {
-        typeBadge = 'LAB';
-      }
-
-      // Clean Room display for pin badge
-      const cleanRoom = sess.room || "";
-      const hasNoticeOrNote = !!(sess.hasNotice || sess.note);
-
-      const posWrap = document.createElement("div");
-      posWrap.className = `grid-card-positioned ${isPast && !showPastDays ? 'matrix-col-past' : ''}`;
-      posWrap.style.gridColumn = `${col}`;
-      posWrap.style.gridRow = `${sess.start + 2} / span ${sess.span}`;
-      posWrap.style.position = "relative";
-      posWrap.style.height = "100%";
-      posWrap.style.zIndex = isLiveNow ? "15" : "5";
-
-      posWrap.innerHTML = `
-        <div class="grid-card ${isLiveNow && !isCancelled ? 'is-live-card' : ''} ${sess.isDynSec ? 'is-dynamics-card' : ''} ${sess.attendance && !isCancelled ? 'has-attendance-check' : ''} ${isDimmed ? 'dimmed' : ''} ${isHighlighted ? 'highlighted' : ''} ${isCancelled ? 'is-cancelled-card' : ''}" 
-             data-course="${sess.code}"
-             data-sess-id="${sess.day}-${sess.start}-${sess.code}"
-             style="--c: ${isCancelled ? '#ef4444' : course.hex}; position: absolute; top: 3px; bottom: 3px; ${leftStyle} ${widthStyle}">
-          
-          <!-- Card Header: Course Code (Left) + Badges (Right) -->
-          <div class="card-head-row">
-            <span class="code" style="${isCancelled ? 'color:#ef4444;' : `color:${course.hex};`}">${sess.code}</span>
-            <div class="card-badges">
-              ${isCancelled ? '<span class="type" style="background:#ef4444;color:#fff;font-weight:800;">ملغية</span>' : ''}
-              ${sess.quizBadge && isSessionBadgeVisible(sess, 'quiz') ? `<span class="badge-quiz-glow matrix-quiz-badge" onclick="event.stopPropagation(); ${sess.code === 'GEN G119' ? "openMarketingQuiz4Modal()" : (sess.code === 'MDP G121' ? `openSessionNoticeModal(${dIdx}, ${sess.start}, '${sess.code}')` : `openTask('${sess.quizTaskId || ''}')`)}" style="cursor:pointer;" title="${escHtml(sess.quizBadge)}">${escHtml(sess.quizBadge)}</span>` : ''}
-              ${sess.assignmentBadge && isSessionBadgeVisible(sess, 'assignment') ? `<span class="badge-assignment-glow matrix-assignment-badge" onclick="event.stopPropagation(); openSessionNoticeModal(${dIdx}, ${sess.start}, '${sess.code}')" style="cursor:pointer;" title="${escHtml(sess.assignmentBadge)}">${escHtml(sess.assignmentBadge)}</span>` : ''}
-              ${sess.attendance && !isCancelled ? '<span class="badge-attendance" title="⚠️ ATTENDANCE: الحضور إلزامي ومحسوب">Attendance</span>' : ''}
-              ${isLiveNow && !isCancelled ? '<span class="badge-live-now">Live</span>' : ''}
-              ${hasNoticeOrNote && !isCancelled ? `<span class="badge-notice-bell" data-day="${dIdx}" data-start="${sess.start}" data-code="${sess.code}" title="📢 اضغط لعرض تفاصيل ومواعيد التسليم">🔔</span>` : ''}
-              ${hasTask ? `<span class="type" style="background:var(--quiz-color);color:#fff;cursor:pointer;font-weight:800;" onclick="event.stopPropagation(); setView('tasks')">Quiz</span>` : ''}
-              <span class="type">${typeBadge}</span>
-            </div>
-          </div>
-
-          <!-- Card Body: Full Course Title -->
-          <div class="title" style="${isCancelled ? 'text-decoration:line-through;opacity:0.75;' : ''}" title="${escHtml(course.name)}">
-            ${course.name}
-          </div>
-
-          ${isCancelled && sess.cancelNotice ? `<div style="font-size:9.5px;color:#fca5a5;font-weight:700;line-height:1.2;margin-top:2px;">📢 ${escHtml(sess.cancelNotice)}</div>` : ''}
-
-          <!-- Card Footer: Polished Location Pin -->
-          <div class="footer">
-            <div class="room-pin-badge" title="عرض تفاصيل وموقع القاعة: ${escHtml(sess.room)}" onclick="event.stopPropagation(); showRoomDetails('${sess.room}')">
-              <span class="pin-icon">${icon('pin')}</span>
-              <span>${escHtml(cleanRoom)}</span>
-            </div>
-
-            <div class="card-action-chips">
-              ${isSolidWorks ? `<span class="card-chip-btn" style="color:#10b981;" onclick="event.stopPropagation(); setView('cad')" title="CAD Studio">CAD</span>` : ''}
-              <span class="card-chip-btn" onclick="event.stopPropagation(); openCourse('${sess.code}')" title="صفحة المادة">Course</span>
-            </div>
-          </div>
-
-        </div>
-      `;
-
-      // Direct Event Listener on bell icon with stopPropagation & touch support
-      const bellEl = posWrap.querySelector(".badge-notice-bell");
-      if (bellEl) {
-        bellEl.addEventListener("click", (e) => {
-          e.stopPropagation();
-          e.preventDefault();
-          openSessionNoticeModal(dIdx, sess.start, sess.code);
-        });
-        bellEl.addEventListener("mouseenter", (e) => {
-          if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-            showSessionNoticeTooltip(e, dIdx, sess.start, sess.code);
-          }
-        });
-        bellEl.addEventListener("mouseleave", () => {
-          hideSessionNoticeTooltip();
-        });
-      }
-
-      // Interaction on card click
-      const cardEl = posWrap.querySelector(".grid-card");
-      if (cardEl) {
-        cardEl.addEventListener("click", () => {
-          if (hasNoticeOrNote) {
-            openSessionNoticeModal(dIdx, sess.start, sess.code);
-          } else {
-            openCourse(sess.code);
-          }
-        });
-      }
-
-      grid.appendChild(posWrap);
-    });
-  });
-}
-
 function renderDaysBar() {
   const bar = document.getElementById("daysBar");
   if (!bar) return;
-  if (activeView !== "day") {
-    bar.style.display = "none";
-    return;
-  }
-  bar.style.display = "flex";
+  if (activeView !== "day") return;
 
   const sunday = getSundayOfActiveWeek();
 
@@ -2041,425 +506,39 @@ function renderDaysBar() {
     const isPast = isDayInPast(d.dayIdx);
     const dayTasks = activeAssessments.filter(a => a.day === d.full && isAssessmentInCurrentWeek(a.date, d.full));
     const hasQuiz = dayTasks.length > 0;
-    const hasFinal = typeof finalOnDay === 'function' && !!finalOnDay(d.full);
+    const hasFinal = !!finalOnDay(d.full);
 
     return `
       <button class="day-btn ${d.full === activeDay ? 'active' : ''} ${hasQuiz || hasFinal ? 'has-quiz' : ''} ${isPast ? 'is-past-day' : ''}" onclick="selectDay('${d.full}')">
         <span class="day-name">${d.short}</span>
         <span class="day-num">${dateNum}</span>
-        ${hasFinal ? '<span class="quiz-badge-dot">FINAL</span>' : hasQuiz ? '<span class="quiz-badge-dot">⚡ QUIZ</span>' : (isToday ? '<span class="today-tag">TODAY</span>' : '')}
+        ${hasFinal ? '<span class="quiz-badge-dot">FINAL</span>' : hasQuiz ? '<span class="quiz-badge-dot">QUIZ</span>' : (isToday ? '<span class="today-tag">TODAY</span>' : '')}
       </button>`;
   }).join("");
 }
 
-let touchStartX = 0;
-let touchEndX = 0;
-function attachSwipeListeners() {
-  const swipeArea = document.getElementById("swipeArea");
-  if (!swipeArea) return;
-  swipeArea.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
-  swipeArea.addEventListener('touchend', e => {
-    touchEndX = e.changedTouches[0].screenX;
-    const diff = touchEndX - touchStartX;
-    if (Math.abs(diff) < 45) return;
-    
-    let visibleDays = DAYS;
-    if (!showPastDays && (jsDay >= 0 && jsDay <= 4)) {
-      visibleDays = DAYS.filter(d => d.dayIdx >= jsDay);
-    }
-
-    const currentIndex = visibleDays.findIndex(d => d.full === activeDay);
-    if (diff < 0 && currentIndex < visibleDays.length - 1) selectDay(visibleDays[currentIndex + 1].full);
-    else if (diff > 0 && currentIndex > 0) selectDay(visibleDays[currentIndex - 1].full);
+// Swiping the day's classes goes to the next or the previous day
+function swipeDays(el) {
+  let from = null;
+  el.addEventListener('touchstart', e => { from = e.changedTouches[0]; }, { passive: true });
+  el.addEventListener('touchend', e => {
+    const to = e.changedTouches[0];
+    const dx = to.clientX - from.clientX;
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(to.clientY - from.clientY) * 1.5) return;
+    const days = !showPastDays && jsDay <= 4 ? DAYS.filter(d => d.dayIdx >= jsDay) : DAYS;
+    const next = days[days.findIndex(d => d.full === activeDay) + (dx < 0 ? 1 : -1)];
+    if (next) selectDay(next.full);
   }, { passive: true });
-}
-
-function renderLegend() {
-  const legend = document.getElementById("legend");
-  if (!legend) return;
-  if (activeView !== "week") {
-    legend.style.display = "none";
-    return;
-  }
-  legend.style.display = "flex";
-  legend.innerHTML = `
-    <span class="legend-hint">Filter Subject:</span>
-    ${Object.entries(COURSES).map(([code, c]) => `
-      <div class="legend-item ${highlightedCourse === code ? 'active' : ''}" onclick="toggleHighlight('${code}')">
-        <span class="legend-dot" style="background:${c.color}"></span>
-        <b>${code}</b> <span style="font-size:11px">${c.name}</span>
-      </div>
-    `).join("")}
-  `;
 }
 
 function toggleHighlight(code) {
   triggerHaptic("light");
   highlightedCourse = (highlightedCourse === code) ? null : code;
-  renderLegend();
-  if (activeView === "week") renderWeekMatrix();
-  else if (activeView === "day") renderDailyAgenda();
+  render(true);
 }
 
 // What each student ticked in the weekly guides, per "week|course" (course.js)
 let guideProgress = JSON.parse(localStorage.getItem("cufe_guide_progress") || "{}");
-
-const SW_STREAM_DATA = [
-  { key: 'A', name: 'قوس مماس فوري (Tangent Arc)', cat: 'sketch', cmd: 'Tangent Arc', desc: 'وأنت بترسم Line، اضغط A هيقلب القلم لقوس مماس على طول بدون ما تخرج من الأمر.' },
-  { key: 'Ctrl+8', name: 'الرؤية في وشك (Normal To)', cat: 'views', cmd: 'Normal To', desc: 'يخلي السطح المختار عمودي ومباشر أمام عينك للرسم.' },
-  { key: 'Shift', name: 'أقصى بُعد لدائرة (Max Distance)', cat: 'sketch', cmd: 'Max Dimension', desc: 'علق إيدك على Shift وكليك على محيط الدائرتين، هيقيس أبعد نقطة فوراً بدون خطوط سنتر.' },
-  { key: 'F', name: 'الموديل تاه في الشاشة؟ (Zoom Fit)', cat: 'views', cmd: 'Zoom to Fit', desc: 'يجيب الموديل كامل في نص الشاشة بضغطة واحدة.' },
-  { key: 'Alt+Drag', name: 'تجميع ذكي (Smart Mate)', cat: 'assembly', cmd: 'Smart Mate', desc: 'في التجميع: اسحب حافة دائرية لمسمار أو جلبة مع Alt وارميها في الثقب لعمل قيدين معاً.' },
-  { key: 'S', name: 'شريط الأوامر السريع (Shortcut Bar)', cat: 'sketch', cmd: 'Shortcut Bar', desc: 'يفتح قائمة أوامر سريعة تحت مكان الماوس مباشرة.' },
-  { key: 'Tab', name: 'إخفاء قطعة في التجميع', cat: 'assembly', cmd: 'Hide Component', desc: 'حط الماوس على القطعة ودوس Tab تخفيها في ثانية.' },
-  { key: 'Ctrl+Drag', name: 'نسخ سريع (Duplicate)', cat: 'assembly', cmd: 'Copy Component', desc: 'اسحب البارت مع Ctrl يعمل منه نسخة ثانية فوراً.' },
-  { key: 'Ctrl+7', name: 'المنظور الأيزومتري (Isometric)', cat: 'views', cmd: 'Isometric View', desc: 'يرجع زاوية الرؤية للوضع القياسي 3D.' },
-  { key: 'D', name: 'زرار الصح والإلغاء تحت الماوس', cat: 'sketch', cmd: 'Confirmation Corner', desc: 'يجيب علامة الصح الخضراء والـ Cancel لمكان الماوس مباشرة.' },
-  { key: 'Ctrl+Q', name: 'تحديث جبري للشجرة (Force Rebuild)', cat: 'filters', cmd: 'Force Rebuild', desc: 'إعادة قراءة وحساب كافة أسطر الشجرة بالكامل لحل أخطاء التحديث الغريبة.' },
-  { key: 'E', name: 'تحديد الحواف فقط (Filter Edges)', cat: 'filters', cmd: 'Filter Edges', desc: 'يقفل التحديد على الحواف لتجنب اختيار الأسطح بالخطأ أثناء عمل Fillet.' }
-];
-
-let cadActiveSearchQuery = '';
-let activeInspectedCmd = SW_STREAM_DATA[0];
-let screenWakeLock = null;
-let cadActiveFilter = 'all';
-
-function setCadFilter(filter) {
-  triggerHaptic('light');
-  cadActiveFilter = filter;
-  renderCadHubScreen();
-}
-
-function toggleCadShortcutsDrawer() {
-  triggerHaptic('light');
-  const content = document.getElementById("cadDrawerContent");
-  const btn = document.getElementById("cadDrawerToggleBtn");
-  if (!content) return;
-  const isHidden = content.style.display === "none";
-  content.style.display = isHidden ? "block" : "none";
-  if (btn) {
-    btn.setAttribute("aria-expanded", isHidden ? "true" : "false");
-    btn.style.transform = isHidden ? "rotate(180deg)" : "rotate(0deg)";
-  }
-}
-
-function renderCadHubScreen() {
-  const container = document.getElementById("viewContainer");
-  if (!container) return;
-
-  const dataList = typeof SOLIDWORKS_HUB_DATA !== 'undefined' ? SOLIDWORKS_HUB_DATA : [];
-  const filteredList = (cadActiveFilter === 'all') 
-    ? dataList 
-    : dataList.filter(item => item.id === cadActiveFilter || item.sheetNum.toLowerCase().replace(/\s+/g, '-') === cadActiveFilter);
-
-  const filterTabs = [
-    { id: 'all', label: 'الكل' },
-    { id: 'sheet-1', label: 'Sheet 1' },
-    { id: 'sheet-2', label: 'Sheet 2' },
-    { id: 'sheet-3', label: 'Sheet 3' },
-    { id: 'sheet-4', label: 'Sheet 4' }
-  ];
-
-  container.innerHTML = `
-    <div class="cad-page-container">
-      <!-- Top Bar: Back & Tools -->
-      <div class="cad-top-bar">
-        <button class="cad-back-btn" onclick="setView('week')">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-          <span>الرجوع للجدول</span>
-        </button>
-        <div class="cad-top-actions">
-          <button class="cad-wake-lock-btn ${screenWakeLock ? 'active' : ''}" id="cadWakeLockBtn" onclick="toggleScreenWakeLock()" title="تثبيت إضاءة الشاشة في المعمل">
-            ${icon('today')}<span>${screenWakeLock ? 'Screen stays on' : 'Lab mode'}</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Studio Header -->
-      <header class="cad-header-box">
-        <div class="cad-kicker">
-          <span class="cad-pulse-dot"></span>
-          <span>MDP G111 · CAD</span>
-        </div>
-        <h1 class="cad-title">SolidWorks studio</h1>
-        <p class="cad-subtitle">كل شيتات الكاد، رسومات البارتات، التجميعة، ولوحات الرسم من مكان واحد.</p>
-
-        <!-- Fast Filter Tabs -->
-        <div class="cad-filter-pills" role="tablist" aria-label="Sheet Filter">
-          ${filterTabs.map(tab => `
-            <button class="cad-filter-pill ${cadActiveFilter === tab.id ? 'active' : ''}" 
-                    onclick="setCadFilter('${tab.id}')"
-                    role="tab"
-                    aria-selected="${cadActiveFilter === tab.id}">
-              ${tab.id === 'all' ? 'All' : tab.label}
-            </button>
-          `).join('')}
-        </div>
-      </header>
-
-      <!-- Bento Grid -->
-      <div class="cad-bento-grid">
-        ${filteredList.map(sheet => {
-          const isFeatured = !!sheet.isFeatured;
-          const specialVideo = (sheet.videos || []).find(v => v.isSpecial);
-          const regularVideos = (sheet.videos || []).filter(v => !v.isSpecial);
-
-          return `
-            <div class="cad-bento-card ${isFeatured ? 'is-featured' : ''}" id="cad-${sheet.id}">
-              <!-- Card Header -->
-              <div class="cad-card-header">
-                <div class="cad-card-header-left">
-                  <div class="cad-badges-row">
-                    <span class="cad-sheet-badge" style="--c-accent: ${sheet.color || '#10b981'};">${sheet.sheetNum}</span>
-                    <span class="cad-type-badge">${sheet.badge}</span>
-                    ${isFeatured ? '<span class="cad-exam-badge">Exam project</span>' : ''}
-                  </div>
-                  <h2 class="cad-piece-name" dir="auto">${sheet.title}</h2>
-                  ${sheet.tagline ? `<div class="cad-piece-sub" dir="auto">${sheet.tagline}</div>` : ''}
-                </div>
-              </div>
-
-              <!-- PDF Drawings Section -->
-              <div class="cad-section-box">
-                <div class="cad-sec-heading">
-                  <span class="cad-sec-icon">${icon('doc')}</span>
-                  <span>Drawings</span>
-                  <span class="cad-count-tag">${(sheet.pdfs || []).length}</span>
-                </div>
-                <div class="cad-pdfs-list">
-                  ${(sheet.pdfs || []).map(pdf => `
-                    <a href="${pdf.url}" target="_blank" rel="noopener noreferrer" class="cad-pdf-btn">
-                      <div class="cad-pdf-info">
-                        <svg class="cad-pdf-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                          <polyline points="14 2 14 8 20 8"></polyline>
-                          <line x1="16" y1="13" x2="8" y2="13"></line>
-                          <line x1="16" y1="17" x2="8" y2="17"></line>
-                          <polyline points="10 9 9 9 8 9"></polyline>
-                        </svg>
-                        <span class="cad-pdf-title" dir="auto">${pdf.title}</span>
-                      </div>
-                      <span class="cad-pdf-action">
-                        <span>عرض / تحميل</span>
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                      </span>
-                    </a>
-                  `).join('')}
-                </div>
-              </div>
-
-              <!-- Special Midterm Video Card (Featured on Sheet 4) -->
-              ${specialVideo ? `
-                <div class="cad-special-midterm-wrap">
-                  <div class="cad-special-header">
-                    <span>مراجعة الميدتيرم وطريقة الامتحان</span>
-                  </div>
-                  <a href="${specialVideo.url}" target="_blank" rel="noopener noreferrer" class="cad-special-video-box">
-                    <div class="cad-special-content">
-                      <div class="cad-special-title" dir="auto">${specialVideo.title}</div>
-                      <div class="cad-special-note">نصائح حاسمة لتوزيع الوقت وتجنب أخطاء الوزن والماتريال في الامتحان</div>
-                    </div>
-                    <div class="cad-special-cta">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                      <span>مشاهدة الآن</span>
-                    </div>
-                  </a>
-                </div>
-              ` : ''}
-
-              <!-- Video Tutorials Section -->
-              <div class="cad-section-box">
-                <div class="cad-sec-heading">
-                  <span class="cad-sec-icon is-video">${icon('play')}</span>
-                  <span>Videos</span>
-                  ${regularVideos.length > 0 ? `<span class="cad-count-tag">${regularVideos.length}</span>` : ''}
-                </div>
-                ${regularVideos.length > 0 ? `
-                  <div class="cad-videos-list">
-                    ${regularVideos.map(vid => `
-                      <a href="${vid.url}" target="_blank" rel="noopener noreferrer" class="cad-video-item">
-                        <div class="cad-video-info">
-                          <span class="cad-yt-badge">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-                          </span>
-                          <span class="cad-video-title" dir="auto">${vid.title}</span>
-                        </div>
-                        <span class="cad-video-go">
-                          <span>تشغيل</span>
-                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </span>
-                      </a>
-                    `).join('')}
-                  </div>
-                ` : `
-                  <div class="cad-empty-practice-box" dir="auto">
-                    <div>ملفات التمارين والمساقط أعلاه كافية ومصممة للتدريب الذاتي في السكشن والمعمل.</div>
-                  </div>
-                `}
-              </div>
-            </div>
-          `;
-        }).join('')}
-      </div>
-
-      <!-- Quick Shortcuts Drawer / Cheatsheet Box -->
-      <div class="cad-shortcuts-drawer">
-        <div class="cad-drawer-head" onclick="toggleCadShortcutsDrawer()">
-          <div class="cad-dh">
-            <span class="cad-dh-ic">${icon('zap')}</span>
-            <div>
-              <div class="cad-dh-t">Shortcuts cheat sheet</div>
-              <div class="cad-dh-s" dir="rtl">قوس مماس (A)، في وشك (Ctrl+8)، الموديل تاه (F)…</div>
-            </div>
-          </div>
-          <button class="cad-drawer-toggle-btn" id="cadDrawerToggleBtn" aria-expanded="false" type="button">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-          </button>
-        </div>
-        <div class="cad-drawer-content" id="cadDrawerContent" style="display:none;">
-          <div class="cad-search-box">
-            <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-            <input type="text" id="cadCommandSearchInput" placeholder="ابحث بالعامية: قوس، عمودي، أبعاد، تجميع..." value="${cadActiveSearchQuery}" oninput="handleCadSearch(this.value)">
-          </div>
-          <div class="cad-stream-grid" id="cadStreamGrid"></div>
-          <div class="cad-key-card" id="cadKeyCard">
-            <div class="key-card-header">
-              <span class="key-badge" id="keyCardBadge">${activeInspectedCmd.key}</span>
-              <span class="key-name" id="keyCardName">${activeInspectedCmd.name}</span>
-              <button class="cad-copy-cmd-btn" id="keyCardCopyBtn" onclick="copyActiveCommandCode()">
-                <span>نسخ الاختصار</span>
-              </button>
-            </div>
-            <div class="key-card-desc" id="keyCardDesc">${activeInspectedCmd.desc}</div>
-          </div>
-          <div style="margin-top:12px;">
-            <a href="https://drive.google.com/file/d/1L3sQoOHH1M2o57PDNMIqmAp0c1gEEOrD/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" class="cad-download-pdf-btn">
-              <span class="cad-dl-ic">${icon('doc')}</span>
-              <span class="cad-dl-t"><b>Shortcuts summary (PDF)</b><small dir="rtl">تحميل مباشر من درايف الدفعة</small></span>
-              ${icon('chevron', 'chev')}
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-  `;
-
-  renderCadStreamGrid();
-}
-
-function handleCadSearch(query) {
-  cadActiveSearchQuery = query.trim().toLowerCase();
-  renderCadStreamGrid();
-}
-
-function renderCadStreamGrid() {
-  const grid = document.getElementById('cadStreamGrid');
-  if (!grid) return;
-  let list = SW_STREAM_DATA;
-
-  if (cadActiveSearchQuery) {
-    list = list.filter(item => 
-      item.key.toLowerCase().includes(cadActiveSearchQuery) ||
-      item.name.toLowerCase().includes(cadActiveSearchQuery) ||
-      item.cmd.toLowerCase().includes(cadActiveSearchQuery) ||
-      item.desc.toLowerCase().includes(cadActiveSearchQuery)
-    );
-  }
-
-  if (list.length === 0) {
-    grid.innerHTML = `
-      <div style="grid-column: 1/-1;text-align:center;padding:24px;color:var(--text-muted);font-size:12px;">
-        اكتب كلمة تانية، زي: قوس، عمودي، بعد، تجميع
-      </div>
-    `;
-    return;
-  }
-
-  grid.innerHTML = list.map((item, idx) => `
-    <div class="cad-stream-item ${activeInspectedCmd?.name === item.name ? 'active' : ''}" onclick="inspectCommandByIndex(${idx})">
-      <span class="cad-stream-key">${item.key}</span>
-      <span class="cad-stream-label">${item.name}</span>
-    </div>
-  `).join('');
-}
-
-function inspectCommandByIndex(idx) {
-  let list = SW_STREAM_DATA;
-  if (cadActiveSearchQuery) {
-    list = list.filter(item => 
-      item.key.toLowerCase().includes(cadActiveSearchQuery) ||
-      item.name.toLowerCase().includes(cadActiveSearchQuery) ||
-      item.cmd.toLowerCase().includes(cadActiveSearchQuery) ||
-      item.desc.toLowerCase().includes(cadActiveSearchQuery)
-    );
-  }
-  if (list[idx]) inspectCommand(list[idx]);
-}
-
-function inspectCommand(cmdObj) {
-  triggerHaptic('heavy');
-  activeInspectedCmd = cmdObj;
-  const badge = document.getElementById('keyCardBadge');
-  const name = document.getElementById('keyCardName');
-  const desc = document.getElementById('keyCardDesc');
-  if (badge) badge.textContent = cmdObj.key;
-  if (name) name.textContent = cmdObj.name;
-  if (desc) desc.textContent = cmdObj.desc;
-  document.querySelectorAll('.cad-stream-item').forEach(el => {
-    const isThis = el.querySelector('.cad-stream-key')?.textContent === cmdObj.key;
-    el.classList.toggle('active', isThis);
-  });
-}
-
-function inspectKey(key) {
-  const match = SW_STREAM_DATA.find(k => k.key.toLowerCase() === key.toLowerCase() || k.key.includes(key));
-  if (match) {
-    inspectCommand(match);
-  }
-}
-
-function copyActiveCommandCode() {
-  if (!activeInspectedCmd) return;
-  triggerHaptic('heavy');
-  navigator.clipboard.writeText(activeInspectedCmd.cmd || activeInspectedCmd.name).then(() => {
-    const btn = document.getElementById('keyCardCopyBtn');
-    if (btn) {
-      btn.textContent = '✓ تم النسخ!';
-      btn.style.color = '#10b981';
-      setTimeout(() => {
-        btn.textContent = 'نسخ الاختصار';
-        btn.style.color = '';
-      }, 1500);
-    }
-  }).catch(() => {});
-}
-
-async function toggleScreenWakeLock() {
-  triggerHaptic('heavy');
-  const btn = document.getElementById('cadWakeLockBtn');
-
-  if ('wakeLock' in navigator) {
-    if (screenWakeLock === null) {
-      try {
-        screenWakeLock = await navigator.wakeLock.request('screen');
-        if (btn) btn.classList.add('active');
-        screenWakeLock.addEventListener('release', () => {
-          screenWakeLock = null;
-          if (btn) btn.classList.remove('active');
-        });
-      } catch (err) {
-        alert("تعذر تثبيت إضاءة الشاشة في المتصفح حالياً.");
-      }
-    } else {
-      screenWakeLock.release().then(() => {
-        screenWakeLock = null;
-        if (btn) btn.classList.remove('active');
-      });
-    }
-  } else {
-    alert("خاصية تثبيت الشاشة غير مدعومة في متصفحك.");
-  }
-}
 
 // What is on screen now: a view, or the code of the course being shown
 let shownScreen = 'day';
@@ -2494,11 +573,11 @@ function render(quiet) {
 
   renderPageHead(tab);
   renderLegend();
-  updateDynamicsBannerUI();
-  if (typeof updateFinalsChrome === 'function') updateFinalsChrome();
+  renderDynamicsPicker();
+  updateFinalsChrome();
 
   if (activeView === "week") {
-    renderWeekMatrix();
+    renderWeek();
   } else if (activeView === "finals") {
     renderFinalsScreen();
   } else if (activeView === "study") {
@@ -2506,7 +585,7 @@ function render(quiet) {
   } else if (activeView === "course") {
     renderCourseScreen();
   } else if (activeView === "cad") {
-    renderCadHubScreen();
+    renderCadScreen();
   } else if (activeView === "tasks") {
     renderTasksScreen();
   } else if (activeView === "quiz-guide") {
@@ -2519,9 +598,7 @@ function render(quiet) {
     renderDailyAgenda();
   }
 
-  updateLiveTracker();
-  updateAcademicCalendarInfo();
-  updateTaskBadge();
+  newDayReload();
 }
 
 // Which tab each screen belongs to
@@ -2576,12 +653,12 @@ function setView(mode) {
   if (changed) window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
-function selectDay(day) { 
-  triggerHaptic("light"); 
-  activeDay = day; 
-  renderDaysBar(); 
-  renderDailyAgenda(); 
-  updateDynamicsBannerUI(); 
+function selectDay(day) {
+  triggerHaptic("light");
+  activeDay = day;
+  renderDaysBar();
+  renderDailyAgenda();
+  renderDynamicsPicker();
 }
 
 // Section: the sidebar picker and the chip in the page head stay in step
@@ -2596,15 +673,6 @@ document.querySelectorAll(".js-section-select").forEach(sel => {
   sel.value = activeGroup;
   sel.addEventListener("change", e => setSection(e.target.value));
 });
-
-// The layout follows the screen width; the old "PC View" switch is gone
-function initDeviceMode() {
-  const container = document.getElementById("mainContainer");
-  const mq = window.matchMedia("(min-width: 900px)");
-  const apply = () => { if (container) container.classList.toggle("pc-mode", mq.matches); };
-  apply();
-  if (mq.addEventListener) mq.addEventListener("change", () => { apply(); if (activeView === 'week') renderWeekMatrix(); });
-}
 
 function updateStatusBarColor(theme) {
   const meta = document.getElementById("themeColorMeta");
@@ -2648,8 +716,17 @@ function printTimetable() {
   }, 250);
 }
 
+// On paper: always the timetable, on white
+let onPaper = false;
+function forPaper(on) {
+  onPaper = on;
+  if (on) document.documentElement.setAttribute("data-theme", "light"); else applyTheme();
+  if (activeView === "week") renderWeek();
+}
+window.addEventListener("beforeprint", () => forPaper(true));
+window.addEventListener("afterprint", () => forPaper(false));
+
 // Carousel Loop
-let currentBannerIdx = 0;
 const bannerTrack = document.getElementById('bannerTrack');
 
 // Banners come from the dashboard (SITE_BANNERS). Built with textContent so
@@ -2686,15 +763,17 @@ function renderSiteBanners() {
       a.className = 'banner-action-link';
       a.href = b.url;
       if (/^https?:/.test(b.url)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
-      a.textContent = (b.button || 'افتح') + ' ↗';
+      a.textContent = plainTitle(b.button) || 'Open';
       link = a;
     }
     card.append(ico, msg);
     if (link) card.appendChild(link);
     track.appendChild(card);
     if (dots && live.length > 1) {
-      const d = document.createElement('span');
+      const d = document.createElement('button');
+      d.type = 'button';
       d.className = 'dot' + (i === 0 ? ' active' : '');
+      d.setAttribute('aria-label', `Notice ${i + 1} of ${live.length}`);
       d.addEventListener('click', () => goToBanner(i));
       dots.appendChild(d);
     }
@@ -2702,44 +781,20 @@ function renderSiteBanners() {
 }
 renderSiteBanners();
 
-function getCarouselCount() {
-  return document.querySelectorAll('#bannerTrack .banner-card').length || 1;
-}
-
+// Several banners sit side by side and move only when someone swipes or taps a dot
 function goToBanner(index) {
-  if (!bannerTrack) return;
-  currentBannerIdx = index;
-  const width = bannerTrack.clientWidth;
-  bannerTrack.scrollTo({ left: width * index, behavior: 'smooth' });
-  updateBannerDots(index);
-}
-
-function updateBannerDots(index) {
-  const dots = document.querySelectorAll('#carouselDots .dot');
-  dots.forEach((dot, i) => {
-    dot.classList.toggle('active', i === index);
-  });
+  const card = bannerTrack && bannerTrack.children[index];
+  if (card) bannerTrack.scrollTo({ left: card.offsetLeft - bannerTrack.children[0].offsetLeft, behavior: 'smooth' });
 }
 
 if (bannerTrack) {
   bannerTrack.addEventListener('scroll', () => {
-    const width = bannerTrack.clientWidth;
-    const total = getCarouselCount();
-    const index = Math.round(bannerTrack.scrollLeft / width);
-    if (index !== currentBannerIdx && index >= 0 && index < total) {
-      currentBannerIdx = index;
-      updateBannerDots(index);
-    }
+    const cards = [...bannerTrack.children];
+    if (cards.length < 2) return;
+    const atEnd = bannerTrack.scrollLeft >= bannerTrack.scrollWidth - bannerTrack.clientWidth - 2;
+    const on = atEnd ? cards.length - 1 : Math.round(bannerTrack.scrollLeft / (cards[1].offsetLeft - cards[0].offsetLeft));
+    document.querySelectorAll('#carouselDots .dot').forEach((dot, i) => dot.classList.toggle('active', i === on));
   }, { passive: true });
-
-  setInterval(() => {
-    const bannerContainer = document.getElementById("firstWeekBanner");
-    const total = getCarouselCount();
-    if (bannerContainer && bannerContainer.style.display !== "none" && total > 1) {
-      currentBannerIdx = (currentBannerIdx + 1) % total;
-      goToBanner(currentBannerIdx);
-    }
-  }, 5500);
 }
 
 // PWA Install Engine
@@ -2764,23 +819,6 @@ window.addEventListener("beforeinstallprompt", (e) => {
   if (activeView === "more") renderMoreScreen();
 });
 
-function openIosInstallModal() {
-  const modal = document.getElementById("iosInstallModal");
-  if (modal) modal.classList.add("open");
-}
-
-function closeIosInstallModal() {
-  const modal = document.getElementById("iosInstallModal");
-  if (modal) modal.classList.remove("open");
-}
-
-const iosModal = document.getElementById("iosInstallModal");
-if (iosModal) {
-  iosModal.addEventListener("click", (e) => {
-    if (e.target.id === "iosInstallModal") closeIosInstallModal();
-  });
-}
-
 async function installApp() {
   triggerHaptic("heavy");
   if (isIosDevice()) { openIosInstallModal(); return; }
@@ -2799,15 +837,14 @@ window.addEventListener("appinstalled", () => {
 
 // Boot sequence lives at the end of ui.js, which loads after this file.
 function bootApp() {
-  initDeviceMode();
   initTheme();
   moveOldRevisionTicks();
   applySheets();
   activeView = readHash();
-  initNotifications();
+  updateNoticeDots();
   render();
   watchHistory();
   watchForNews();
   syncFromGoogleSheets();
-  setInterval(updateLiveTracker, 60000);
+  setInterval(everyMinute, 60000);
 }

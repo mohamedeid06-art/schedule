@@ -68,7 +68,7 @@ function showContent() {
   WEEKLY_GUIDE_DATA = [...DEFAULT_WEEKLY_GUIDES];
   applySheets();
   renderSiteBanners();
-  initNotifications();
+  updateNoticeDots();
   renderQuietly();
 }
 

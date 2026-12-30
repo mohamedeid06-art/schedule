@@ -164,7 +164,7 @@ function renderTaskPage(id) {
           </section>` : ''}
       </div>
       <div class="cx-side">
-        ${know.length ? `<section class="cx-b"><h3 class="grp-h">Good to know</h3><div class="grp-card pad cx-tips"><ul class="cx-notes">${know.map((l) => `<li dir="auto">${escHtml(plainTitle(l))}</li>`).join('')}</ul><button type="button" class="cx-more" data-more>اقرا الكل</button></div></section>` : ''}
+        ${know.length ? `<section class="cx-b"><h3 class="grp-h">Good to know</h3><div class="grp-card pad cx-tips"><ul class="cx-notes">${know.map((l) => `<li dir="${dirOf(l)}">${escHtml(plainTitle(l))}</li>`).join('')}</ul><button type="button" class="cx-more" data-more>Read all</button></div></section>` : ''}
         <section class="cx-d">
           <h3 class="grp-h">Files</h3>
           <div class="grp-card">
@@ -184,8 +184,8 @@ function renderTaskPage(id) {
 function openTask(id) {
   const final = finalsList().find((f) => f.id === id);
   if (final) return openCourse(final.code);
-  if (!realTasks().some((t) => t.id === id)) return setView('tasks');
   closeLayers();
+  if (!realTasks().some((t) => t.id === id)) return setView('tasks');
   activeQuizGuideId = id;
   setView('quiz-guide');
 }

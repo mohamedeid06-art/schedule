@@ -1,0 +1,103 @@
+/* ==========================================================================
+   The window (windows.js): a sheet from the bottom on a phone, a card in the
+   middle on a computer. Uses the tokens, cards and rows of ui.css.
+   ========================================================================== */
+#win {
+  position: fixed; inset: 0; z-index: 10000; display: flex; justify-content: center; align-items: flex-end;
+  background: rgba(0, 0, 0, 0.42); opacity: 0; visibility: hidden; transition: opacity 0.22s ease, visibility 0s 0.22s;
+}
+#win.open { opacity: 1; visibility: visible; transition: opacity 0.22s ease; }
+@media (max-width: 1023px) { html.has-win { overflow: hidden; } }
+
+.win-card {
+  display: flex; flex-direction: column; width: 100%; max-height: calc(100dvh - var(--safe-top) - 28px); outline: none;
+  background: var(--bg); color: var(--text-main); border-radius: 24px 24px 0 0; box-shadow: var(--shadow-2);
+  transform: translateY(100%); transition: transform 0.32s var(--ease);
+}
+#win.open .win-card { transform: none; }
+.win-card:focus-visible { outline: none !important; box-shadow: var(--shadow-2) !important; }   /* it only holds the focus for the keys */
+.win-head { position: relative; flex: none; display: flex; align-items: flex-start; gap: 12px; padding: 22px 14px 12px 20px; touch-action: none; }
+.win-head::before { content: ""; position: absolute; top: 7px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--fill-2); }
+.win-t { flex: 1; min-width: 0; padding-top: 3px; }
+.win-t h2 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; text-align: left; overflow-wrap: anywhere; }
+.win-t p { margin: 3px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--text-muted); text-align: left; }
+.win-x { flex: none; width: 44px; height: 44px; margin: -5px -4px 0 0; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; color: var(--text-muted); }
+.win-x .ic { box-sizing: border-box; width: 30px; height: 30px; padding: 7px; border-radius: 50%; background: var(--fill); stroke-width: 2.6; }
+@media (hover: hover) { .win-x:hover .ic { background: var(--fill-2); } }
+.win-body { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 4px 16px calc(22px + var(--safe-bottom)); }
+.win-body > * + * { margin-top: 16px; }
+.win-body > .grp-h { margin: 22px 0 0; }
+.win-body > .grp-h + * { margin-top: 0; }
+.win-none { margin: 0; padding: 20px 6px; text-align: center; font-size: 14.5px; line-height: 1.7; color: var(--text-muted); }
+#win .row-t > span { line-height: 1.4; }
+#win .row-t small { line-height: 1.5; }
+
+@media (min-width: 700px) {
+  #win { align-items: center; padding: 24px; }
+  .win-card { max-width: 520px; max-height: min(780px, calc(100dvh - 48px)); border-radius: 24px; transform: translateY(14px) scale(0.98); }
+  .win-head { padding: 18px 14px 12px 20px; }
+  .win-head::before { display: none; }
+  .win-body { padding-bottom: 20px; }
+}
+[data-theme="dark"] .win-card { background: #161618; }
+
+/* Room and class */
+.row.is-plain:hover, .row.is-plain:active { background: none; }
+#win .row-end { font-size: 14px; font-weight: 600; color: var(--accent-text); }
+#win .row-end .ic:not(.chev) { width: 16px; height: 16px; }
+#win .row-end .chev { color: var(--text-subtle); }
+.win-note > b { display: block; font-size: 15px; font-weight: 700; line-height: 1.6; }
+.win-note > b + .cx-notes { margin-top: 6px; }
+.win-note .cx-notes:first-child { margin-top: 0; }
+.win-note .cx-notes li + li { margin-top: 8px; }
+.win-off { background: color-mix(in srgb, #FF3B30 10%, var(--card)); }
+.win-off b { color: var(--danger); font-size: 15px; }
+.win-off p { margin: 4px 0 0; font-size: 14px; line-height: 1.7; }
+
+/* Exam calendar */
+.cal { padding: 6px 10px 12px; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; }
+.cal-head h3 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+.cal-head button { width: 44px; height: 44px; border: 0; background: none; cursor: pointer; color: var(--accent-text); display: grid; place-items: center; }
+.cal-head .ic { width: 20px; height: 20px; stroke-width: 2.2; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; justify-items: center; }
+.cal-grid > small { padding: 4px 0 6px; font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+.cal-d { position: relative; width: 100%; max-width: 52px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; justify-content: center; font: 500 15px var(--font-ui); font-variant-numeric: tabular-nums; }
+.cal-d b { font-weight: inherit; line-height: 26px; min-width: 26px; border-radius: 13px; text-align: center; }
+.cal-d.has-it { cursor: pointer; color: var(--text-main); font-weight: 700; background: var(--fill); }
+.cal-d.is-today b { background: var(--accent); color: #fff; font-weight: 700; }
+.cal-d span { display: flex; gap: 3px; height: 6px; margin-top: 1px; }
+.cal-d i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.cal-d[aria-pressed="true"] { background: var(--text-main); color: var(--bg); }
+@media (hover: hover) { .cal-d.has-it:not([aria-pressed="true"]):hover { background: var(--fill-2); } }
+#win .fx-mini { padding: 0; }
+#win .fx-mini li + li { border-top: 0.5px solid var(--sep); }
+#win .fx-mini li > button { min-height: 66px; padding: 8px 14px; }
+#win[data-win="calendar"] .win-card { height: 780px; }   /* the sheet stays the same size from month to month */
+
+/* Course roadmap */
+.rm { list-style: none; margin: 0; padding: 0; }
+.rm li + li { border-top: 0.5px solid var(--sep); }
+.rm li > * { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 12px 14px; border: 0; background: none; color: var(--text-main); font: inherit; text-align: left; }
+.rm button { cursor: pointer; }
+@media (hover: hover) { .rm button:hover { background: var(--fill); } }
+.rm .chev { flex: none; align-self: center; width: 17px; height: 17px; color: var(--text-subtle); }
+.rm-n { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); color: var(--text-muted); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rm-n .ic { width: 15px; height: 15px; stroke-width: 2.8; }
+.rm .is-done .rm-n { background: color-mix(in srgb, #34C759 18%, transparent); color: var(--ok); }
+.rm .is-now { background: color-mix(in srgb, var(--c) 9%, transparent); }
+.rm .is-now .rm-n { background: var(--c); color: #fff; }
+.rm-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rm-t small { font-size: 12.5px; color: var(--text-muted); line-height: 1.6; }
+.rm-t b { font-size: 15px; font-weight: 600; line-height: 1.4; text-align: left; }
+.rm-t > span:not(.rm-p) { font-size: 13.5px; line-height: 1.65; color: var(--text-muted); text-align: left; }
+.rm em { font-style: normal; margin-left: 7px; padding: 2px 7px; border-radius: 7px; font-size: 11px; font-weight: 700; background: color-mix(in srgb, var(--c) 18%, transparent); color: color-mix(in srgb, var(--c) 60%, var(--text-main)); }
+.rm em.is-exam { background: rgba(255, 59, 48, 0.13); color: var(--danger); }
+.rm-p { display: flex; flex-direction: column; font-size: 13.5px; line-height: 1.6; }
+.rm-p i { font-style: normal; font-weight: 600; color: var(--text-muted); }
+
+/* Install steps */
+.win-steps { list-style: none; margin: 0; padding: 4px 0; counter-reset: s; }
+.win-steps li { counter-increment: s; display: flex; align-items: center; gap: 12px; padding: 13px 16px; font-size: 15px; line-height: 1.7; }
+.win-steps li + li { border-top: 0.5px solid var(--sep); }
+.win-steps li::before { content: counter(s); flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 14px; font-weight: 700; }
