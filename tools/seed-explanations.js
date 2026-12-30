@@ -10,7 +10,7 @@ const vm = require('vm');
 const root = path.join(__dirname, '..');
 const ctx = { window: {}, console };
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'data.js'), 'utf8'), ctx);
+vm.runInContext(require('./site-data'), ctx);
 const questions = JSON.parse(JSON.stringify([1, 2, 3, 4, 5, 6].flatMap((n) => [...ctx.window[`marketingQuiz${n}Questions`]])));
 
 const q = (v) => "'" + String(v).replace(/'/g, "''") + "'";

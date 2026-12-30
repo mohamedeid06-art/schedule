@@ -18,6 +18,8 @@
       "migrations_dir": "migrations"
     }
   ],
+  // A new id with every deploy: sw.js saves the site again when it changes.
+  "version_metadata": { "binding": "VERSION" },
   "vars": {
     "ADMIN_HOST": "admin.mecha30.com"
   },

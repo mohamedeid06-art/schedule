@@ -72,6 +72,10 @@
   }
 
   function startFinal(resume) {
+    if (!bank(1).length) {
+      window.loadTestBank().then(() => { if (root()) startFinal(resume); }, () => alert('بنك الأسئلة منزلش. اتأكد من النت وجرّب تاني.'));
+      return;
+    }
     window.openStudySet({
       name: 'Final', mode: 'exam', resume, rules: RULES, store: FINAL, make: buildFinal, instant,
       tag: (q) => ({ text: `Chapter ${q.chapter} · ${CHAPTERS[q.chapter]}`, color: COLORS[q.chapter] }),
@@ -330,6 +334,7 @@
     page = { name: 'home' };
     homeTop = 0;
     render();
+    if (!bank(1).length) window.loadTestBank().then(() => { if (root() && page.name === 'home') render(true); }, () => {});
   }
 
   function close() {

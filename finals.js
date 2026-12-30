@@ -101,7 +101,7 @@ function finalOnDay(dayName) {
 /* ---------- Cards ---------- */
 
 // Marketing is the one course with a question bank (testbank.js)
-const canPractise = (f) => f.code === 'GEN G119' && (window.marketingQuiz1Questions || []).length > 0;
+const canPractise = (f) => f.code === 'GEN G119';
 
 function finalsHeroHtml(st) {
   if (!st.next) {

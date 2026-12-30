@@ -9,7 +9,7 @@ const vm = require('vm');
 const root = path.join(__dirname, '..');
 const ctx = { window: {}, console };
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'data.js'), 'utf8'), ctx);
+vm.runInContext(require('./site-data'), ctx);
 const questions = JSON.parse(JSON.stringify([...ctx.window.marketingQuiz5Questions, ...ctx.window.marketingQuiz6Questions]));
 
 const q = (v) => "'" + String(v).replace(/'/g, "''") + "'";

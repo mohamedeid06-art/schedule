@@ -11,7 +11,7 @@ const root = path.join(__dirname, '..');
 const ctx = { window: {}, console };
 vm.createContext(ctx);
 vm.runInContext(
-  fs.readFileSync(path.join(root, 'data.js'), 'utf8') +
+  require('./site-data') +
   ';this.__d={SESSIONS,MONDAY_DYNAMICS_SLOTS,dynamicsRoadmap,DYNAMICS_THE_EXAMS,MATERIALS_ROADMAP_STEPS,SOLIDWORKS_HUB_DATA,COURSES,ROOM_INFO,BUILDING_MAP_URLS,MAIN_SEMESTER_DRIVE,ACADEMIC_YEAR_START,' +
   'q1:window.marketingQuiz1Questions,q2:window.marketingQuiz2Questions,q3:window.marketingQuiz3Questions,q4:window.marketingQuiz4Questions};',
   ctx

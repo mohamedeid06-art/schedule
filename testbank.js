@@ -1,7 +1,7 @@
 /* ==========================================================================
    Marketing test bank simulator (GEN G119, chapters 1–6).
-   Questions: window.marketingQuiz1Questions … 6Questions (data.js, or the
-   dashboard). Loads after app.js; the openMarketing…Modal names at the bottom
+   Questions: window.marketingQuiz1Questions … 6Questions, brought in by
+   loadTestBank() when a test opens. Loads after app.js; the openMarketing…Modal names at the bottom
    are what the rest of the site calls. Progress stays in this browser.
    vault.js (3 taps on the course code) runs its own question sets through
    openStudySet, and each of its questions carries its own `uid`. Its group
@@ -51,6 +51,29 @@
 
   const toScope = (c) => (c === 'all' || c === 'midterm' ? 'all' : NUMBERS.includes(Number(c)) ? Number(c) : 4);
   const chapterPool = (n) => window[`marketingQuiz${n}Questions`] || [];
+
+  // The questions are heavier than the rest of the site, so they wait until a test
+  // needs them: from the dashboard, or the copy in the site if that fails.
+  const bankIn = () => chapterPool(1).length > 0;
+  const addScript = (src) => new Promise((done, failed) => {
+    const el = document.createElement('script');
+    el.src = src;
+    el.onload = () => { el.remove(); (bankIn() ? done : failed)(); };
+    el.onerror = () => { el.remove(); failed(); };
+    document.head.appendChild(el);
+  });
+  let bankComing = null;
+  let tries = 0;
+  function loadBank() {
+    if (bankIn()) return Promise.resolve();
+    if (!bankComing) {
+      const again = tries ? `&try=${tries}` : '';   // the browser answers the same address with the same failure
+      tries++;
+      bankComing = addScript(`/api/questions.js?bank${again}`).catch(() => addScript(`./questions.js?v=1${again}`)).finally(() => { bankComing = null; });
+    }
+    return bankComing;
+  }
+
   const pool = (scope) => (scope === 'all' ? NUMBERS.flatMap(chapterPool) : chapterPool(scope));
   const examSize = (scope) => (scope === 'all'
     ? NUMBERS.reduce((n, c) => n + Math.min(EXAM_ALL.perChapter, chapterPool(c).length), 0)
@@ -693,6 +716,7 @@
       continue: () => startPractice(null, null, true),
       exam: () => startExam(),
       resume: () => resumeFinal(),
+      reload: () => tb.reload(),
       mistakes: () => showReview('mistakes'),
       flagged: () => startPractice(stats(pool(tb.scope)).flags, 'Flagged'),
       start: () => { if (canLeave()) showStart(); },
@@ -765,10 +789,35 @@
 
   function openSim(mode = null, chapter = 4) {
     buzz('heavy');
-    const scope = toScope(chapter);
-    if (!pool(scope).length) { alert('بنك أسئلة الماركتنج غير محمل بعد!'); return; }
     if (!mount()) return;
-    tb.scope = scope;
+    if (bankIn()) begin(mode, chapter);
+    else waitForBank(mode, chapter);
+  }
+
+  // Shown while the questions come in, and if they can't.
+  function waitForBank(mode, chapter) {
+    const say = (html) => {
+      tb.run = null; tb.screen = 'wait'; tb.map = false;
+      paint(`
+        <div class="tb-top">
+          <button type="button" class="tb-x" data-act="close" aria-label="Close simulator"><i>${icon('x', 18, 2.2)}</i></button>
+          <span class="tb-pill">GEN G119 · Marketing</span>
+        </div>
+        <div class="tb-scroll"><div class="tb-col"><h1 class="tb-title">Test Bank</h1>${html}</div></div>`);
+    };
+    const waiting = root();
+    const still = () => root() === waiting && tb.screen === 'wait';
+    tb.reload = () => {
+      say(`<p class="tb-empty" role="status">${ar('الأسئلة بتنزل…')}</p>`);
+      loadBank().then(() => { if (still()) begin(mode, chapter); }, () => {
+        if (still()) say(`<p class="tb-empty" role="alert">${ar('الأسئلة منزلتش. اتأكد من النت وجرّب تاني.')}</p><button type="button" class="tb-btn fill" style="margin-top:16px" data-act="reload">${ar('جرّب تاني')}</button>`);
+      });
+    };
+    tb.reload();
+  }
+
+  function begin(mode, chapter) {
+    tb.scope = toScope(chapter);
     if (mode === 'exam') startExam();
     else if (mode === 'practice') startPractice();
     else showStart();
@@ -808,6 +857,7 @@
   }, true);
 
   window.openStudySet = (set) => { openSet(set); };
+  window.loadTestBank = loadBank;
   // These are also used as javascript: links, so none of them may return a value.
   window.openMarketingQuizArenaModal = (mode = null, chapter = 'all') => openSim(mode, chapter);
   window.openMarketingQuiz1Modal = (mode = null) => openSim(mode, 1);

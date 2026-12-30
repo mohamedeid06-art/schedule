@@ -9,7 +9,7 @@ const vm = require('vm');
 const root = path.join(__dirname, '..');
 const ctx = { window: {}, console };
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'data.js'), 'utf8') + ';this.__d={FINAL_EXAMS,TEACHING_END};', ctx);
+vm.runInContext(require('./site-data') + ';this.__d={FINAL_EXAMS,TEACHING_END};', ctx);
 const d = JSON.parse(JSON.stringify(ctx.__d));
 
 const q = (v) => (v === null ? 'NULL' : "'" + String(v).replace(/'/g, "''") + "'");

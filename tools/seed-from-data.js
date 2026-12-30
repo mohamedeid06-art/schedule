@@ -10,7 +10,7 @@ const root = path.join(__dirname, '..');
 const ctx = { window: {}, console };
 vm.createContext(ctx);
 vm.runInContext(
-  fs.readFileSync(path.join(root, 'data.js'), 'utf8') +
+  require('./site-data') +
   ';this.__d={DEFAULT_WEEKLY_GUIDES,MASTER_QUIZZES,COURSE_STATIC_ASSIGNMENTS,COURSE_CUSTOM_LINKS,COURSE_CAPSULES,DRIVE_DATA,DEFAULT_NOTIFICATIONS};',
   ctx
 );

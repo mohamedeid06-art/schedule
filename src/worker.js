@@ -50,7 +50,7 @@ export default {
     const url = new URL(request.url);
     const adminHost = isAdminHost(url.hostname, env);
     try {
-      if (url.pathname === '/api/content.js') return await contentScript(request, env);
+      if (SITE_SCRIPTS[url.pathname]) return await siteScript(request, env, ctx, url);
       if (url.pathname === '/api/vault' || url.pathname.startsWith('/api/vault/')) return await vault(request, env, url);
       if (url.pathname.startsWith('/api/')) {
         if (!adminHost) return json({ error: 'not_found' }, 404);
@@ -60,7 +60,11 @@ export default {
       if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) {
         return Response.redirect('https://' + (env.ADMIN_HOST || 'admin.mecha30.com') + '/', 301);
       }
-      return env.ASSETS.fetch(request);
+      const file = await env.ASSETS.fetch(request);
+      if (!url.pathname.startsWith('/fonts/') || file.status !== 200) return file;
+      const font = new Response(file.body, file);   // a font file never changes: a new one gets a new name
+      font.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+      return font;
     } catch (err) {
       if (err instanceof HttpError) return json({ error: err.code, message: err.message }, err.status);
       console.error(err && err.stack || err);
@@ -115,30 +119,52 @@ async function contentRev(env) {
   return row ? row.value : '0';
 }
 
-async function contentScript(request, env) {
+// What the pages load from the dashboard's content. The question bank is most of
+// the bytes and only a test needs it, so it has a file of its own.
+const SITE_SCRIPTS = {
+  '/api/content.js': COLLECTIONS.filter((c) => c !== 'questions' && SITE_GLOBALS[c][1] !== 'private'),
+  '/api/questions.js': ['questions']
+};
+
+// sw.js asks for this on every visit and reads the headers: X-Content-Rev moves with
+// every edit in the dashboard, X-Site-Version with every deploy. 304 = nothing new.
+async function siteScript(request, env, ctx, url) {
   const rev = await contentRev(env);
-  const etag = '"c' + rev + '"';
+  const version = (env.VERSION && env.VERSION.id) || 'local';
+  const etag = `"${rev}-${version.slice(0, 13)}"`;
   const headers = {
     'Content-Type': 'application/javascript; charset=utf-8',
     'Cache-Control': 'public, max-age=0, must-revalidate',
     ETag: etag,
+    'X-Content-Rev': rev,
+    'X-Site-Version': version,
     'X-Content-Type-Options': 'nosniff',
     'Access-Control-Allow-Origin': '*'
   };
-  if (request.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers });
-  if (rev === '0') return new Response('/* no dashboard content yet: data.js is used as is */\n', { headers });
+  // Cloudflare compresses the answer, which turns the tag into W/"…" on its way back.
+  const known = (request.headers.get('If-None-Match') || '').split(',').map((t) => t.trim().replace(/^W\//, ''));
+  if (known.includes(etag)) return new Response(null, { status: 304, headers });
+  if (rev === '0') return new Response('/* no dashboard content yet: the page uses defaults.js */\n', { headers });
 
+  // The same rev is the same file for everyone, so it is built from the database once.
+  const key = new Request(`${url.origin}${url.pathname}?built=${encodeURIComponent(rev + '-' + version)}`);
+  const built = await caches.default.match(key);
+  if (built) return new Response(built.body, { headers });
+  const body = await buildSiteScript(env, SITE_SCRIPTS[url.pathname], rev);
+  ctx.waitUntil(caches.default.put(key, new Response(body, { headers: { 'Content-Type': headers['Content-Type'], 'Cache-Control': 'public, max-age=604800' } })));
+  return new Response(body, { headers });
+}
+
+async function buildSiteScript(env, collections, rev) {
   const { results } = await env.DB.prepare(
-    'SELECT collection, id, data FROM items WHERE deleted = 0 ORDER BY collection, position, id'
-  ).all();
+    `SELECT collection, id, data FROM items WHERE deleted = 0 AND collection IN (${collections.map(() => '?').join()}) ORDER BY collection, position, id`
+  ).bind(...collections).all();
   const out = {};
   const counts = {};
-  for (const c of COLLECTIONS) {
-    if (SITE_GLOBALS[c][1] === 'private') continue;
+  for (const c of collections) {
     out[c] = ['object', 'urlmap', 'settings'].includes(SITE_GLOBALS[c][1]) ? {} : [];
   }
   for (const r of results) {
-    if (!out[r.collection]) continue;
     const data = JSON.parse(r.data);
     counts[r.collection] = (counts[r.collection] || 0) + 1;
     const kind = SITE_GLOBALS[r.collection][1];
@@ -147,7 +173,7 @@ async function contentScript(request, env) {
   }
   const apply = (c) => {
     const [name, kind, keep] = SITE_GLOBALS[c];
-    if (kind === 'private' || (keep && !counts[c])) return '';
+    if (keep && !counts[c]) return '';
     let code;
     if (kind === 'array') code = `if (typeof ${name} !== "undefined") arr(${name}, d.${c});`;
     else if (kind === 'object' || kind === 'urlmap') code = `if (typeof ${name} !== "undefined") obj(${name}, d.${c});`;
@@ -163,16 +189,14 @@ async function contentScript(request, env) {
     }
     return `  try { ${code} } catch (e) { console.warn("mecha30: ${c} not applied", e); }\n`;
   };
-  const body =
-    '/* mecha30 content from the course teams\' dashboard, rev ' + rev + '. data.js stays as the offline fallback. */\n' +
+  return '/* mecha30 content from the course teams\' dashboard, rev ' + rev + ' */\n' +
     '(function () {\n' +
     '  var d = ' + JSON.stringify(out).replace(/</g, '\\u003c') + ';\n' +
     '  function arr(a, v) { if (!Array.isArray(a)) return; a.length = 0; Array.prototype.push.apply(a, v); }\n' +
     '  function obj(o, v) { if (!o || typeof o !== "object") return; Object.keys(o).forEach(function (k) { delete o[k]; }); Object.assign(o, v); }\n' +
-    COLLECTIONS.map(apply).join('') +
-    '  window.MECHA30_CONTENT_REV = ' + JSON.stringify(rev) + ';\n' +
+    collections.map(apply).join('') +
+    (collections.includes('questions') ? '' : '  window.MECHA30_CONTENT_REV = ' + JSON.stringify(rev) + ';\n') +
     '})();\n';
-  return new Response(body, { headers });
 }
 
 // ---------------------------------------------------------------- the study group's page

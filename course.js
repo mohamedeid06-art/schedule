@@ -324,7 +324,7 @@ const linesHtml = (lines) => `<ul class="cx-notes">${lines.map((l) => `<li dir="
 
 function courseTools(code) {
   const rows = [];
-  if (code === 'GEN G119' && (window.marketingQuiz1Questions || []).length) {
+  if (code === 'GEN G119') {
     rows.push(rowHtml({ icon: 'target', color: '#FF2D55', title: 'Test bank', sub: 'كل الأسئلة بالشرح، وامتحان تجريبي', onclick: "openMarketingQuizArenaModal(null, 'all')" }));
   }
   if (code === 'MDP G111') rows.push(rowHtml({ icon: 'sparkle', color: '#34C759', title: 'SolidWorks hub', sub: 'رسومات الشيتات والفيديوهات والاختصارات', onclick: "setView('cad')" }));

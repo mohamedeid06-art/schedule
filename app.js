@@ -2,12 +2,6 @@
    CUFE Mechanical Engineering — Batch 30 Application Logic Engine (Part 1 / 2)
    ========================================================================== */
 
-if (typeof caches !== 'undefined') {
-  caches.keys().then(names => {
-    names.forEach(name => caches.delete(name));
-  });
-}
-
 // Global Application State
 let activeView = "day";
 let activeGroup = localStorage.getItem("cufe_active_group") || "ME1-01";
@@ -324,52 +318,6 @@ function parseCSV(text) {
     headers.forEach((h, i) => { obj[h] = (values[i] || '').trim(); });
     return obj;
   });
-}
-
-async function syncFromGoogleSheets() {
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4500);
-
-    const [qRes, aRes, bRes] = await Promise.all([
-      fetch(QUIZZES_CSV_URL, { signal: controller.signal }).catch(() => null),
-      fetch(ALERTS_CSV_URL, { signal: controller.signal }).catch(() => null),
-      fetch(BUILDINGS_CSV_URL, { signal: controller.signal }).catch(() => null)
-    ]);
-    clearTimeout(timeoutId);
-
-    if (qRes && qRes.ok) {
-      const qText = await qRes.text();
-      const parsed = parseCSV(qText);
-      if (parsed.length > 0) ASSESSMENTS = parsed;
-    }
-    if (aRes && aRes.ok) {
-      const aText = await aRes.text();
-      const parsed = parseCSV(aText);
-      if (parsed.length > 0) {
-        const defaultNotifs = (typeof DEFAULT_NOTIFICATIONS !== 'undefined') ? DEFAULT_NOTIFICATIONS : [];
-        const seenIds = new Set(defaultNotifs.map(n => n.id));
-        NOTIFICATIONS = [...defaultNotifs, ...parsed.filter(p => !seenIds.has(p.id))];
-      }
-    }
-    if (bRes && bRes.ok) {
-      const bText = await bRes.text();
-      const parsed = parseCSV(bText);
-      parsed.forEach(row => {
-        const num = parseInt(row.bldg || row.building);
-        if (num && (row.url || row.maps_link || row.link)) {
-          BUILDING_MAP_URLS[num] = row.url || row.maps_link || row.link;
-        }
-      });
-    }
-      // Preserving official Dr. Samir dynamicsRoadmap from data.js
-  } catch (e) {
-    console.warn("Using offline fallback data.", e);
-  } finally {
-    initNotifications();
-    updateTaskBadge();
-    render();
-  }
 }
 
 function getSundayOfActiveWeek() {
@@ -2517,7 +2465,8 @@ async function toggleScreenWakeLock() {
 let shownScreen = 'day';
 
 // Master Render Function
-function render() {
+function render(quiet) {
+  document.getElementById('viewContainer').classList.toggle('still', quiet === true);   // no entrance animation
   updateTaskBadge();
   shownScreen = activeView === 'course' ? selectedCourse : activeView;
   const tab = VIEW_TAB[activeView] || 'today';
@@ -2809,14 +2758,6 @@ function canInstallApp() {
   return !isRunningStandalone() && (!!deferredInstallPrompt || isIosDevice());
 }
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').then((reg) => {
-      if (reg) reg.update();
-    }).catch(() => {});
-  });
-}
-
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
@@ -2861,10 +2802,12 @@ function bootApp() {
   initDeviceMode();
   initTheme();
   moveOldRevisionTicks();
+  applySheets();
   activeView = readHash();
+  initNotifications();
   render();
   watchHistory();
+  watchForNews();
   syncFromGoogleSheets();
   setInterval(updateLiveTracker, 60000);
-  document.addEventListener('visibilitychange', newDayReload);
 }
