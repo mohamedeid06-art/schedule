@@ -859,6 +859,7 @@
   window.openStudySet = (set) => { openSet(set); };
   window.loadTestBank = loadBank;
   // These are also used as javascript: links, so none of them may return a value.
+  window.TEST_BANK_CHAPTERS = CHAPTERS;   // for the search
   window.openMarketingQuizArenaModal = (mode = null, chapter = 'all') => openSim(mode, chapter);
   window.openMarketingQuiz1Modal = (mode = null) => openSim(mode, 1);
   window.openMarketingQuiz2Modal = (mode = null) => openSim(mode, 2);

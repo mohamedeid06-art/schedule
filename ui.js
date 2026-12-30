@@ -40,6 +40,8 @@ const ICONS = {
   slides: '<rect x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M12 17v4M8 21h8"/>',
   exam: '<path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2.5"/>',
   archive: '<rect x="2.5" y="3.5" width="19" height="5" rx="1.5"/><path d="M4.5 8.5v10A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5v-10M10 12.5h4"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   grid: '<rect x="3" y="3" width="18" height="18" rx="3.5"/><path d="M3 9h18M9 9v12M15 9v12"/>',
   list: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
@@ -79,7 +81,8 @@ function renderPageHead(tab) {
   const takeover = finalsTakeover();
   let e = "", t = "";
   if (tab === "today") {
-    e = `${now.toLocaleDateString('en-US', { weekday: 'long' })} · ${now.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })} · ${takeover ? 'Finals' : 'Week ' + currentDisplayWeek}`;
+    const weekday = takeover || window.innerWidth >= 700 ? 'long' : 'short';   // the section button is next to it on a phone
+    e = `${now.toLocaleDateString('en-US', { weekday })} · ${now.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })} · ${takeover ? 'Finals' : 'Week ' + currentDisplayWeek}`;
     t = greetingWord();
   } else if (activeView === "finals") {
     const list = finalsList();
@@ -568,7 +571,7 @@ function goBack() {
   else setView(VIEW_PARENT[activeView] || 'day');
 }
 
-const LAYERS = '.modal-overlay.open, #vault, #marketingQuiz2Modal, #vaultGate';
+const LAYERS = '.modal-overlay.open, #search, #vault, #marketingQuiz2Modal, #vaultGate';
 const layerCount = () => document.querySelectorAll(LAYERS).length;
 
 // Close the one on top the way its own button does, so an exam can still ask first
@@ -631,6 +634,7 @@ function watchHistory() {
    -------------------------------------------------------------------------- */
 function wireShell() {
   hydrateIcons();
+  if (/Mac/i.test(navigator.platform)) document.getElementById("sbKeys").textContent = "⌘K";
 
   document.querySelectorAll("[data-nav]").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -664,3 +668,4 @@ function wireShell() {
 
 wireShell();
 bootApp();
+setTimeout(warmSearch, 2500);

@@ -469,6 +469,7 @@ function renderStudyScreen() {
   if (!box) return;
   const now = new Date();
   box.innerHTML = `
+    <button type="button" class="find-field js-find">${icon('search')}<span>Lectures, sheets, rooms</span></button>
     <div class="cx-list">${studyOrder().map((code) => {
       const c = courseOf(code);
       const p = courseProgress(code);

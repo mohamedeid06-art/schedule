@@ -1,0 +1,96 @@
+/* ==========================================================================
+   Search (search.js): the buttons that open it, and the screen itself.
+   Uses the tokens, cards, rows and chips of ui.css and course.css.
+   ========================================================================== */
+
+/* ---------- The ways in ---------- */
+.find-field {
+  display: flex; align-items: center; gap: 9px; width: 100%; height: 44px; padding: 0 12px; margin-bottom: 16px;
+  border: 0; border-radius: 13px; cursor: pointer; background: var(--fill); color: var(--text-muted);
+  font: 500 16px var(--font-ui); text-align: left;
+}
+.find-field:hover { background: var(--fill-2); }
+.find-field .ic { width: 19px; height: 19px; flex: none; }
+.find-field kbd { margin-left: auto; font: 600 12px var(--font-ui); color: var(--text-subtle); }
+.sidebar .find-field { height: 38px; margin: 0 0 12px; border-radius: 11px; font-size: 14.5px; }
+.sidebar .find-field .ic { width: 17px; height: 17px; }
+.mini-find {
+  position: absolute; right: 4px; bottom: 2px; width: 44px; height: 44px; display: grid; place-items: center;
+  border: 0; background: none; cursor: pointer; color: var(--accent-text); pointer-events: none;
+}
+body.is-scrolled .mini-find { pointer-events: auto; }
+.mini-find .ic { width: 21px; height: 21px; }
+/* One way in at a time: the sidebar's on a computer, the field on Study, the round button elsewhere */
+@media (max-width: 1023px) { body[data-screen="study"] .ph-actions .js-find { display: none; } }
+@media (min-width: 1024px) { .main-col .js-find { display: none; } }
+
+/* ---------- The screen ---------- */
+@media (max-width: 1023px) { html.is-finding { overflow: hidden; } }
+.sr { position: fixed; inset: 0; z-index: 10010; background: var(--bg); color: var(--text-main); }
+.sr-box { display: flex; flex-direction: column; height: var(--sr-h, 100dvh); max-width: 760px; margin: 0 auto; }
+.sr-head { flex: none; display: flex; align-items: center; gap: 4px; padding: calc(10px + var(--safe-top)) 6px 10px 16px; }
+.sr-field {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 4px 0 12px;
+  border-radius: 13px; background: var(--fill); cursor: text;
+}
+.sr-field > .ic { width: 19px; height: 19px; flex: none; color: var(--text-muted); }
+.sr-field input {
+  flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; background: none; color: var(--text-main);
+  font: 500 17px var(--font-ui); -webkit-appearance: none; appearance: none;
+}
+.sr-field input::placeholder { color: var(--text-muted); opacity: 1; }
+.sr-field input::-webkit-search-cancel-button { display: none; }
+.sr-field input:focus-visible { outline: none !important; box-shadow: none !important; }   /* the only field, with its caret in it */
+.sr-clear { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: none; color: var(--text-muted); cursor: pointer; }
+.sr-clear[hidden] { display: none; }
+.sr-clear .ic { width: 20px; height: 20px; padding: 4px; border-radius: 50%; background: var(--fill-2); stroke-width: 2.6; }
+.sr-cancel { flex: none; height: 44px; padding: 0 12px; border: 0; background: none; color: var(--accent-text); font: 600 16px var(--font-ui); cursor: pointer; }
+.sr-say { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.sr-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 6px 16px calc(28px + var(--safe-bottom)); }
+
+.sr-group + .sr-group, .sr-start + .sr-start { margin-top: 20px; }
+.sr ul { list-style: none; margin: 0; padding: 0; }
+.sr li { position: relative; display: flex; align-items: center; }
+.sr li + li::before, .sr-more::before { content: ""; position: absolute; top: 0; left: 58px; right: 0; height: 0.5px; background: var(--sep); }
+.sr li .row { flex: 1; min-width: 0; padding: 9px 14px; }
+.sr .row-t > span { line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.sr .row-t small { display: flex; align-items: baseline; }
+.sr-code { flex: none; white-space: pre; }
+.sr-sub { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr .row-t > span { text-align: left; }
+.sr mark { background: none; color: var(--accent-text); font-weight: 700; }
+.sr .row:focus-visible, .sr-week:focus-visible, .sr-more:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: 12px; }
+.sr-week {
+  flex: none; min-width: 56px; min-height: 44px; margin-right: 6px; padding: 0 8px; border: 0; background: none; cursor: pointer;
+  color: var(--accent-text); font: 600 13.5px var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.sr-week:hover { text-decoration: underline; }
+.sr-more { position: relative; width: 100%; min-height: 46px; padding: 0 14px 0 58px; border: 0; background: none; color: var(--accent-text); font: 600 14.5px var(--font-ui); text-align: left; cursor: pointer; }
+.sr-more:hover { background: var(--fill); }
+
+.sr-start .grp-h { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+.sr-start .cx-chips { margin-top: 8px; }
+.sr-start .cx-chip { background: var(--card); box-shadow: var(--shadow-1); }
+[data-theme="dark"] .sr-start .cx-chip { background: var(--surface-alt); }
+.sr-start .cx-chip .ic { color: var(--text-muted); }
+.sr-start .grp-note { margin-top: 14px; }
+.sr-forget { min-height: 32px; padding: 0 4px; border: 0; background: none; color: var(--accent-text); font: 600 13.5px var(--font-ui); text-transform: none; letter-spacing: 0; cursor: pointer; }
+.sr-close, .sr-none p { margin: 0 0 14px; font-size: 14px; line-height: 1.7; color: var(--text-muted); direction: rtl; text-align: right; }
+.sr-none { padding-top: 14px; }
+.sr-none b { display: block; margin-bottom: 6px; font-size: 17px; line-height: 1.5; text-align: right; overflow-wrap: anywhere; }
+
+/* ---------- On a computer: a panel over the page ---------- */
+@media (min-width: 1024px) {
+  .sr { background: rgba(0, 0, 0, 0.38); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding: 9vh 24px 24px; }
+  .sr-box { max-width: 660px; height: auto; max-height: min(74vh, 720px); border-radius: 22px; overflow: hidden; background: var(--bg); box-shadow: var(--shadow-2); }
+  [data-theme="dark"] .sr-box { background: #161618; border: 0.5px solid var(--border-dark); }
+  .sr-head { padding: 14px 14px 10px; }
+  .sr-field { height: 46px; }
+  .sr-cancel { display: none; }
+  .sr-body { padding: 6px 14px 18px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sr-box { animation: sr-in 0.16s var(--ease) both; }
+  @keyframes sr-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+@media print { .sr, .js-find { display: none !important; } }

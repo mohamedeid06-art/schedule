@@ -273,10 +273,7 @@ body.is-scrolled .mini-bar { opacity: 1; transform: none; }
   margin-top: 4px; color: var(--text-main);
 }
 @media (max-width: 699px) {
-  .page-head { position: relative; display: block; padding-top: calc(16px + var(--safe-top)); }
-  .ph-eyebrow { padding-right: 150px; line-height: 44px; }
-  .ph-actions { position: absolute; top: calc(16px + var(--safe-top)); right: 2px; padding: 0; }
-  .ph-title { margin-top: 2px; }
+  .ph-actions { padding: 0; }
 }
 .off-note {
   display: flex; align-items: center; gap: 8px; margin: -6px 2px 14px;
@@ -775,10 +772,11 @@ button.deck-card:active { transform: scale(0.97); }
 @media (min-width: 700px) { .ph-title { font-size: 30px; } }
 @media (min-width: 1024px) { .page-head { padding: 34px 2px 20px; } .ph-title { font-size: 32px; } }
 @media (max-width: 699px) {
-  .page-head { padding: calc(12px + var(--safe-top)) 2px 14px; }
-  .ph-eyebrow { line-height: 40px; padding-right: 136px; }
-  .ph-actions { top: calc(12px + var(--safe-top)); }
-  .ph-title { margin-top: 0; }
+  .page-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; padding: calc(12px + var(--safe-top)) 2px 14px; }
+  .ph-text { display: contents; }
+  .ph-eyebrow { grid-row: 1; grid-column: 1; min-height: 40px; line-height: 40px; }
+  .ph-actions { grid-row: 1; grid-column: 2; }
+  .ph-title { grid-row: 2; grid-column: 1 / -1; margin-top: 0; }
 }
 .round-btn { width: 40px; height: 40px; border-radius: 20px; }
 .round-btn .ic { width: 19px; height: 19px; }

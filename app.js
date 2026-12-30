@@ -783,7 +783,7 @@ function noticeHtml(n, open) {
     ? `<button type="button" class="cx-chip" onclick="${escHtml(`closeNotifModal(); ${a.action};`)}"><span dir="auto">${escHtml(plainTitle(a.label))}</span></button>`
     : `<a class="cx-chip" ${linkAttrs(a.url)}><span dir="auto">${escHtml(plainTitle(a.label))}</span>${icon('out')}</a>`).join('');
   return `
-    <details class="nt" ${open ? 'open' : ''}>
+    <details class="nt" data-notice="${escHtml(n.id)}" ${open ? 'open' : ''}>
       <summary><span class="nt-t"><b dir="auto">${escHtml(noticeText(n.title))}</b><small>${[n.date, noticeText(n.tag)].filter(Boolean).map(escHtml).join(' · ')}</small></span>${icon('chevron', 'chev')}</summary>
       <div class="nt-b">${textLines(n.body).map(l => `<p dir="auto">${escHtml(plainTitle(l))}</p>`).join('')}${buttons ? `<div class="cx-chips">${buttons}</div>` : ''}</div>
     </details>`;
