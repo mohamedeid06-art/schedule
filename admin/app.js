@@ -2960,6 +2960,9 @@
           foot.replaceChildren(h('button', { type: 'button', class: 'btn quiet', onClick: ask }, 'جرّب تاني'));
           return;
         }
+        const pick = (id) => { target = id === 'new' ? S.drafts.get(draftKey('guides', newId(code))) || newDraft('guides', code) : getDraft('guides', findItem('guides', id)); };
+        const to = Paste.guess(parsed, weeks.map(dataOf), target.isNew ? -1 : weeks.findIndex((g) => g.id === target.id));
+        if (to !== -1) pick(to === 'new' ? 'new' : weeks[to].id);
         let rows;
         const place = () => { rows = Paste.plan(parsed, target.data); };
         place();
@@ -2990,8 +2993,7 @@
           } }, n ? `حطهم في ${target.data.week.replace('Week', 'أسبوع')}` : 'مفيش جديد'), h('button', { type: 'button', class: 'btn quiet', onClick: ask }, 'رسالة تانية'));
         };
         const which = selectIn(weeks.map((g) => [g.id, (dataOf(g).week || '').replace('Week', 'أسبوع')]).concat([['new', 'أسبوع جديد']]), target.isNew ? 'new' : target.id, (v) => {
-          target = v === 'new' ? S.drafts.get(draftKey('guides', newId(code))) || newDraft('guides', code) : getDraft('guides', findItem('guides', v));
-          place(); draw();
+          pick(v); place(); draw();
         }, { 'aria-label': 'لأنهي أسبوع' });
         body.replaceChildren(h('div', { class: 'pd-h' }, h('span', null, parsed.title ? h('bdi', null, parsed.title) : `لقينا ${plural(parsed.items.length, 'لينك واحد', 'لينكين', 'لينكات', 'لينك')}`), which), list);
         draw();

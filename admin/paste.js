@@ -145,6 +145,30 @@
     .concat(...['lecture_extra_pills', 'sheet_extra_pills', 'playlists', 'lecture_videos', 'summaries'].map((k) => (week[k] || []).map((x) => x && x.url)))
     .filter(Boolean);
 
+  // The lecture numbers a title speaks of: "Lecture 6 & 7" → 6, 7
+  const lectureNums = (t) => { const m = /(?:\blec(?:ture)?s?\b\.?|محاضر[ةه])\s*#?\s*(\d+(?:\s*(?:&|,|،|and|و|-|–)\s*\d+)*)/i.exec(String(t || '')); return m ? m[1].match(/\d+/g).map(Number) : []; };
+  const weekNo = (t) => { const m = /(?:\bweek|أسبوع|اسبوع)\s*#?\s*0*(\d+)/i.exec(String(t || '')); return m ? Number(m[1]) : 0; };
+
+  // Which week a message is about, when it isn't the one on screen: its place in `weeks`, 'new', or -1 to stay.
+  // `at` is the week on screen (-1 for a new one)
+  function guess(parsed, weeks, at) {
+    const ids = parsed.items.map((x) => linkId(x.url));
+    const shared = weeks.map((w) => { const have = new Set(linksOf(w).map(linkId)); return ids.filter((id) => have.has(id)).length; });
+    const most = Math.max(0, ...shared);
+    if (most && most * 2 >= ids.length) return at >= 0 && shared[at] === most ? -1 : shared.indexOf(most);   // sent before
+    if (at < 0 || !parsed.title) return -1;
+    const named = weekNo(parsed.title);
+    if (named) { const i = weeks.findIndex((w) => weekNo(w.week) === named); return i === at ? -1 : i < 0 ? 'new' : i; }
+    const said = lectureNums(parsed.title);
+    if (said.length) {
+      const hit = weeks.map((w, i) => [i, lectureNums(w.lectures).concat(lectureNums(w.week_label))]).filter(([, n]) => n.some((x) => said.includes(x))).map(([i]) => i);
+      if (hit.includes(at)) return -1;
+      if (hit.length) return hit[hit.length - 1];
+    }
+    // A lecture no week speaks of, and the week on screen has its own already
+    return parsed.items.some((x) => x.kind === 'slides' || x.kind === 'sheet') && (weeks[at].slides_url || weeks[at].sheet_url) ? 'new' : -1;
+  }
+
   // Each link with a place in this week. A place that holds another link already is kept, and the new one goes beside it.
   function plan(parsed, week) {
     const have = new Set(linksOf(week).map(linkId));
@@ -188,5 +212,5 @@
     return w;
   }
 
-  return { parse, plan, apply, classify, linkId, split, TARGETS };
+  return { parse, plan, guess, apply, classify, linkId, split, TARGETS };
 });
