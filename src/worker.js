@@ -325,6 +325,7 @@ async function api(request, env, url) {
   if (!c.me.isAdmin && !c.me.activeCourses.length) fail(403, 'pending', 'حسابك لسه مستني موافقة ليدر التيم.');
 
   if (method === 'GET' && parts[0] === 'content') return listContent(c);
+  if (method === 'POST' && parts[0] === 'check-link') return checkLink(c);
   if (parts[0] === 'items' && parts.length === 3) {
     if (method === 'PUT') return saveItem(c, parts[1], parts[2]);
     if (method === 'DELETE') return deleteItem(c, parts[1], parts[2]);
@@ -336,6 +337,58 @@ async function api(request, env, url) {
   if (method === 'POST' && parts[0] === 'members' && parts[2] === 'reset') return createReset(c, Number(parts[1]));
   if (method === 'POST' && parts[0] === 'members' && parts[2] === 'disable') return setDisabled(c, Number(parts[1]));
   fail(404, 'not_found');
+}
+
+// ---------------------------------------------------------------- does a link open for students?
+
+const PAGE_TITLE = /<meta[^>]+property="og:title"[^>]+content="([^"]{1,300})"|<title[^>]*>([^<]{1,300})<\/title>/i;
+const unescapeHtml = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+  .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+// What an answer says about a link. `state`: ok, private (asks for an account), missing,
+// or unknown when the other side didn't give a clear answer: never shown as a problem.
+function linkState(status, finalUrl, body) {
+  const host = (() => { try { return new URL(finalUrl).hostname; } catch { return ''; } })();
+  if (host === 'accounts.google.com') return { state: 'private' };
+  if (status === 404 || status === 410) return { state: 'missing' };
+  if (/(^|\.)google\.com$/.test(host) && (status === 401 || status === 403)) return { state: 'private' };
+  if (status < 200 || status >= 300) return { state: 'unknown' };
+  const m = PAGE_TITLE.exec(body || '');
+  const title = m ? unescapeHtml(m[1] || m[2]).replace(/\s+-\s+Google (?:Drive|Docs|Sheets|Slides|Forms)\s*$/i, '').trim() : '';
+  if (/^(?:Sign in|Google Drive: Sign-in)/i.test(title)) return { state: 'private' };
+  return { state: 'ok', title: title.slice(0, 160) };
+}
+
+async function readStart(res, max) {
+  if (!res.body) return '';
+  const reader = res.body.getReader();
+  const text = new TextDecoder();
+  let out = '';
+  while (out.length < max) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    out += text.decode(value, { stream: true });
+  }
+  reader.cancel().catch(() => {});
+  return out;
+}
+
+async function checkLink(c) {
+  let u;
+  try { u = new URL(String((c.body || {}).url || '').trim()); } catch { return json({ state: 'bad' }); }
+  // Only public web pages: no other schemes, ports, bare IPs or this site itself
+  if (u.protocol !== 'https:' || u.port || u.username || !/\.[a-z]{2,}$/i.test(u.hostname) || /(^|\.)mecha30\.com$/.test(u.hostname)) return json({ state: 'unknown' });
+  const video = /(^|\.)(?:youtube\.com|youtu\.be)$/.test(u.hostname);
+  const target = video ? 'https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(u.href) : u.href;
+  try {
+    const res = await fetch(target, { redirect: 'follow', signal: AbortSignal.timeout(7000), headers: { 'User-Agent': 'Mozilla/5.0 (compatible; link check)', 'Accept-Language': 'en' } });
+    const body = await readStart(res, 60000);
+    if (video) {
+      if (res.ok) { let t = ''; try { t = JSON.parse(body).title || ''; } catch { /* a title is a bonus */ } return json({ state: 'ok', title: String(t).slice(0, 160) }); }
+      return json({ state: res.status === 401 || res.status === 403 ? 'private' : res.status === 400 || res.status === 404 ? 'missing' : 'unknown' });
+    }
+    return json(linkState(res.status, res.url || u.href, body));
+  } catch { return json({ state: 'unknown' }); }
 }
 
 async function readJson(request) {
