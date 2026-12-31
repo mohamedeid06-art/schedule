@@ -64,8 +64,7 @@ function renderTools() {
   const tool = (ic, title, onclick) => `<button type="button" class="ph-tool" onclick="${onclick}">${icon(ic)}<span>${title}</span></button>`;
   const tools = {
     week: () => tool('calendarPlus', 'Add to calendar', 'exportToCalendar()') + tool('printer', 'Print', 'printTimetable()'),
-    finals: () => tool('calendarPlus', 'Add to calendar', 'exportFinalsToCalendar()') + tool('link', 'Share', 'shareFinals(this)'),
-    course: () => tool('link', 'Share', 'shareCourse(this)')
+    finals: () => tool('calendarPlus', 'Add to calendar', 'exportFinalsToCalendar()') + tool('link', 'Share', 'shareFinals(this)')
   }[activeView];
   drawIn(document.getElementById('phTools'), deskMq.matches && tools ? tools() : '');
 }
@@ -238,53 +237,233 @@ function finalsWideHtml(st) {
     <ol class="ft" style="--rows:${st.list.length}">${rows}</ol>`;
 }
 
-/* ---------- A course: its weeks down the side, the one picked beside them ---------- */
+/* ---------- A course: a cover in its colour picks what the rest of the window shows ---------- */
 
-function weeksWideHtml(weeks) {
-  const open = weeks.find((g) => courseOpen.has(g.week)) || weeks[0];
-  courseOpen = new Set([...courseOpen].filter((k) => !weeks.some((g) => g.week === k)));   // one at a time
-  courseOpen.add(open.week);
+// Besides the weeks there is one more page, "about": the tips, the grades and the quizzes
+const ABOUT = ['tips', 'grades', 'tasks'];
+const aboutOpen = () => courseOpen.has('about') || !courseWeeks(selectedCourse).length;
+const openWeek = () => courseWeeks(selectedCourse).find((g) => courseOpen.has(g.week)) || currentWeek(selectedCourse);
+
+// The tile behind a week's number, and black or white on it: a dark colour goes a bit darker, so white reads well
+function tileColours(hex) {
+  const [r, g, b] = (hex.match(/\w\w/g) || []).map((x) => (parseInt(x, 16) / 255) ** 2.2);
+  return r * 0.2126 + g * 0.7152 + b * 0.0722 > 0.25 ? `--tile:${hex};--on:#000` : `--tile:color-mix(in srgb, ${hex} 84%, #000);--on:#fff`;
+}
+
+function coverTopHtml(code) {
+  const c = courseOf(code);
+  const p = courseProgress(code);
+  const f = courseFinal(code);
+  const now = new Date();
+  const over = !!f && f.to <= now;
+  const w = f && !over ? finalsWhen(f, now) : null;
+  const plan = planLineFor(code);
+  const staff = /staff/i.test(c.instructor || '') ? '' : c.instructor;
   return `
-    <div class="wv">
-      <div class="wv-list" role="tablist" aria-orientation="vertical" aria-label="Weeks">${weeks.map((g) => {
-        const n = weekCount(g);
-        const on = g === open;
-        return `
-        <button type="button" role="tab" aria-selected="${on}" ${on ? '' : 'tabindex="-1"'} aria-controls="wvBody" class="wv-wk ${n.total && n.done === n.total ? 'is-done' : ''}" data-wk="${escHtml(g.week)}" data-wv>
-          <span class="cx-n" aria-hidden="true"><b>${weekNum(g.week) || '·'}</b>${icon('check')}</span>
-          <span class="cx-wt"><span dir="auto">${escHtml(topicOf(g.lectures) || plainTitle(g.sheet) || weekName(g))}</span></span>
-          <span class="cx-wc">${n.done}/${n.total}</span>
-        </button>`;
-      }).join('')}</div>
-      <div class="wv-body" id="wvBody" role="tabpanel" aria-label="${escHtml(weekName(open))}" data-wk="${escHtml(open.week)}">
-        <h4 class="wv-t"><span dir="auto">${escHtml(topicOf(open.lectures) || plainTitle(open.sheet) || weekName(open))}</span><small>${escHtml(weekName(open))}</small></h4>
-        ${weekBodyHtml(open)}
-      </div>
+    <div class="cv-top" id="cxHero">
+      <div class="cv-id"><span>${escHtml(code)}</span><button type="button" class="cv-share" onclick="shareCourse(this)">${icon('link')}<span>Share</span></button></div>
+      <h1>${escHtml(c.name)}</h1>
+      ${staff ? `<p class="cv-staff">${escHtml(staff)}</p>` : ''}
+      ${w ? `
+        <div class="cv-when"><b>${w.big}</b><span>${w.live ? `${w.unit}<small>Exam now, until ${fxClock(f.to)}</small>` : `${w.unit} to the final<small>${fxDate(f.from)} · ${fxRange(f)}</small>`}</span></div>
+        ${f.room ? `<button type="button" class="cv-room" data-room="${escHtml(f.room)}" onclick="showRoomDetails(this.dataset.room)">${icon('pin')}<span>${escHtml(f.room)}</span></button>` : ''}` : over ? `
+        <div class="cv-when is-over">${icon('check')}<span>Exam done<small>It was on ${fxDate(f.from)}</small></span></div>` : ''}
+      ${p.total && !over ? `
+        <div class="cv-bar" role="progressbar" aria-label="Weeks done" aria-valuenow="${p.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p.pct}%"></i></div>
+        <p class="cv-pace">${p.done} of ${p.total} done${plan ? ` · ${plan}` : ''}</p>` : ''}
     </div>`;
 }
 
-function pickWeek(week, focus) {
-  const weeks = courseWeeks(selectedCourse);
-  weeks.forEach((g) => courseOpen.delete(g.week));
-  courseOpen.add(week);
-  const box = document.querySelector('.wv');
-  const scroll = box.querySelector('.wv-list').scrollTop;
-  box.outerHTML = weeksWideHtml(weeks);
-  const list = document.querySelector('.wv-list');
-  list.scrollTop = scroll;
-  if (focus) list.querySelector('[aria-selected="true"]').focus({ preventScroll: true });
+function coverNavHtml(code) {
+  const weeks = courseWeeks(code);
+  const about = aboutOpen();
+  const open = about ? null : openWeek();
+  const drive = courseFiles(code).pop();
+  const line = (ic, title, end) => `${icon(ic)}<span>${title}</span>${end}`;
+  return `
+    <nav class="cv-nav" id="cvNav" aria-label="${escHtml(courseOf(code).name)}">
+      ${weeks.length ? `<div class="cv-weeks">${weeks.map((g) => {
+        const n = weekCount(g);
+        return `
+        <button type="button" class="cv-i ${n.total && n.done === n.total ? 'is-done' : ''}" data-wk="${escHtml(g.week)}" data-cv-week ${g === open ? 'aria-current="true"' : ''}>
+          <span class="cx-n" aria-hidden="true"><b>${weekNum(g.week) || '·'}</b>${icon('check')}</span>
+          <span class="cv-t" dir="auto">${escHtml(topicOf(g.lectures) || plainTitle(g.sheet) || weekName(g))}</span>
+          <em class="cx-wc">${n.done}/${n.total}</em>
+        </button>`;
+      }).join('')}</div>` : ''}
+      <div class="cv-links">
+        <a class="cv-i" ${linkAttrs(drive.url)}>${line('folder', drive.label === 'Course folder' ? 'Course drive' : drive.label, icon('out', 'cv-out'))}</a>
+        ${courseTools(code).filter((t) => t.onclick).map((t) => `<button type="button" class="cv-i" onclick="${escHtml(t.onclick)}">${line(t.icon, t.title, icon('chevron', 'cv-out'))}</button>`).join('')}
+        <button type="button" class="cv-i" data-cv="about" ${about ? 'aria-current="true"' : ''}>${line('clipboard', 'Tips and grades', '')}</button>
+      </div>
+    </nav>`;
+}
+
+// "Summary" says enough on a button, unless two of them would say the same
+function shortLabels(links) {
+  const short = (l) => l.icon === 'pencil' && /sheet|شيت/i.test(l.label) ? 'Sheet'
+    : /\b(?:assignment|part|reference|test bank)\b|أساي?من|المرجع/i.test(l.label) ? l.label
+    : /solution|solved|(?:^|\s)(?:ال)?حل(?:\s|$)/i.test(l.label) ? 'Solution'
+    : /summary|ملخص/i.test(l.label) ? 'Summary' : l.label;
+  const all = links.map(short);
+  return links.map((l, i) => ({ ...l, label: all.filter((s) => s === all[i]).length > 1 ? l.label : all[i] }));
+}
+
+function weekHeadHtml(g) {
+  const weeks = courseWeeks(g.code);
+  const n = weekCount(g);
+  const f = courseFinal(g.code);
+  const next = courseProgress(g.code).next;
+  const after = weeks[weeks.indexOf(g) + 1];
+  const upNext = next && next.g === g && !(f && f.to <= new Date());
+  return `
+    <header class="cv-h" id="cvHead">
+      <span class="cv-n" aria-hidden="true">${weekNum(g.week) || '·'}</span>
+      <div><small>${upNext ? 'Next up · ' : ''}${escHtml(weekName(g))}</small><h2 dir="auto">${escHtml(topicOf(g.lectures) || plainTitle(g.sheet) || weekName(g))}</h2></div>
+      ${n.total && n.done === n.total && after ? `<button type="button" class="cv-next" data-cv-week data-wk="${escHtml(after.week)}">${escHtml(weekName(after).split(' · ')[0])}${icon('chevron')}</button>` : ''}
+    </header>`;
+}
+
+function updateWeekHead() {
+  const head = document.getElementById('cvHead');
+  if (head) head.outerHTML = weekHeadHtml(openWeek());
+}
+
+function weekWideHtml(g) {
+  const reads = weekReads(g);
+  const videos = [
+    ...(g.lecture_videos || []).map((v) => ({ ...v, tick: '' })),
+    ...(g.playlists || []).map((v, i) => ({ ...v, tick: tickHtml(g, 'v' + i, 'Watched') }))
+  ];
+  const chips = (links, main) => `<div class="cx-chips">${shortLabels(links).map((l, i) => `<a class="cx-chip ${main && i === 0 ? 'is-main' : ''}" ${linkAttrs(l.url)} title="${escHtml(links[i].label)}">${icon(l.icon)}<span dir="auto">${escHtml(l.label)}</span></a>`).join('')}</div>`;
+  const note = (t) => `<p class="cx-note" dir="${dirOf(t)}">${escHtml(plainTitle(t))}</p>`;
+  const steps = weekSteps(g).map((s) => `
+    <div class="cx-step ${stepDone(g, s.key) ? 'is-done' : ''}" data-step="${s.key}">
+      ${tickHtml(g, s.key, `${s.kind} done`)}
+      <div class="cx-sb">
+        <b>${s.kind}</b>
+        ${s.key === 'sheet' ? `<p class="cx-title" dir="auto">${escHtml(s.title)}</p>` : ''}
+        ${s.links.length ? chips(s.links, true) : ''}
+        ${s.note ? note(s.note) : ''}
+      </div>
+    </div>`).join('');
+  const side = videos.length ? `
+    <h3>Videos</h3>
+    ${g.practice ? note(g.practice) : ''}
+    <div class="cx-vids">${videos.map((v) => `
+      <div class="cx-vrow">
+        <a class="cx-vid" ${linkAttrs(v.url)}>${icon('play')}<span dir="auto">${escHtml(plainTitle(v.title))}${v.note ? `<small dir="auto">${escHtml(plainTitle(v.note))}</small>` : ''}</span></a>
+        ${v.tick}
+      </div>`).join('')}</div>` : g.practice ? `<h3>Practice</h3>${note(g.practice)}` : '';
+  return `
+    <article class="cv-card cv-week" data-wk="${escHtml(g.week)}">
+      ${weekHeadHtml(g)}
+      ${weekNotesHtml(g)}
+      <div class="cv-two ${side ? '' : 'is-flat'}">
+        <div class="cv-steps">${steps}${reads.length ? `<div class="cv-reads"><h3>Summaries</h3>${chips(reads)}</div>` : ''}</div>
+        ${side ? `<div class="cv-vids">${side}</div>` : ''}
+      </div>
+    </article>`;
+}
+
+// What the course has that no week does: a book, a form, a whole playlist
+function courseExtras(code) {
+  const x = courseLinks(code);
+  const inWeeks = courseWeeks(code).flatMap((g) => [...weekSteps(g).flatMap((s) => s.links), ...weekReads(g), ...(g.lecture_videos || []), ...(g.playlists || [])]);
+  const files = courseFiles(code);
+  const as = (list, ic) => list.map((l) => ({ url: l.url, title: plainTitle(l.title || l.label), icon: l.icon || ic }));
+  return uniqueLinks([
+    ...as(files.slice(0, -1), 'folder'), ...as(courseTools(code).filter((t) => t.url), 'grid'),
+    ...as(x.files, 'doc'), ...as(x.videos, 'play'), ...as(x.social, 'users')
+  ], new Set([files[files.length - 1], ...inWeeks].map((l) => linkId(l.url))));
+}
+
+function tipsWideHtml(tips) {
+  const rtl = tips.filter((t) => dirOf(t) === 'rtl').length * 2 >= tips.length;
+  return `<div class="cv-card cv-tips" dir="${rtl ? 'rtl' : 'ltr'}">${linesHtml(tips)}</div>`;
+}
+
+// "40 درجة فاينال" is a number and what it is for
+function gradesWideHtml(lines) {
+  const parts = lines.map((l) => /^(\d+)\s*درج(?:ة|ات)\s+(.+)$/.exec(plainTitle(l)));
+  if (!parts.every(Boolean)) return `<div class="cv-card cv-pad">${linesHtml(lines)}</div>`;
+  const most = Math.max(...parts.map((m) => +m[1]));
+  return `<ul class="cv-card cv-marks" dir="rtl">${parts.map((m) => `<li><b>${m[1]}</b><span>${escHtml(m[2])}<i style="width:${Math.round(m[1] / most * 100)}%"></i></span></li>`).join('')}</ul>`;
+}
+
+function coursePageHtml(code) {
+  const x = courseLinks(code);
+  const weeks = courseWeeks(code);
+  const about = aboutOpen();
+  const extras = about && weeks.length ? [] : courseExtras(code);
+  const tasks = about ? courseTasks(code) : [];
+  const part = (id, title, body) => `<section class="cv-sec" id="cx-${id}"><h2 class="cv-st">${title}</h2>${body}</section>`;
+  return `
+    ${about ? '' : weekWideHtml(openWeek())}
+    ${extras.length ? part('links', 'More for this course', `<div class="cv-tiles">${extras.map((l) => `
+      <a class="cv-tile" ${linkAttrs(l.url)} title="${escHtml(l.title)}">${icon(l.icon)}<span dir="auto">${escHtml(l.title)}</span></a>`).join('')}</div>`) : ''}
+    ${x.tips.length ? part('tips', 'Tips from the batch', tipsWideHtml(x.tips)) : ''}
+    ${about ? `<div class="cv-pair">
+      ${x.grading.length ? part('grades', `Grades${x.hours ? `<small>${escHtml(x.hours)}</small>` : ''}`, gradesWideHtml(x.grading)) : ''}
+      ${tasks.length ? part('tasks', 'Quizzes and assignments', `<div class="cv-card">${courseTaskRows(tasks)}</div>`) : ''}
+    </div>` : ''}
+    ${weeks.length ? about ? '' : `<p class="grp-note">${weeksSoFar(weeks)}</p>` : '<p class="grp-note">No weeks added yet</p>'}`;
+}
+
+function renderCourseWide(box, code) {
+  const focus = courseFocus;
+  courseFocus = '';
+  const c = courseOf(code);
+  const week = courseWeeks(code).find((g) => g.week === focus);
+  if (week) keepOpen(focus);
+  else if (ABOUT.includes(focus)) courseOpen.add('about');
+  else if (focus) courseOpen.delete('about');
+  if (courseWeeks(code).length) courseOpen.add(openWeek().week);   // the same week stays on show once it is ticked
+  box.innerHTML = `
+    <div class="cv" style="--c:${c.hex};${tileColours(c.hex)}">
+      <div class="cv-side">${coverTopHtml(code)}${coverNavHtml(code)}</div>
+      <div class="cv-main" id="cvMain">${coursePageHtml(code)}</div>
+    </div>`;
+  showPicked();
+  const part = !week && focus && document.getElementById('cx-' + (focus === 'videos' ? 'links' : focus));
+  if (part) requestAnimationFrame(() => part.scrollIntoView({ block: 'nearest' }));
+}
+
+// One thing on show at a time: a week, or the page of tips and grades
+function keepOpen(id) {
+  if (id !== 'about') courseWeeks(selectedCourse).forEach((g) => courseOpen.delete(g.week));
+  courseOpen.delete('about');
+  courseOpen.add(id);
+}
+
+// With many weeks the list scrolls on its own: keep the one picked in sight
+function showPicked() {
+  const on = document.querySelector('.cv-weeks [aria-current]');
+  if (on) on.scrollIntoView({ block: 'nearest' });
+}
+
+function pickFromCover(id) {
+  keepOpen(id);
+  const list = document.querySelector('.cv-weeks');
+  const scroll = list ? list.scrollTop : 0;
+  document.getElementById('cvNav').outerHTML = coverNavHtml(selectedCourse);
+  document.getElementById('cvMain').innerHTML = coursePageHtml(selectedCourse);
+  if (list) document.querySelector('.cv-weeks').scrollTop = scroll;
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  showPicked();
+  document.querySelector('.cv-nav [aria-current]').focus({ preventScroll: true });
 }
 
 document.addEventListener('click', (e) => {
-  const week = e.target.closest('[data-wv]');
-  if (week) pickWeek(week.dataset.wk, true);
+  const pick = e.target.closest('[data-cv-week], [data-cv]');
+  if (pick) pickFromCover(pick.dataset.cv || pick.dataset.wk);
 });
 document.addEventListener('keydown', (e) => {
-  const tab = e.target.closest && e.target.closest('[data-wv]');
-  if (!tab || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+  const at = e.target.closest && e.target.closest('.cv-weeks [data-cv-week]');
+  if (!at || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
   e.preventDefault();
-  const all = [...tab.parentElement.children];
-  const to = { ArrowDown: all.indexOf(tab) + 1, ArrowUp: all.indexOf(tab) - 1, Home: 0, End: all.length - 1 }[e.key];
-  if (all[to]) pickWeek(all[to].dataset.wk, true);
+  const all = [...at.parentElement.children];
+  const to = { ArrowDown: all.indexOf(at) + 1, ArrowUp: all.indexOf(at) - 1, Home: 0, End: all.length - 1 }[e.key];
+  if (all[to]) pickFromCover(all[to].dataset.wk);
 });
 document.getElementById('sbDynamics').addEventListener('change', (e) => setDynamicsSlot(e.target.value));

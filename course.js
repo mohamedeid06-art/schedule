@@ -240,6 +240,20 @@ function tickHtml(g, key, label) {
   return `<button type="button" class="cx-tick ${on ? 'is-on' : ''}" role="checkbox" aria-checked="${on}" aria-label="${escHtml(label)}" data-tick="${key}" data-week="${escHtml(g.week)}" data-code="${escHtml(g.code)}"><i>${icon('check')}</i></button>`;
 }
 
+// What to know before starting a week, and what to read besides its slides
+function weekNotesHtml(g) {
+  const m = g.minutes || {};
+  const notes = [
+    m.covered && ['Covered', m.covered], m.remaining && ['Not yet', m.remaining], m.the && ['THE', m.the],
+    g.status_note && ['', g.status_note],
+    ...(g.important_notes || []).map((n) => ['', n])
+  ].filter(Boolean);
+  return notes.length ? `<ul class="cx-notes cx-how">${notes.map(([k, t]) => `<li dir="${dirOf(t)}">${k ? `<b>${k}:</b> ` : ''}${escHtml(plainTitle(t))}</li>`).join('')}</ul>` : '';
+}
+
+const weekReads = (g) => uniqueLinks([...(g.summaries || []), { url: g.summary_url, title: g.summary_title || 'Summary' }],
+  new Set(weekSteps(g).flatMap((s) => s.links.map((l) => linkId(l.url))))).map((r) => ({ url: r.url, label: plainTitle(r.title), icon: 'book' }));
+
 const chipHtml = (l, main) => `<a class="cx-chip ${main ? 'is-main' : ''}" ${linkAttrs(l.url)}>${icon(l.icon)}<span dir="auto">${escHtml(l.label)}</span></a>`;
 
 function weekBodyHtml(g) {
@@ -267,19 +281,12 @@ function weekBodyHtml(g) {
         </div>`).join('')}</div>
     </div>` : g.practice ? `<div class="cx-part"><h4>Practice</h4><p class="cx-note" dir="${dirOf(g.practice)}">${escHtml(plainTitle(g.practice))}</p></div>` : '';
 
-  const m = g.minutes || {};
-  const notes = [
-    m.covered && ['Covered', m.covered], m.remaining && ['Not yet', m.remaining], m.the && ['THE', m.the],
-    g.status_note && ['', g.status_note],
-    ...(g.important_notes || []).map((n) => ['', n])
-  ].filter(Boolean);
-  const reads = uniqueLinks([...(g.summaries || []), { url: g.summary_url, title: g.summary_title || 'Summary' }],
-    new Set(weekSteps(g).flatMap((s) => s.links.map((l) => linkId(l.url)))));
+  const reads = weekReads(g);
 
   return `
-    ${notes.length ? `<ul class="cx-notes cx-how">${notes.map(([k, t]) => `<li dir="${dirOf(t)}">${k ? `<b>${k}:</b> ` : ''}${escHtml(plainTitle(t))}</li>`).join('')}</ul>` : ''}
+    ${weekNotesHtml(g)}
     ${steps}
-    ${reads.length ? `<div class="cx-part"><h4>Summaries</h4><div class="cx-chips">${reads.map((r) => chipHtml({ url: r.url, label: plainTitle(r.title), icon: 'book' })).join('')}</div></div>` : ''}
+    ${reads.length ? `<div class="cx-part"><h4>Summaries</h4><div class="cx-chips">${reads.map((r) => chipHtml(r)).join('')}</div></div>` : ''}
     ${videos}`;
 }
 
@@ -328,21 +335,21 @@ function panelHtml(id, ic, color, title, sub, body) {
 const linesHtml = (lines) => `<ul class="cx-notes">${lines.map((l) => `<li dir="${dirOf(l)}">${escHtml(plainTitle(l))}</li>`).join('')}</ul>`;
 
 function courseTools(code) {
-  const rows = [];
+  const tools = [];
   if (code === 'GEN G119') {
-    rows.push(rowHtml({ icon: 'target', color: '#FF2D55', title: 'Test bank', sub: 'كل الأسئلة بالشرح، وامتحان تجريبي', onclick: "openMarketingQuizArenaModal(null, 'all')" }));
+    tools.push({ icon: 'target', color: '#FF2D55', title: 'Test bank', sub: 'كل الأسئلة بالشرح، وامتحان تجريبي', onclick: "openMarketingQuizArenaModal(null, 'all')" });
   }
-  if (code === 'MDP G111') rows.push(rowHtml({ icon: 'sparkle', color: '#34C759', title: 'SolidWorks hub', sub: 'رسومات الشيتات والفيديوهات والاختصارات', onclick: 'openCad()' }));
-  courseWeeks(code).filter((g) => g.tool).forEach((g) => rows.push(linkRow({ url: g.tool.url || g.tool.link, title: g.tool.title, sub: g.tool.desc || g.tool.description }, 'grid', '#5856D6')));
-  if (code === 'EMC G101' || code === 'MDP G121') rows.push(rowHtml({ icon: 'list', color: '#5856D6', title: 'Course roadmap', sub: 'المنهج أسبوع بأسبوع', onclick: `openRoadmap('${code}')` }));
-  return rows.join('');
+  if (code === 'MDP G111') tools.push({ icon: 'sparkle', color: '#34C759', title: 'SolidWorks hub', sub: 'رسومات الشيتات والفيديوهات والاختصارات', onclick: 'openCad()' });
+  courseWeeks(code).filter((g) => g.tool).forEach((g) => tools.push({ icon: 'grid', color: '#5856D6', title: g.tool.title, sub: g.tool.desc || g.tool.description, url: g.tool.url || g.tool.link }));
+  if (code === 'EMC G101' || code === 'MDP G121') tools.push({ icon: 'list', color: '#5856D6', title: 'Course roadmap', sub: 'المنهج أسبوع بأسبوع', onclick: `openRoadmap('${code}')` });
+  return tools;
 }
 
-function courseTasksHtml(code) {
-  const tasks = getAllCombinedTasks().filter((t) => t.code === code && !t.isFinal)
-    .sort((a, b) => new Date(b.dueDate || b.deadline || 0) - new Date(a.dueDate || a.deadline || 0));
-  if (!tasks.length) return '';
-  const rows = tasks.map((t) => {
+const courseTasks = (code) => getAllCombinedTasks().filter((t) => t.code === code && !t.isFinal)
+  .sort((a, b) => new Date(b.dueDate || b.deadline || 0) - new Date(a.dueDate || a.deadline || 0));
+
+function courseTaskRows(tasks) {
+  return tasks.map((t) => {
     const due = new Date(t.dueDate || t.deadline);
     return `
       <button type="button" class="row" data-task-open="${escHtml(t.id)}">
@@ -350,7 +357,15 @@ function courseTasksHtml(code) {
         <span class="row-end">${icon('chevron', 'chev')}</span>
       </button>`;
   }).join('');
-  return panelHtml('tasks', 'tasks', '#FF9500', 'Quizzes and assignments', plural(tasks.length, 'item'), rows);
+}
+
+const weeksSoFar = (weeks) => `الأسابيع اللي اتضافت على الموقع لحد Week ${Math.max(...weeks.map((g) => weekNum(g.week)))}. راجع على منهج الدكتور إن مفيش حاجة ناقصة.`;
+
+// The week to start with: what is left to study, or this week while classes are on
+function currentWeek(code) {
+  const weeks = courseWeeks(code);
+  const next = courseProgress(code).next;
+  return (finalsTakeover() ? next && next.g : weeks.filter((g) => weekNum(g.week) <= calculateActualAcademicWeek()).pop()) || weeks[0];
 }
 
 // Long tips fold to a few lines
@@ -367,21 +382,18 @@ function renderCourseScreen() {
   if (!box || !COURSES[code]) return;
   const c = courseOf(code);
   const weeks = courseWeeks(code);
-  const p = courseProgress(code);
   const x = courseLinks(code);
   const f = courseFinal(code);
+  if (deskMq.matches) { renderCourseWide(box, code); return; }
 
   if (courseFocus) {
-    if (deskMq.matches && weeks.some((g) => g.week === courseFocus)) weeks.forEach((g) => courseOpen.delete(g.week));   // one week on show there
-    courseOpen.add(weeks.some((g) => g.week === courseFocus) ? courseFocus : String(courseFocus));
+    courseOpen.add(String(courseFocus));
   } else if (!courseOpen.size && weeks.length && !(f && f.to <= new Date())) {
-    // Open on what is left to study, or on this week while classes are on
-    const current = finalsTakeover() ? p.next && p.next.g : weeks.filter((g) => weekNum(g.week) <= calculateActualAcademicWeek()).pop();
-    courseOpen.add((current || weeks[0]).week);
+    courseOpen.add(currentWeek(code).week);
   }
 
-  const last = weeks.length ? Math.max(...weeks.map((g) => weekNum(g.week))) : 0;
   const tools = courseTools(code);
+  const tasks = courseTasks(code);
   box.innerHTML = `
     <div class="cx" style="--c:${c.hex}">
       <div class="cx-main">
@@ -389,8 +401,8 @@ function renderCourseScreen() {
         ${weeks.length ? `
           <section class="cx-c" id="cx-weeks">
             <h3 class="grp-h">Weeks</h3>
-            ${deskMq.matches ? weeksWideHtml(weeks) : `<ol class="cx-weeks">${weeks.map(weekHtml).join('')}</ol>`}
-            <p class="grp-note">الأسابيع اللي اتضافت على الموقع لحد Week ${last}. راجع على منهج الدكتور إن مفيش حاجة ناقصة.</p>
+            <ol class="cx-weeks">${weeks.map(weekHtml).join('')}</ol>
+            <p class="grp-note">${weeksSoFar(weeks)}</p>
           </section>` : ''}
       </div>
       <div class="cx-side">
@@ -402,7 +414,7 @@ function renderCourseScreen() {
               <button type="button" class="cx-more" data-more>Read all</button>
             </div>
           </section>` : ''}
-        ${tools ? `<section class="cx-d"><h3 class="grp-h">Practice and tools</h3><div class="grp-card">${tools}</div></section>` : ''}
+        ${tools.length ? `<section class="cx-d"><h3 class="grp-h">Practice and tools</h3><div class="grp-card">${tools.map((t) => t.url ? linkRow(t, t.icon, t.color) : rowHtml(t)).join('')}</div></section>` : ''}
         <section class="cx-d">
           <h3 class="grp-h">Files and videos</h3>
           <div class="grp-card">
@@ -416,8 +428,8 @@ function renderCourseScreen() {
           <h3 class="grp-h">About the course</h3>
           <div class="grp-card">
             ${x.grading.length ? panelHtml('grades', 'clipboard', '#5856D6', 'Grades', x.hours || 'How the marks are split', linesHtml(x.grading)) : ''}
-            ${courseTasksHtml(code)}
-            ${deskMq.matches ? '' : rowHtml({ icon: 'link', color: '#8E8E93', title: 'Share this page', sub: 'ابعتها على جروب الواتساب', onclick: 'shareCourse(this)' })}
+            ${tasks.length ? panelHtml('tasks', 'tasks', '#FF9500', 'Quizzes and assignments', plural(tasks.length, 'item'), courseTaskRows(tasks)) : ''}
+            ${rowHtml({ icon: 'link', color: '#8E8E93', title: 'Share this page', sub: 'ابعتها على جروب الواتساب', onclick: 'shareCourse(this)' })}
           </div>
         </section>
       </div>
@@ -453,7 +465,8 @@ function updateCourseTicks() {
     });
   });
   const hero = document.getElementById('cxHero');
-  if (hero) hero.outerHTML = courseHeroHtml(code, true);
+  if (hero) hero.outerHTML = deskMq.matches ? coverTopHtml(code) : courseHeroHtml(code, true);
+  if (deskMq.matches) updateWeekHead();
 }
 
 /* ---------- The list of courses ---------- */
@@ -597,6 +610,7 @@ function openCourse(code, focus) {
   if (selectedCourse !== code) courseOpen = new Set();
   selectedCourse = code;
   courseFocus = focus || '';
+  if (!focus) courseOpen.delete('about');   // back to its weeks
   setView('course');
 }
 
