@@ -178,6 +178,61 @@ function courseLinks(code) {
 
 const courseFinal = (code) => finalsList().find((f) => f.code === code) || null;
 
+/* ---------- The course page: top card ---------- */
+
+function courseHeroHtml(code, still) {
+  const c = courseOf(code);
+  const p = courseProgress(code);
+  const f = courseFinal(code);
+  const now = new Date();
+  const over = !!f && f.to <= now;
+  const w = f && !over ? finalsWhen(f, now) : null;
+  const days = w ? fxDayGap(now, f.from) : null;
+  const pill = !f ? 'This term' : over ? 'Exam done' : w.live ? 'Exam now' : days <= 0 ? 'Final today' : days === 1 ? 'Final tomorrow' : 'Final';
+  const files = courseFiles(code);
+  const exams = files.find((l) => l.label === 'Past exams');
+
+  let kicker = '', title = '', actions = '';
+  if (over) {
+    title = 'This one is behind you';
+  } else if (p.next) {
+    const { g, key } = p.next;
+    const s = weekSteps(g).find((x) => x.key === key);
+    kicker = `Next · ${weekName(g).split(' · ')[0]} ${s.kind.toLowerCase()}`;
+    title = s.title;
+    actions = `
+      ${s.main ? `<a class="now-room now-cta" ${linkAttrs(s.main.url)}>${icon(s.main.icon)}<span>Open ${{ slides: 'slides', mic: 'recording', check: 'solution' }[s.main.icon] || s.kind.toLowerCase()}</span></a>` : ''}
+      <button type="button" class="now-ghost" data-tick="${key}" data-week="${escHtml(g.week)}" data-code="${escHtml(code)}">${icon('check')}<span>Mark done</span></button>`;
+  } else if (p.total) {
+    kicker = 'Nothing left to tick';
+    title = 'Every week here is done';
+    actions = exams ? `<a class="now-room now-cta" ${linkAttrs(exams.url)}>${icon('exam')}<span>Past exams</span></a>` : '';
+  } else {
+    title = 'No weeks added yet';
+    actions = `<a class="now-room now-cta" ${linkAttrs(files[files.length - 1].url)}>${icon('folder')}<span>${files[files.length - 1].label}</span></a>`;
+  }
+  const plan = planLineFor(code);
+
+  return `
+    <article class="now-card fx-hero cx-hero ${still ? 'is-still' : ''} ${over ? 'is-over' : ''}" id="cxHero" style="--c:${c.hex}">
+      <div class="now-top">
+        <span class="now-pill ${w && w.live ? 'is-live' : ''}">${w && w.live ? '<i class="pulse"></i>' : ''}${pill}</span>
+        ${f ? `<span class="now-time">${fxDate(f.from)} · ${fxRange(f)}</span>` : ''}
+      </div>
+      <div class="now-main">
+        <div class="now-text">
+          ${kicker ? `<div class="now-code">${escHtml(kicker)}</div>` : ''}
+          <h2 class="now-name" dir="auto">${escHtml(title)}</h2>
+        </div>
+        ${w ? `<div class="now-big"><b>${w.big}</b><span>${w.unit}</span></div>` : ''}
+      </div>
+      ${p.total && !over ? `
+        <div class="now-bar" role="progressbar" aria-label="Weeks done" aria-valuenow="${p.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p.pct}%"></i></div>
+        <p class="cx-pace">${p.done} of ${p.total} done${plan ? ` · ${plan}` : ''}</p>` : ''}
+      ${actions || (f && f.room && !over) ? `<div class="now-actions">${actions}${f && f.room && !over ? `<button type="button" class="now-ghost" data-room="${escHtml(f.room)}" onclick="showRoomDetails(this.dataset.room)">${icon('pin')}<span>${escHtml(f.room)}</span></button>` : ''}</div>` : ''}
+    </article>`;
+}
+
 /* ---------- The course page: weeks ---------- */
 
 function tickHtml(g, key, label) {
@@ -187,8 +242,7 @@ function tickHtml(g, key, label) {
 
 const chipHtml = (l, main) => `<a class="cx-chip ${main ? 'is-main' : ''}" ${linkAttrs(l.url)}>${icon(l.icon)}<span dir="auto">${escHtml(l.label)}</span></a>`;
 
-// What a week holds, in parts: a phone has them one under the other, a computer side by side
-function weekParts(g) {
+function weekBodyHtml(g) {
   const steps = weekSteps(g).map((s) => `
     <div class="cx-step ${stepDone(g, s.key) ? 'is-done' : ''}" data-step="${s.key}">
       ${tickHtml(g, s.key, `${s.kind} done`)}
@@ -222,21 +276,11 @@ function weekParts(g) {
   const reads = uniqueLinks([...(g.summaries || []), { url: g.summary_url, title: g.summary_title || 'Summary' }],
     new Set(weekSteps(g).flatMap((s) => s.links.map((l) => linkId(l.url)))));
 
-  return {
-    notes: notes.length ? `<ul class="cx-notes cx-how">${notes.map(([k, t]) => `<li dir="${dirOf(t)}">${k ? `<b>${k}:</b> ` : ''}${escHtml(plainTitle(t))}</li>`).join('')}</ul>` : '',
-    steps,
-    reads: reads.length ? `<div class="cx-part"><h4>Summaries</h4><div class="cx-chips">${reads.map((r) => chipHtml({ url: r.url, label: plainTitle(r.title), icon: 'book' })).join('')}</div></div>` : '',
-    videos
-  };
-}
-
-function weekBodyHtml(g) {
-  const w = weekParts(g);
   return `
-    ${w.notes}
-    ${w.steps}
-    ${w.reads}
-    ${w.videos}`;
+    ${notes.length ? `<ul class="cx-notes cx-how">${notes.map(([k, t]) => `<li dir="${dirOf(t)}">${k ? `<b>${k}:</b> ` : ''}${escHtml(plainTitle(t))}</li>`).join('')}</ul>` : ''}
+    ${steps}
+    ${reads.length ? `<div class="cx-part"><h4>Summaries</h4><div class="cx-chips">${reads.map((r) => chipHtml({ url: r.url, label: plainTitle(r.title), icon: 'book' })).join('')}</div></div>` : ''}
+    ${videos}`;
 }
 
 const weekCount = (g) => { const keys = weekKeys(g); return { done: keys.filter((k) => stepDone(g, k)).length, total: keys.length }; };
@@ -294,15 +338,19 @@ function courseTools(code) {
   return rows.join('');
 }
 
-const courseTasks = (code) => getAllCombinedTasks().filter((t) => t.code === code && !t.isFinal)
-  .sort((a, b) => new Date(b.dueDate || b.deadline || 0) - new Date(a.dueDate || a.deadline || 0));
-function courseTaskRow(t) {
-  const due = new Date(t.dueDate || t.deadline);
-  return `
+function courseTasksHtml(code) {
+  const tasks = getAllCombinedTasks().filter((t) => t.code === code && !t.isFinal)
+    .sort((a, b) => new Date(b.dueDate || b.deadline || 0) - new Date(a.dueDate || a.deadline || 0));
+  if (!tasks.length) return '';
+  const rows = tasks.map((t) => {
+    const due = new Date(t.dueDate || t.deadline);
+    return `
       <button type="button" class="row" data-task-open="${escHtml(t.id)}">
         <span class="row-t"><span dir="auto">${escHtml(plainTitle(t.title))}</span><small>${t.isPassed ? 'Was' : 'Due'} ${isNaN(due) ? '' : fxDate(due)}</small></span>
         <span class="row-end">${icon('chevron', 'chev')}</span>
       </button>`;
+  }).join('');
+  return panelHtml('tasks', 'tasks', '#FF9500', 'Quizzes and assignments', plural(tasks.length, 'item'), rows);
 }
 
 // Long tips fold to a few lines
@@ -317,22 +365,65 @@ function renderCourseScreen() {
   const box = document.getElementById('viewContainer');
   const code = selectedCourse;
   if (!box || !COURSES[code]) return;
+  const c = courseOf(code);
   const weeks = courseWeeks(code);
+  const p = courseProgress(code);
+  const x = courseLinks(code);
   const f = courseFinal(code);
 
   if (courseFocus) {
-    courseTab = COURSE_PARTS[courseFocus] || 'weeks';
     if (deskMq.matches && weeks.some((g) => g.week === courseFocus)) weeks.forEach((g) => courseOpen.delete(g.week));   // one week on show there
-    courseOpen.add(String(courseFocus));
-  }
-  if (deskMq.matches && weeks.length && !weeks.some((g) => courseOpen.has(g.week)) && !(f && f.to <= new Date())) {
+    courseOpen.add(weeks.some((g) => g.week === courseFocus) ? courseFocus : String(courseFocus));
+  } else if (!courseOpen.size && weeks.length && !(f && f.to <= new Date())) {
     // Open on what is left to study, or on this week while classes are on
-    const current = finalsTakeover() ? (courseProgress(code).next || {}).g : weeks.filter((g) => weekNum(g.week) <= calculateActualAcademicWeek()).pop();
+    const current = finalsTakeover() ? p.next && p.next.g : weeks.filter((g) => weekNum(g.week) <= calculateActualAcademicWeek()).pop();
     courseOpen.add((current || weeks[0]).week);
   }
 
-  box.innerHTML = deskMq.matches ? courseWideHtml(code) : phoneCourseHtml(code);
+  const last = weeks.length ? Math.max(...weeks.map((g) => weekNum(g.week))) : 0;
+  const tools = courseTools(code);
+  box.innerHTML = `
+    <div class="cx" style="--c:${c.hex}">
+      <div class="cx-main">
+        <div class="cx-a">${courseHeroHtml(code)}</div>
+        ${weeks.length ? `
+          <section class="cx-c" id="cx-weeks">
+            <h3 class="grp-h">Weeks</h3>
+            ${deskMq.matches ? weeksWideHtml(weeks) : `<ol class="cx-weeks">${weeks.map(weekHtml).join('')}</ol>`}
+            <p class="grp-note">الأسابيع اللي اتضافت على الموقع لحد Week ${last}. راجع على منهج الدكتور إن مفيش حاجة ناقصة.</p>
+          </section>` : ''}
+      </div>
+      <div class="cx-side">
+        ${x.tips.length ? `
+          <section class="cx-b" id="cx-tips">
+            <h3 class="grp-h">Tips from the batch</h3>
+            <div class="grp-card pad cx-tips ${courseOpen.has('tips') ? 'is-open' : ''}">
+              ${linesHtml(x.tips)}
+              <button type="button" class="cx-more" data-more>Read all</button>
+            </div>
+          </section>` : ''}
+        ${tools ? `<section class="cx-d"><h3 class="grp-h">Practice and tools</h3><div class="grp-card">${tools}</div></section>` : ''}
+        <section class="cx-d">
+          <h3 class="grp-h">Files and videos</h3>
+          <div class="grp-card">
+            ${courseFiles(code).map((l) => linkRow({ url: l.url, title: l.label, sub: 'Google Drive' }, l.icon, 'var(--accent)')).join('')}
+            ${x.files.length ? panelHtml('links', 'link', '#AF52DE', 'All links', plural(x.files.length, 'file and link').replace('file and links', 'files and links'), x.files.map((l) => linkRow(l, 'doc', '#8E8E93')).join('')) : ''}
+            ${x.videos.length ? panelHtml('videos', 'play', '#FF3B30', 'Video playlists', plural(x.videos.length, 'playlist'), x.videos.map((l) => linkRow(l, 'play', '#FF3B30')).join('')) : ''}
+            ${x.social.map((l) => linkRow(l, 'users', '#34C759')).join('')}
+          </div>
+        </section>
+        <section class="cx-d">
+          <h3 class="grp-h">About the course</h3>
+          <div class="grp-card">
+            ${x.grading.length ? panelHtml('grades', 'clipboard', '#5856D6', 'Grades', x.hours || 'How the marks are split', linesHtml(x.grading)) : ''}
+            ${courseTasksHtml(code)}
+            ${deskMq.matches ? '' : rowHtml({ icon: 'link', color: '#8E8E93', title: 'Share this page', sub: 'ابعتها على جروب الواتساب', onclick: 'shareCourse(this)' })}
+          </div>
+        </section>
+      </div>
+    </div>`;
 
+  foldTips(box);
   const focus = courseFocus;
   courseFocus = '';
   if (focus) {
@@ -362,7 +453,7 @@ function updateCourseTicks() {
     });
   });
   const hero = document.getElementById('cxHero');
-  if (hero) hero.outerHTML = deskMq.matches ? courseTopHtml(code) : phoneCourseCardHtml(code, true);
+  if (hero) hero.outerHTML = courseHeroHtml(code, true);
 }
 
 /* ---------- The list of courses ---------- */
@@ -381,7 +472,33 @@ function studyOrder() {
 
 function renderStudyScreen() {
   const box = document.getElementById('viewContainer');
-  if (box) box.innerHTML = deskMq.matches ? studyWideHtml() : phoneStudyHtml();
+  if (!box) return;
+  if (deskMq.matches) { box.innerHTML = studyWideHtml(); return; }
+  const now = new Date();
+  box.innerHTML = `
+    <button type="button" class="find-field js-find">${icon('search')}<span>Lectures, sheets, rooms</span></button>
+    <div class="cx-list">${studyOrder().map((code) => {
+      const c = courseOf(code);
+      const p = courseProgress(code);
+      const f = courseFinal(code);
+      const over = f && f.to <= now;
+      const days = f && !over ? fxDayGap(now, f.from) : null;
+      const when = over ? 'Exam done' : days === null ? '' : days > 60 ? '' : days <= 0 ? 'Final today' : days === 1 ? 'Final tomorrow' : `Final in ${days} days`;
+      return `
+        <button type="button" class="cx-course ${over ? 'is-over' : ''}" style="--c:${c.hex}" data-course="${escHtml(code)}">
+          <span class="cx-mark" aria-hidden="true">${escHtml(code.split(' ')[0])}</span>
+          <span class="cx-ct"><b>${escHtml(c.name)}</b><small>${[code, when].filter(Boolean).join(' · ')}</small></span>
+          ${over ? `<span class="cx-overic">${icon('check')}</span>` : p.total ? `<span class="cx-ring" role="img" aria-label="${p.done} of ${p.total} done">${ringHtml(p.pct, 44)}<b>${p.done}/${p.total}</b></span>` : ''}
+        </button>`;
+    }).join('')}</div>
+    <section class="grp cx-also">
+      <h3 class="grp-h">Everything else</h3>
+      <div class="grp-card">
+        ${rowHtml({ icon: 'sparkle', color: '#34C759', title: 'SolidWorks hub', sub: 'شيتات الرسم وفيديوهاتها', onclick: 'openCad()' })}
+        ${linkRow({ url: MAIN_SEMESTER_DRIVE, title: 'Batch 30 drive', sub: 'كل ملفات الترم' }, 'folder', '#0A84FF')}
+        ${linkRow({ url: ARCHIVE_BATCH29_DRIVE, title: 'Batch 29 archive', sub: 'ملفات السنة اللي فاتت' }, 'archive', '#8E8E93')}
+      </div>
+    </section>`;
 }
 
 /* ---------- SolidWorks hub (#cad): the sheets of MDP G111 ---------- */
@@ -408,25 +525,29 @@ let screenWakeLock = null;
 function openCad(focus) {
   closeLayers();
   cadFocus = focus || '';
+  if (cadFocus.startsWith('key-')) courseOpen.add('shortcuts');
   setView('cad');
 }
 
-const cadSheetHtml = (s) => `
+function renderCadScreen() {
+  const box = document.getElementById('viewContainer');
+  const c = courseOf('MDP G111');
+  if (deskMq.matches) courseOpen.add('shortcuts');   // there is room for them
+  const sheets = SOLIDWORKS_HUB_DATA.map((s) => `
     <section id="cad-${escHtml(s.id)}">
       <h3 class="grp-h">${escHtml(s.sheetNum)} · ${escHtml(plainTitle(s.title))}</h3>
       <div class="grp-card">
         ${s.tagline ? `<p class="cad-about" dir="auto">${escHtml(plainTitle(s.tagline))}</p>` : ''}
-        ${(s.pdfs || []).map((l) => linkRow({ ...l, sub: 'Drawing' }, 'pencil', courseOf('MDP G111').hex)).join('')}
+        ${(s.pdfs || []).map((l) => linkRow({ ...l, sub: 'Drawing' }, 'pencil', c.hex)).join('')}
         ${(s.videos || []).map((l) => linkRow({ ...l, sub: l.isSpecial ? 'Exam tips' : 'Video' }, 'play', l.isSpecial ? '#FF9500' : '#FF3B30')).join('')}
       </div>
-    </section>`;
-
-function cadLabHtml() {
-  courseOpen.add('shortcuts');   // there is room for them
+    </section>`).join('');
   const keys = SW_STREAM_DATA.map((k, i) => `
     <div class="cad-key" id="key-${i}"><kbd>${escHtml(k.key)}</kbd><span><b>${escHtml(k.cmd)}</b><small dir="rtl">${escHtml(k.desc)}</small></span></div>`).join('');
-  const shortcuts = panelHtml('shortcuts', 'zap', '#5856D6', 'Shortcuts', `${SW_STREAM_DATA.length} keys that save time`, keys);
-  return `
+  box.innerHTML = `
+    <div class="cx cad" style="--c:${c.hex}">
+      <div class="cx-main">${sheets}</div>
+      <div class="cx-side">
         <section>
           <h3 class="grp-h">In the lab</h3>
           <div class="grp-card">
@@ -435,17 +556,13 @@ function cadLabHtml() {
               <span class="row-t"><span>Keep the screen on</span><small>عشان الرسمة متطفيش وانت شغّال عليها</small></span>
               <i class="cad-sw" aria-hidden="true"></i>
             </button>` : ''}
-            ${deskMq.matches ? shortcuts : ''}
+            ${panelHtml('shortcuts', 'zap', '#5856D6', 'Shortcuts', `${SW_STREAM_DATA.length} keys that save time`, keys)}
             ${linkRow({ url: SW_SHORTCUTS_PDF, title: 'Shortcuts summary', sub: 'PDF على درايف الدفعة' }, 'doc', '#0A84FF')}
-            ${rowHtml({ icon: 'study', color: courseOf('MDP G111').hex, title: 'Course page', sub: 'المحاضرات والأسابيع والملفات', onclick: "openCourse('MDP G111')" })}
-            ${deskMq.matches ? '' : shortcuts}
+            ${rowHtml({ icon: 'study', color: c.hex, title: 'Course page', sub: 'المحاضرات والأسابيع والملفات', onclick: "openCourse('MDP G111')" })}
           </div>
-        </section>`;
-}
-
-function renderCadScreen() {
-  document.getElementById('viewContainer').innerHTML = !deskMq.matches ? phoneCadHtml(cadFocus) : `
-    <div class="cad" style="--c:${courseOf('MDP G111').hex}">${SOLIDWORKS_HUB_DATA.map(cadSheetHtml).join('')}</div>`;   // the lab is in the side column
+        </section>
+      </div>
+    </div>`;
   const el = cadFocus && document.getElementById(cadFocus);
   cadFocus = '';
   if (el) requestAnimationFrame(() => {
@@ -478,7 +595,6 @@ function openCourse(code, focus) {
   if (!COURSES[code]) return setView('study');
   closeLayers();
   if (selectedCourse !== code) courseOpen = new Set();
-  courseTab = '';   // a course opens at its weeks; going back to it keeps the part you were on
   selectedCourse = code;
   courseFocus = focus || '';
   setView('course');

@@ -165,6 +165,9 @@ function startCalendar() {
   calDay = 0;
 }
 
+// It is in its window, or beside Tasks on a wide screen
+const calendarBox = () => (document.querySelector('#win.open[data-win="calendar"]') ? winBody() : document.getElementById('railCal'));
+
 function openMonthCalendarModal() {
   startCalendar();
   openWindow({ name: 'calendar', title: 'Exam calendar', sub: 'كل الكويزات والتسليمات والامتحانات', html: calendarHtml() });
@@ -173,14 +176,14 @@ function openMonthCalendarModal() {
 function moveCalendar(by) {
   calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + by, 1);
   calDay = 0;
-  const box = winBody();
+  const box = calendarBox();
   box.innerHTML = calendarHtml();
   box.querySelector(`[data-cal="${by}"]`).focus({ preventScroll: true });
 }
 
 function pickCalendarDay(day) {
   calDay = calDay === day ? 0 : day;
-  const box = winBody();
+  const box = calendarBox();
   box.innerHTML = calendarHtml();
   box.querySelector(`[data-cal-day="${day}"]`).focus({ preventScroll: true });
 }
